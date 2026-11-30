@@ -182,6 +182,60 @@ tr.hd td{background:#f6eef5;font-weight:600;color:var(--plum)}tr.tot td{font-wei
 .vcnt{background:#f1e4f1;border-radius:999px;padding:0 6px;font-size:10px;margin-left:3px}.vtabs button.on .vcnt{background:rgba(255,255,255,.3)}
 @media(max-width:1100px){.fcard{grid-template-columns:28px minmax(0,1fr) 130px}.facts{grid-column:1/-1;align-items:flex-start}.arow{justify-content:flex-start}}
 @media(max-width:800px){.stats{grid-template-columns:1fr}.hello{display:none}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+/* ===== PPh: form request ===== */
+.pf-body{padding:4px 14px 16px}
+.pf-sec{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
+.pf-sec h4{margin:0;font-size:13px;color:var(--plum);display:flex;align-items:center;gap:8px}
+.pf-sec h4 i{font-style:normal;width:22px;height:22px;border-radius:7px;background:var(--plum);color:#fff;display:grid;place-items:center;font-size:11px}
+.pf-sec .sub{margin:2px 0 10px 30px;font-size:10.5px;color:var(--muted)}
+.pf-grid{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pf-grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pf-f label.l{display:block;font-size:10.5px;font-weight:600;color:var(--plum2);margin-bottom:3px}
+.pf-f label.l b{color:var(--bad)}
+.pf-in{width:100%;font:inherit;font-size:12px;color:var(--ink);border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px}
+.pf-in:focus{outline:2px solid rgba(90,48,90,.35);border-color:var(--plum)}
+.pf-in.bad{border-color:var(--bad);outline:2px solid rgba(192,57,43,.18)}
+.pf-hint{font-size:10px;color:var(--muted);margin-top:3px}
+.pf-cnt{font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:#fff3cc;color:#7a5a00}.pf-cnt.ok{background:#dff3e7;color:var(--ok)}
+.pf-cats{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pf-cat{text-align:left;border:1px solid var(--line);background:#fff;color:var(--plum);border-radius:14px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.pf-cat b{font-size:12.5px}.pf-cat small{font-size:10.5px;color:var(--muted)}
+.pf-cat.on{background:var(--plum);color:#fff;border-color:var(--plum)}.pf-cat.on small{color:#e7d3e7}
+.pf-toggle{display:inline-flex;gap:2px;background:#f3e6f1;padding:3px;border-radius:10px}
+.pf-toggle button{border:0;background:transparent;color:var(--plum);font-weight:600;font-size:11px;padding:5px 12px;border-radius:8px;cursor:pointer}
+.pf-toggle button.on{background:var(--plum);color:#fff}
+.pf-notice{background:#fff3cc;border:1px solid #f0d98a;color:#7a5a00;border-radius:12px;padding:10px 14px;font-size:11.5px;margin-top:12px}
+.pf-two{display:grid;gap:14px;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.pf-stack{display:flex;flex-direction:column;gap:10px}
+.pf-rp{position:relative}.pf-rp span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:11.5px;color:var(--plum2);font-weight:600}.pf-rp .pf-in{padding-left:32px}
+.pf-opt{background:#faf3f9;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pf-radios{display:flex;gap:8px;flex-wrap:wrap}
+.pf-radios label,.pf-chk{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:11.5px;color:var(--plum);cursor:pointer}
+.pf-calc{background:linear-gradient(160deg,var(--plum),var(--plum2));color:#fff;border-radius:16px;padding:14px 16px;align-self:start}
+.pf-calc .top{display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.9;margin-bottom:8px}
+.pf-calc .badge{background:#FFD43B;color:var(--plum);font-weight:700;border-radius:999px;padding:2px 10px;font-size:10.5px}
+.pf-calc .r{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.25)}
+.pf-calc .net{margin-top:10px;font-size:10.5px;opacity:.9}.pf-calc .netv{font-size:22px;font-weight:700;margin:2px 0 6px}
+.pf-calc p{margin:0;font-size:10px;opacity:.8}
+.pf-ups{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pf-up{border:2px dashed var(--line);border-radius:14px;padding:10px 12px;background:#fff}.pf-up.has{border-color:var(--ok);background:#f1faf4}.pf-up.bad{border-color:var(--bad)}
+.pf-up .t{font-size:11.5px;font-weight:600;color:var(--plum);background:none;box-shadow:none;padding:0;max-width:none;border-radius:0}.pf-up .t b{color:var(--bad)}
+.pf-up .h{font-size:10px;color:var(--muted);margin:2px 0 6px}
+.pf-up label.pick{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:11px;color:var(--plum2)}
+.pf-up label.pick span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+.pf-up label.pick span.b{background:#f3e6f1;color:var(--plum);font-weight:700;border-radius:8px;padding:2px 9px;flex:none}
+.pf-up input[type=file]{display:none}
+.pf-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 14px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:14px}
+.pf-bar .grow{flex:1;font-size:11px;color:var(--plum2)}
+.pf-err{background:#fde3df;border:1px solid #f3b8b0;color:var(--bad);border-radius:12px;padding:10px 14px;font-size:11.5px;margin-top:12px;display:none}.pf-err ul{margin:4px 0 0 16px;padding:0}
+.pf-ok{background:#dff3e7;border:1px solid #b7e0c7;color:#1f6b42;border-radius:12px;padding:12px 14px;font-size:12px;margin-top:12px;display:none}
+.pf-ok b{font-size:13px}.pf-ok .row{margin-top:8px;display:flex;gap:8px}
+.pf-st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:10.5px;font-weight:700;background:#fff3cc;color:#7a5a00}.pf-st.done{background:#dff3e7;color:var(--ok)}
+.pf-tag{display:inline-block;border-radius:8px;padding:2px 8px;font-size:10.5px;font-weight:700;background:#f3e6f1;color:var(--plum)}
+.pf-dl{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;font-size:11.5px}.pf-dl dt{color:var(--muted)}.pf-dl dd{margin:0;color:var(--ink);word-break:break-word}
+.pf-fl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 14px 8px}
+@media(max-width:1000px){.pf-grid,.pf-cats{grid-template-columns:1fr 1fr}.pf-two{grid-template-columns:1fr}.pf-ups{grid-template-columns:1fr}}
+@media(max-width:640px){.pf-grid,.pf-grid.g2,.pf-cats{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -208,7 +262,7 @@ tr.hd td{background:#f6eef5;font-weight:600;color:var(--plum)}tr.tot td{font-wei
       <button class="btn dark" id="reload">↻ Muat ulang</button>
     </div>
     <div id="warns"></div>
-    <p class="lag">CSV publikasi Google bisa tertinggal hingga sekitar 5 menit setelah perubahan di sheet. Jika baris baru belum muncul, tunggu sebentar lalu klik Muat ulang. Status Credited / Draf / Approved dibaca langsung dari sheet FP Draf + FP Approved, tanpa jeda CSV.</p>
+    <p class="lag" id="lag">CSV publikasi Google bisa tertinggal hingga sekitar 5 menit setelah perubahan di sheet. Jika baris baru belum muncul, tunggu sebentar lalu klik Muat ulang. Status Credited / Draf / Approved dibaca langsung dari sheet FP Draf + FP Approved, tanpa jeda CSV.</p>
     <div class="chips" id="chips"></div>
     <div class="filters" id="filters">
       <select id="masa"></select>
@@ -228,6 +282,8 @@ const CONFIG = {
   TABS: { WNS: 2103303084, WSI: 1669590346, TTP: 646025745, MJS: 1128887525, GMI: 1026642202, AMT: 28302846, ERROR_LOG: 712843919, 'Report Pecahan': 1373135141 },
   // API log aksi (workflow n8n "AP FP Action API"): GET = status per faktur, POST = tambah aksi
   ACTION_API: 'https://n8.waruna-group.co.id/webhook/apfp-action-api',
+  // API request PPh (workflow n8n "AP PPh Request API"): GET = riwayat dari sheet Request PPH, POST = kirim request + upload dokumen ke Drive
+  PPH_API: 'https://n8.waruna-group.co.id/webhook/appph-request-api',
   // Link sistem lain. Isi saat URL tersedia; kosong = tampil "link menyusul".
   CLARA_URL: '',   // PPN KELUARAN (sistem tim Clara)
   SKTD_URL: '',    // SKTD (halaman Purchasing Team: Savina, Oli & Cat)
@@ -240,7 +296,7 @@ const MON = {jan:0,feb:1,mar:2,apr:3,may:4,mei:4,jun:5,jul:6,aug:7,agu:7,agt:7,s
 const CATS = { MASUKAN: 'PPN MASUKAN', DITUNDA: 'PPN DITUNDA' };
 const LS = { data: 'fpmon.dataset.v1', states: 'fpmon.states.v2', choice: 'fpmon.choice.v1' };
 const S = { page:'dashboard', sub:'MASUKAN', tab:'ALL', pending:false, pt:'ALL', masa:'all', q:'', rows:[], meta:null, err:null, loading:false,
-  states:{}, stateMeta:null, stateErr:null, stateReady:false, sel:new Set(), view:'list', dupOnly:false, limit:60, choice:{}, pph:'pph23', rep:'NERACA',
+  states:{}, stateMeta:null, stateErr:null, stateReady:false, sel:new Set(), view:'list', dupOnly:false, limit:60, choice:{}, rep:'NERACA',
   user: 'Tim Tax', role: 'head' };  // tanpa login: semua pengguna dicatat sebagai "Tim Tax"
 
 const $ = s => document.querySelector(s);
@@ -530,7 +586,7 @@ function buildMasa() {
 }
 function renderChrome() {
   document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === S.page));
-  $('#chips').innerHTML = ['dashboard','pph'].includes(S.page) ? [['ALL','Semua PT']].concat(PTS.map(p => [p,'PT. '+p])).map(([k,l]) => `<button class="chip ${S.pt===k?'on':''}" data-pt="${k}"><i>${k}</i>${l}</button>`).join('') : '';
+  $('#chips').innerHTML = S.page === 'dashboard' ? [['ALL','Semua PT']].concat(PTS.map(p => [p,'PT. '+p])).map(([k,l]) => `<button class="chip ${S.pt===k?'on':''}" data-pt="${k}"><i>${k}</i>${l}</button>`).join('') : '';
   const nErr = S.rows.filter(r => r.error).length;
   if (!S.meta && S.err) $('#syncInfo').innerHTML = `<b style="color:var(--bad)">Gagal memuat data</b> (${esc(S.err)}). Coba klik Muat ulang.`;
   else if (S.meta) {
@@ -543,6 +599,8 @@ function renderChrome() {
   } else $('#syncInfo').textContent = S.loading ? 'Memuat data dari Google Sheet…' : 'Memuat data…';
   $('#warns').innerHTML = (S.stateErr ? `<div class="warnbar bad">${esc(S.stateErr)}</div>` : '') +
     '';
+  const isPph = S.page === 'pph'; $('#lag').style.display = isPph ? 'none' : '';
+  if (isPph) { $('#syncInfo').innerHTML = 'Request PPh tersimpan di <b>Report Request PPH</b> (sheet Request PPH); dokumen pendukung diunggah ke folder Google Drive <b>Request PPH</b>. Riwayat dibaca langsung dari sheet.'; $('#warns').innerHTML = ''; }
   const h = +new Date().toLocaleString('en-US',{timeZone:'Asia/Bangkok',hour:'numeric',hour12:false});
   $('#greet').textContent = h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
   $('#today').textContent = new Date().toLocaleDateString('id-ID',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -716,21 +774,299 @@ function renderPPN() {
         <select id="masaF"><option value="all">Semua masa faktur</option>${masaKeys.map(k => `<option value="${k}" ${k===S.masa?'selected':''}>Masa ${masaLabel(k)}</option>`).join('')}</select></div>
       ${inner}</div></div>`;
 }
-const PPH_MODS = [
-  { id:'pph23', t:'PPh 23', d:'Jasa, sewa selain tanah/bangunan (tarif 2%)' }, { id:'pph21g', t:'PPh 21/26', n:'Gaji', d:'Gaji pegawai · tarif TER bulanan' },
-  { id:'pph21', t:'PPh 21', n:'Jasa', d:'Bukan pegawai: tenaga ahli / jasa perorangan' }, { id:'pph42', t:'PPh 4 (2)', d:'Final: sewa tanah/bangunan, konstruksi (10%)' },
-  { id:'pph22', t:'PPh 22', d:'Pembelian barang tertentu / impor (1,5%)' }, { id:'pph15', t:'PPh 15', d:'Pelayaran / charter kapal dalam negeri (1,2%)' }];
-function renderPPh() {
-  const m = PPH_MODS.find(x => x.id === S.pph) || PPH_MODS[0]; const gaji = m.id === 'pph21g';
-  const cols = gaji ? ['PT','Nama','Jabatan','No KTP','No NPWP','Status PTKP','Kategori TER','Gaji Bruto','Tarif','PPh 21 dipotong'] : ['Tgl Bayar','Penerima penghasilan (NPWP)','PT · Invoice','Objek / jasa','Dasar potong','Tarif','PPh dipotong'];
-  const kp = gaji ? ['Karyawan','Total Gaji Bruto','PPh 21 yang Dipotong',''] : ['Bukti potong','Penerima penghasilan','Total dasar pemotongan', m.t + ' dipotong'];
-  return `<div class="card"><div class="seg">${PPH_MODS.map(x => `<button class="${x.id===S.pph?'on':''}" data-pph="${x.id}"><b>${x.t}${x.n ? ' · ' + x.n : ''}</b><small>${x.d}</small></button>`).join('')}</div>
-    <div class="head2"><h3>${m.t}${m.n ? ' <span class="small">' + m.n + '</span>' : ''} <span class="small">${m.d}</span></h3><select disabled><option>Masa — menyusul</option></select><button class="btn" disabled>Export Excel</button></div>
-    <div class="head2" style="padding-top:0"><input type="search" disabled placeholder="${gaji ? 'Cari nama / No KTP / NPWP…' : 'Cari vendor / invoice / NPWP…'}" style="min-width:260px"></div>
-    <div class="kpis">${kp.filter(Boolean).map(k => `<div class="kpi"><small>${k}</small><b>–</b></div>`).join('')}</div>
-    <div class="embed" style="padding-top:0">${soon('Data PPh <b>menyusul</b>. Tampilan mengikuti template; sumber data belum tersambung. Tidak ada angka contoh ditampilkan.')}</div>
-    <div class="tablewrap"><table><thead><tr>${cols.map((c,i) => `<th class="${/Dasar|Tarif|dipotong|Bruto/.test(c) ? 'n' : ''}">${c}</th>`).join('')}</tr></thead><tbody><tr><td colspan="${cols.length}" class="empty">Data menyusul</td></tr></tbody></table></div></div>`;
+/* ===== PPh: FORM REQUEST BUPOT + RIWAYAT (data: sheet Report Request PPH via API n8n) ===== */
+const PPH_CATS = [
+  { id:'PPH_23', t:'PPh 23', d:'Jasa, sewa selain tanah/bangunan (tarif 2%)' },
+  { id:'PPH_21_GAJI', t:'PPh 21/26 · Gaji', d:'Gaji pegawai · tarif TER bulanan' },
+  { id:'PPH_21_JASA', t:'PPh 21 · Jasa', d:'Bukan pegawai: tenaga ahli / jasa perorangan' },
+  { id:'PPH_4_2', t:'PPh 4 (2)', d:'Final: sewa tanah/bangunan, konstruksi (10%)' },
+  { id:'PPH_22', t:'PPh 22', d:'Pembelian barang tertentu / impor (1,5%)' },
+  { id:'PPH_15', t:'PPh 15', d:'Pelayaran / charter kapal dalam negeri (1,2%)' }];
+const PPH_DIV = ['Purchasing','Marine & Operational','Technical / Docking','General Affair (GA)','Finance & Accounting','HRD / Payroll','IT & Systems'];
+const PPH_SUB42 = [['10|Sewa Tanah / Bangunan','Sewa Tanah dan/atau Bangunan (Tarif 10%)'],['1.75|Konstruksi - Kualifikasi Kecil','Jasa Konstruksi Pelaksana - SBU Kualifikasi Kecil (Tarif 1,75%)'],
+  ['2.65|Konstruksi - Kualifikasi Menengah/Besar','Jasa Konstruksi Pelaksana - SBU Menengah/Besar (Tarif 2,65%)'],['4|Konstruksi - Tanpa SBU','Jasa Konstruksi Pelaksana - Tidak Memiliki SBU (Tarif 4%)'],['3.5|Konsultan Konstruksi (SBU)','Jasa Konsultan Konstruksi - Memiliki SBU (Tarif 3,5%)']];
+const PPH_JASA = [['2.5','Lapisan 1: Bruto s.d. Rp 120 Juta (Efektif 2,5% = 50% × 5%)'],['7.5','Lapisan 2: Bruto > Rp 120 Juta s.d. Rp 500 Juta (Efektif 7,5% = 50% × 15%)'],['12.5','Lapisan 3: Bruto > Rp 500 Juta s.d. Rp 1 Miliar (Efektif 12,5% = 50% × 25%)']];
+const PPH = { view:'form', pt:'', kat:'PPH_23', wp:'BADAN', files:{}, busy:false, node:null, hist:{ rows:[], loading:false, err:'', loaded:false, at:'', pt:'ALL', q:'' } };
+const pfRp = n => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
+const pfNum = s => parseInt(String(s || '').replace(/\D/g, ''), 10) || 0;
+const pfSafeUrl = u => /^https:\/\/(drive|docs)\.google\.com\//.test(u) ? u : '';
+const pfEl = id => PPH.node && PPH.node.querySelector('#pf-' + id);
+const pfFas = () => { const c = PPH.node && PPH.node.querySelector('input[name="pf-fas"]:checked'); return c ? c.value : 'NONE'; };
+const pfCat = () => PPH_CATS.find(c => c.id === PPH.kat);
+const pfPp55Ok = () => ['PPH_23','PPH_4_2','PPH_22'].includes(PPH.kat);
+
+function pphNode() { if (!PPH.node) { PPH.node = document.createElement('div'); pphBuild(); } return PPH.node; }
+function pphBuild() {
+  const today = nowWib().slice(0, 10), n = PPH.node;
+  n.innerHTML = `<div class="card">
+    <div class="head2"><h3>Request Bukti Potong PPh <span class="small">Pengajuan ke tim Tax untuk pembuatan Bupot di Coretax DJP</span></h3>
+      <div class="vtabs"><button data-pf-view="form" class="on">FORM REQUEST</button><button data-pf-view="hist">RIWAYAT <span class="vcnt" id="pf-cnt">–</span></button></div></div>
+    <div id="pf-vform" class="pf-body"><form id="pf-form" novalidate>
+      <div class="pf-ok" id="pf-ok"></div>
+      <div class="pf-sec"><h4><i>1</i>Entitas Pemotong &amp; Identitas Pemohon</h4><p class="sub">Pilih perusahaan pemotong pajak dan lengkapi data karyawan pengaju.</p>
+        <div class="pf-f"><label class="l">Perusahaan pemotong <b>*</b></label><div class="chips" id="pf-pts" style="margin:0 0 10px"></div></div>
+        <div class="pf-grid">
+          <div class="pf-f"><label class="l" for="pf-nama">Nama karyawan pemohon <b>*</b></label><input class="pf-in" id="pf-nama" type="text" maxlength="100" placeholder="Contoh: Budi Santoso" autocomplete="off"></div>
+          <div class="pf-f"><label class="l" for="pf-divisi">Divisi / Departemen <b>*</b></label><select class="pf-in" id="pf-divisi"><option value="">Pilih divisi…</option>${PPH_DIV.map(d => `<option>${esc(d)}</option>`).join('')}</select></div>
+          <div class="pf-f"><label class="l" for="pf-masa">Masa &amp; tahun pajak <b>*</b></label><input class="pf-in" id="pf-masa" type="month" value="${today.slice(0, 7)}"></div>
+        </div></div>
+      <div class="pf-sec"><h4><i>2</i>Pilih Kategori PPh</h4><p class="sub">Isian dan dokumen wajib di bawah menyesuaikan dengan kategori yang dipilih.</p><div class="pf-cats" id="pf-cats"></div></div>
+      <div class="pf-sec" id="pf-vendor"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h4 style="margin-right:auto"><i>3</i>Identitas Lawan Transaksi (Penerima Penghasilan)</h4>
+        <div class="pf-toggle"><button type="button" data-pf-wp="BADAN" class="on">Badan Usaha (PT/CV)</button><button type="button" data-pf-wp="ORANG_PRIBADI">Orang Pribadi</button></div></div>
+        <p class="sub">Wajib sesuai data NPWP 16 digit / NIK di Coretax DJP.</p>
+        <div class="pf-grid g2">
+          <div class="pf-f"><div style="display:flex;justify-content:space-between"><label class="l" for="pf-npwp" id="pf-lnpwp">NPWP 16 digit vendor <b>*</b></label><span class="pf-cnt" id="pf-ncnt">0 / 16 digit</span></div>
+            <input class="pf-in" id="pf-npwp" type="text" maxlength="16" inputmode="numeric" placeholder="16 digit angka tanpa spasi/titik" autocomplete="off"><div class="pf-hint">NPWP lama 15 digit: tambahkan angka 0 di paling depan.</div></div>
+          <div class="pf-f"><label class="l" for="pf-nitku">Kode cabang / NITKU (6 digit akhir)</label><input class="pf-in" id="pf-nitku" type="text" maxlength="6" inputmode="numeric" value="000000"><div class="pf-hint">Biarkan 000000 jika transaksi dengan kantor pusat vendor.</div></div>
+          <div class="pf-f"><label class="l" for="pf-penerima" id="pf-lpenerima">Nama perusahaan vendor (sesuai NPWP) <b>*</b></label><input class="pf-in" id="pf-penerima" type="text" maxlength="150" placeholder="Contoh: PT. Samudera Teknik Utama" autocomplete="off"></div>
+          <div class="pf-f"><label class="l" for="pf-kontak">Email / No. WhatsApp penerima bupot <b>*</b></label><input class="pf-in" id="pf-kontak" type="text" maxlength="150" placeholder="tax@vendor.co.id / 08123456789" autocomplete="off"></div>
+        </div></div>
+      <div class="pf-notice" id="pf-payroll" style="display:none"><b>Mode pengajuan kolektif (rekap payroll bulanan).</b> Untuk PPh 21/26 · Gaji, NIK karyawan tidak diinput satu per satu. Masukkan total bruto payroll di bagian transaksi dan unggah Excel rekap payroll (NIK, status PTKP, penghasilan bruto, potongan TER) serta memo persetujuan HRD.</div>
+      <div class="pf-sec"><h4><i id="pf-s4">4</i>Detail Transaksi &amp; Perhitungan PPh Otomatis</h4><p class="sub">Masukkan nilai tagihan sebelum PPN (DPP) untuk menghitung potongan PPh.</p>
+        <div class="pf-two"><div class="pf-stack">
+          <div class="pf-grid g2">
+            <div class="pf-f"><label class="l" for="pf-nodok">Nomor invoice / SPK / PIB <b>*</b></label><input class="pf-in" id="pf-nodok" type="text" maxlength="100" placeholder="Contoh: INV/2026/XI/089" autocomplete="off"></div>
+            <div class="pf-f"><label class="l" for="pf-tgl">Tanggal dokumen / invoice <b>*</b></label><input class="pf-in" id="pf-tgl" type="date" value="${today}"></div></div>
+          <div class="pf-f"><label class="l" for="pf-uraian">Uraian / deskripsi jasa atau transaksi <b>*</b></label><input class="pf-in" id="pf-uraian" type="text" maxlength="300" placeholder="Contoh: Jasa perbaikan mesin bantu kapal TB. WNS 01" autocomplete="off"></div>
+          <div class="pf-opt" id="pf-o15" style="display:none"><label class="pf-chk"><input type="checkbox" id="pf-siupal" checked> Vendor memiliki SIUPAL (Surat Izin Usaha Perusahaan Angkutan Laut)</label><div class="pf-hint">Jika vendor tidak memiliki SIUPAL, tarif otomatis dialihkan ke PPh 23 (2%).</div></div>
+          <div class="pf-opt" id="pf-o42" style="display:none"><label class="pf-f l" style="display:block;font-size:10.5px;font-weight:600;color:var(--plum2);margin-bottom:3px" for="pf-sub42">Objek pajak PPh Pasal 4(2) <b style="color:var(--bad)">*</b></label><select class="pf-in" id="pf-sub42">${PPH_SUB42.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></div>
+          <div class="pf-opt" id="pf-ojasa" style="display:none"><label style="display:block;font-size:10.5px;font-weight:600;color:var(--plum2);margin-bottom:3px" for="pf-sjasa">Lapisan tarif Pasal 17 (DPP 50% × penghasilan bruto)</label><select class="pf-in" id="pf-sjasa">${PPH_JASA.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
+          <div class="pf-f" id="pf-ogaji" style="display:none"><label class="l" for="pf-ter">Total potongan PPh 21 TER (sesuai rekap payroll) <b>*</b></label><div class="pf-rp"><span>Rp</span><input class="pf-in" id="pf-ter" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div></div>
+          <div class="pf-f"><label class="l" for="pf-dpp">Nilai bruto / DPP (sebelum PPN) <b>*</b></label><div class="pf-rp"><span>Rp</span><input class="pf-in" id="pf-dpp" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div></div>
+          <div class="pf-f" id="pf-ofas"><label class="l">Fasilitas / pengecualian pajak (jika ada)</label><div class="pf-radios" id="pf-fasr"></div></div>
+        </div>
+        <div class="pf-calc"><div class="top"><span>Ringkasan kalkulasi PPh</span><span class="badge" id="pf-badge">PPh 23</span></div>
+          <div class="r"><span>Dasar pengenaan (bruto)</span><b id="pf-sbruto">Rp 0</b></div><div class="r"><span>Tarif PPh efektif</span><b id="pf-starif">2%</b></div><div class="r"><span>Potongan PPh</span><b id="pf-spph">- Rp 0</b></div>
+          <div class="net">Estimasi transfer bersih ke penerima (excl. PPN)</div><div class="netv" id="pf-snet">Rp 0</div><p>*Jika vendor menerbitkan Faktur Pajak PPN 11%, pembayaran akhir ditambah nilai PPN.</p></div></div></div>
+      <div class="pf-sec"><h4><i id="pf-s5">5</i>Upload Dokumen Pendukung</h4><p class="sub">Dokumen menyesuaikan kategori PPh dan fasilitas yang dipilih. Semua dokumen bertanda * wajib diunggah. Maks 5 MB per file (Excel payroll 10 MB).</p><div class="pf-ups" id="pf-ups"></div></div>
+      <div class="pf-err" id="pf-err"></div>
+      <div class="pf-bar"><div class="grow">Pastikan semua data bertanda <b style="color:var(--bad)">*</b>, NPWP 16 digit, dan dokumen sudah sesuai sebelum dikirim ke tim Tax.</div>
+        <button type="button" class="btn" data-pf-act="reset">Reset</button><button type="submit" class="btn dark" id="pf-submit">Kirim Request Bupot PPh</button></div>
+    </form></div>
+    <div id="pf-vhist" style="display:none">
+      <div class="head2" style="padding-bottom:4px"><h3 style="font-size:13px">Riwayat Request <span class="small" id="pf-hinfo">Dibaca langsung dari sheet Request PPH</span></h3>
+        <button class="btn" data-pf-act="export">⬇ Unduh CSV</button><button class="btn dark" data-pf-act="reload">↻ Muat ulang</button></div>
+      <div class="pf-fl"><select class="pf-in" id="pf-hpt" style="width:auto"><option value="ALL">Semua PT</option>${PTS.map(p => `<option value="${p}">PT. ${p}</option>`).join('')}</select>
+        <input type="search" id="pf-hq" placeholder="Cari ID / pemohon / penerima / NPWP / dokumen…" style="min-width:280px"></div>
+      <div class="tablewrap" id="pf-htab"></div></div>
+  </div>
+  <div class="modal" id="pf-modal"><div class="mbox" id="pf-mbox" style="max-width:640px"></div></div>`;
+  n.addEventListener('click', pphClick); n.addEventListener('input', pphInput); n.addEventListener('change', pphChange);
+  n.querySelector('#pf-form').addEventListener('submit', e => { e.preventDefault(); pphSubmit(); });
+  pphRenderPts(); pphRenderCats(); pphApplyKat(); pphRenderHist();
 }
+function pphRenderPts() {
+  pfEl('pts').innerHTML = PTS.map(p => `<button type="button" class="chip ${PPH.pt === p ? 'on' : ''}" data-pf-pt="${p}"><i>${p}</i>PT. ${p}</button>`).join('');
+}
+function pphRenderCats() {
+  pfEl('cats').innerHTML = PPH_CATS.map(c => `<button type="button" class="pf-cat ${PPH.kat === c.id ? 'on' : ''}" data-pf-cat="${c.id}"><b>${c.t}</b><small>${c.d}</small></button>`).join('');
+}
+function pphSetWp(w) {
+  PPH.wp = w; const n = PPH.node;
+  n.querySelectorAll('[data-pf-wp]').forEach(b => b.classList.toggle('on', b.dataset.pfWp === w));
+  const op = w === 'ORANG_PRIBADI';
+  pfEl('lnpwp').innerHTML = (op ? 'NIK KTP / NPWP 16 digit orang pribadi' : 'NPWP 16 digit vendor') + ' <b>*</b>';
+  pfEl('lpenerima').innerHTML = (op ? 'Nama lengkap sesuai KTP' : 'Nama perusahaan vendor (sesuai NPWP)') + ' <b>*</b>';
+  pphRenderUploads();
+}
+function pphApplyKat(resetFas) {
+  const k = PPH.kat, gaji = k === 'PPH_21_GAJI', sh = (id, on) => { pfEl(id).style.display = on ? '' : 'none'; };
+  sh('vendor', !gaji); sh('payroll', gaji); sh('o15', k === 'PPH_15'); sh('o42', k === 'PPH_4_2'); sh('ojasa', k === 'PPH_21_JASA'); sh('ogaji', gaji); sh('ofas', !gaji);
+  pfEl('s4').textContent = gaji ? '3' : '4'; pfEl('s5').textContent = gaji ? '4' : '5';
+  const f = resetFas ? 'NONE' : pfFas(); const keep = f === 'PP_55' && !pfPp55Ok() ? 'NONE' : f;
+  pfEl('fasr').innerHTML = [['NONE', 'Tarif normal'], ...(pfPp55Ok() ? [['PP_55', 'Suket PP 55 (0,5%)']] : []), ['SKB', 'SKB bebas (0%)']].map(([v, l]) => `<label><input type="radio" name="pf-fas" value="${v}" ${keep === v ? 'checked' : ''}> ${l}</label>`).join('');
+  if (k === 'PPH_21_JASA') pphSetWp('ORANG_PRIBADI'); else if (k === 'PPH_15') pphSetWp('BADAN'); else pphSetWp(PPH.wp);
+  pphCalcUi();
+}
+/* ---- mesin hitung pajak (sesuai template) ---- */
+function pphCalc() {
+  const k = PPH.kat, bruto = pfNum(pfEl('dpp').value), fas = pfFas();
+  if (k === 'PPH_21_GAJI') { const nom = pfNum(pfEl('ter').value); return { label: 'PPh 21/26 · Gaji (TER)', bruto, tarif: bruto > 0 ? Number((nom / bruto * 100).toFixed(2)) : 0, pph: nom, net: Math.max(0, bruto - nom) }; }
+  let label = '', tarif = 0;
+  if (fas === 'SKB') { label = pfCat().t + ' (SKB 0%)'; tarif = 0; }
+  else if (fas === 'PP_55' && pfPp55Ok()) { label = 'PPh Final PP 55 (UMKM)'; tarif = 0.5; }
+  else if (k === 'PPH_23') { label = 'PPh Pasal 23'; tarif = 2; }
+  else if (k === 'PPH_15') { if (pfEl('siupal').checked) { label = 'PPh 15 Pelayaran'; tarif = 1.2; } else { label = 'PPh 23 (Non-SIUPAL)'; tarif = 2; } }
+  else if (k === 'PPH_4_2') { tarif = parseFloat((pfEl('sub42').value || '10|Sewa').split('|')[0]); label = 'PPh 4(2) Final'; }
+  else if (k === 'PPH_21_JASA') { tarif = parseFloat(pfEl('sjasa').value || '2.5'); label = 'PPh 21 Bukan Pegawai'; }
+  else if (k === 'PPH_22') { label = 'PPh Pasal 22'; tarif = 1.5; }
+  const pph = Math.round(bruto * (tarif / 100));
+  return { label, bruto, tarif, pph, net: Math.max(0, bruto - pph) };
+}
+function pphCalcUi() {
+  const c = pphCalc();
+  pfEl('badge').textContent = c.label; pfEl('sbruto').textContent = pfRp(c.bruto);
+  pfEl('starif').textContent = c.tarif.toLocaleString('id-ID') + '%'; pfEl('spph').textContent = '- ' + pfRp(c.pph); pfEl('snet').textContent = pfRp(c.net);
+  return c;
+}
+/* ---- dokumen wajib ---- */
+function pphDocs() {
+  const k = PPH.kat, fas = pfFas(), d = [];
+  if (k === 'PPH_21_GAJI') return [{ key:'payroll_excel', label:'Rekap Payroll Bulanan (Excel / CSV)', hint:'Wajib memuat NIK, status PTKP, bruto & potongan TER', accept:'.xlsx,.xls,.csv,.pdf', max:10 },
+    { key:'approval_hrd', label:'Memo / Approval Payroll HRD (PDF)', hint:'Persetujuan pembayaran gaji bulan berjalan', accept:'.pdf', max:5 }];
+  d.push({ key:'invoice', label:'Invoice / Kwitansi / Tagihan Vendor', hint:'PDF atau gambar, maks 5 MB', accept:'.pdf,.jpg,.jpeg,.png', max:5 });
+  d.push({ key:'identitas', label: PPH.wp === 'BADAN' ? 'Kartu NPWP / SKT Vendor' : 'Foto KTP & NPWP Penerima Jasa', hint:'Validasi nama & 16 digit identitas di Coretax', accept:'.pdf,.jpg,.jpeg,.png', max:5 });
+  if (['PPH_23','PPH_15','PPH_4_2','PPH_21_JASA'].includes(k)) d.push({ key:'kontrak', label:'Kontrak / SPK / Purchase Order (PO)', hint:'Dasar perjanjian pekerjaan atau sewa', accept:'.pdf', max:5 });
+  if (k === 'PPH_15' && pfEl('siupal').checked) d.push({ key:'siupal', label:'Sertifikat SIUPAL Vendor Pelayaran', hint:'Syarat tarif final PPh 15 (1,2%)', accept:'.pdf,.jpg,.jpeg,.png', max:5 });
+  const sub = pfEl('sub42').value || '';
+  if (k === 'PPH_4_2' && sub.includes('Konstruksi') && !sub.includes('Tanpa SBU')) d.push({ key:'sbu', label:'Sertifikat Badan Usaha (SBU) Konstruksi', hint:'Menentukan tarif final 1,75% / 2,65% / 3,5%', accept:'.pdf', max:5 });
+  if (k === 'PPH_22') d.push({ key:'pib', label:'Dokumen PIB / Faktur Pembelian Barang', hint:'Pemberitahuan Impor Barang / dokumen pemungutan PPh 22', accept:'.pdf', max:5 });
+  if (fas === 'PP_55') d.push({ key:'suket_pp55', label:'Surat Keterangan PP 55 / PP 23 (UMKM 0,5%)', hint:'Wajib masih berlaku pada masa pajak transaksi', accept:'.pdf', max:5 });
+  else if (fas === 'SKB') d.push({ key:'surat_skb', label:'Surat Keterangan Bebas (SKB) PPh', hint:'Diterbitkan KPP terdaftar untuk tarif 0%', accept:'.pdf', max:5 });
+  return d;
+}
+function pphRenderUploads() {
+  const docs = pphDocs(); Object.keys(PPH.files).forEach(k => { if (!docs.some(x => x.key === k)) delete PPH.files[k]; });
+  pfEl('ups').innerHTML = docs.map(d => { const f = PPH.files[d.key];
+    return `<div class="pf-up ${f ? 'has' : ''}" data-pf-doc="${d.key}"><div class="t">${esc(d.label)} <b>*</b>${f ? ' <span class="pf-st done">Terlampir</span>' : ''}</div><div class="h">${esc(d.hint)}</div>
+      <label class="pick"><span class="n">${f ? esc(f.name) : 'Pilih file dari perangkat…'}</span><span class="b">Browse</span><input type="file" accept="${d.accept}" data-pf-file="${d.key}" data-max="${d.max}"></label></div>`; }).join('');
+}
+/* ---- event ---- */
+function pphClick(e) {
+  const t = e.target, n = PPH.node;
+  const vw = t.closest('[data-pf-view]'); if (vw) { pphView(vw.dataset.pfView); return; }
+  const pt = t.closest('[data-pf-pt]'); if (pt) { PPH.pt = PPH.pt === pt.dataset.pfPt ? '' : pt.dataset.pfPt; pphRenderPts(); return; }
+  const cat = t.closest('[data-pf-cat]'); if (cat) { PPH.kat = cat.dataset.pfCat; PPH.files = {}; pphRenderCats(); pphApplyKat(true); return; }
+  const wp = t.closest('[data-pf-wp]'); if (wp) { pphSetWp(wp.dataset.pfWp); return; }
+  const ac = t.closest('[data-pf-act]'); if (!ac) return; const a = ac.dataset.pfAct;
+  if (a === 'reset') { pphReset(true); toast('Form dikosongkan.', 'ok'); }
+  else if (a === 'reload') pphLoadHist(true);
+  else if (a === 'export') pphExport();
+  else if (a === 'detail') pphDetail(ac.dataset.id);
+  else if (a === 'closem') pfEl('modal').classList.remove('on');
+  else if (a === 'goform') { pfEl('ok').style.display = 'none'; pphView('form'); }
+  else if (a === 'gohist') pphView('hist');
+}
+function pphInput(e) {
+  const t = e.target;
+  if (t.id === 'pf-npwp') { t.value = t.value.replace(/\D/g, ''); const c = pfEl('ncnt'); c.textContent = t.value.length + ' / 16 digit'; c.classList.toggle('ok', t.value.length === 16); }
+  else if (t.id === 'pf-nitku') t.value = t.value.replace(/\D/g, '');
+  else if (t.id === 'pf-dpp' || t.id === 'pf-ter') { const v = pfNum(t.value); t.value = v ? v.toLocaleString('id-ID') : ''; pphCalcUi(); }
+  else if (t.id === 'pf-hq') { PPH.hist.q = t.value; pphRenderHist(); return; }
+  t.classList && t.classList.remove('bad');
+}
+function pphChange(e) {
+  const t = e.target;
+  if (t.id === 'pf-hpt') { PPH.hist.pt = t.value; pphRenderHist(); return; }
+  if (t.name === 'pf-fas') { pphCalcUi(); pphRenderUploads(); return; }
+  if (['pf-siupal','pf-sub42','pf-sjasa'].includes(t.id)) { pphCalcUi(); pphRenderUploads(); return; }
+  if (t.dataset && t.dataset.pfFile) {
+    const f = t.files && t.files[0]; if (!f) return; const key = t.dataset.pfFile, max = +t.dataset.max || 5;
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (!['pdf','jpg','jpeg','png','xlsx','xls','csv'].includes(ext)) { toast('Tipe file tidak diizinkan: ' + f.name, 'err'); t.value = ''; return; }
+    if (f.size > max * 1048576) { toast(`File terlalu besar (maks ${max} MB): ${f.name}`, 'err'); t.value = ''; return; }
+    if (!f.size) { toast('File kosong: ' + f.name, 'err'); t.value = ''; return; }
+    PPH.files[key] = f; pphRenderUploads();
+  }
+}
+function pphView(v) {
+  PPH.view = v; const n = PPH.node;
+  n.querySelectorAll('[data-pf-view]').forEach(b => b.classList.toggle('on', b.dataset.pfView === v));
+  pfEl('vform').style.display = v === 'form' ? '' : 'none'; pfEl('vhist').style.display = v === 'hist' ? '' : 'none';
+  if (v === 'hist') pphLoadHist(false);
+}
+function pphShow() { if (!PPH.hist.loaded && !PPH.hist.loading) pphLoadHist(false); }
+function pphReset(keepPt) {
+  const n = PPH.node, today = nowWib().slice(0, 10);
+  ['nama','penerima','kontak','nodok','uraian','dpp','ter','npwp'].forEach(i => { pfEl(i).value = ''; pfEl(i).classList.remove('bad'); });
+  pfEl('nitku').value = '000000'; pfEl('divisi').value = ''; pfEl('masa').value = today.slice(0, 7); pfEl('tgl').value = today; pfEl('siupal').checked = true;
+  pfEl('sub42').selectedIndex = 0; pfEl('sjasa').selectedIndex = 0; pfEl('ncnt').textContent = '0 / 16 digit'; pfEl('ncnt').classList.remove('ok');
+  PPH.files = {}; PPH.kat = 'PPH_23'; PPH.wp = 'BADAN'; if (!keepPt) PPH.pt = ''; else PPH.pt = '';
+  pfEl('err').style.display = 'none'; pphRenderPts(); pphRenderCats(); pphApplyKat();
+}
+/* ---- kirim ---- */
+function pphCollect() {
+  const gaji = PPH.kat === 'PPH_21_GAJI', c = pphCalc();
+  return { pt: PPH.pt, pemohon: pfEl('nama').value.trim(), divisi: pfEl('divisi').value, masa: pfEl('masa').value, kategori: PPH.kat, jenis: c.label,
+    tipe_wp: gaji ? 'KOLEKTIF_KARYAWAN' : PPH.wp, npwp: gaji ? '' : pfEl('npwp').value.trim(), nitku: gaji ? '' : (pfEl('nitku').value.trim() || '000000'),
+    nama_penerima: gaji ? '' : pfEl('penerima').value.trim(), kontak: gaji ? '' : pfEl('kontak').value.trim(),
+    no_dokumen: pfEl('nodok').value.trim(), tgl_dokumen: pfEl('tgl').value, uraian: pfEl('uraian').value.trim(),
+    dpp: c.bruto, tarif: c.tarif, pph: c.pph, net: c.net, fasilitas: gaji ? 'NONE' : pfFas(), siupal: pfEl('siupal').checked, sub42: pfEl('sub42').value };
+}
+function pphValidate(d) {
+  const e = [], bad = (id, m) => { e.push(m); const x = pfEl(id); if (x) x.classList.add('bad'); }; const gaji = d.kategori === 'PPH_21_GAJI';
+  PPH.node.querySelectorAll('.bad').forEach(x => x.classList.remove('bad'));
+  if (!d.pt) e.push('Pilih perusahaan pemotong.');
+  if (!d.pemohon) bad('nama', 'Nama karyawan pemohon wajib diisi.');
+  if (!d.divisi) bad('divisi', 'Divisi wajib dipilih.');
+  if (!/^\d{4}-\d{2}$/.test(d.masa)) bad('masa', 'Masa pajak wajib diisi.');
+  if (!gaji) {
+    if (d.npwp.length !== 16) bad('npwp', 'NPWP / NIK harus tepat 16 digit angka.');
+    if (d.nitku.length !== 6) bad('nitku', 'NITKU harus 6 digit.');
+    if (!d.nama_penerima) bad('penerima', 'Nama perusahaan / penerima penghasilan wajib diisi.');
+    if (!d.kontak) bad('kontak', 'Email atau No. WhatsApp penerima wajib diisi.');
+  }
+  if (!d.no_dokumen) bad('nodok', 'Nomor invoice / SPK / dokumen wajib diisi.');
+  if (!d.tgl_dokumen) bad('tgl', 'Tanggal dokumen wajib diisi.');
+  if (!d.uraian) bad('uraian', 'Uraian transaksi wajib diisi.');
+  if (d.dpp <= 0) bad('dpp', 'Nilai bruto / DPP harus lebih dari Rp 0.');
+  if (gaji && d.pph <= 0) bad('ter', 'Total potongan PPh 21 TER wajib diisi.');
+  const miss = pphDocs().filter(x => !PPH.files[x.key]);
+  miss.forEach(x => { const el = PPH.node.querySelector(`[data-pf-doc="${x.key}"]`); if (el) el.classList.add('bad'); });
+  if (miss.length) e.push('Dokumen wajib belum diunggah: ' + miss.map(x => x.label).join('; ') + '.');
+  const tot = Object.values(PPH.files).reduce((s, f) => s + f.size, 0); if (tot > 14 * 1048576) e.push('Total ukuran semua file maksimal 14 MB.');
+  return e;
+}
+function pphShowErr(list) {
+  const b = pfEl('err'); b.innerHTML = `<b>Request belum dikirim:</b><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`; b.style.display = 'block'; b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+async function pphSubmit() {
+  if (PPH.busy) return; const d = pphCollect(), errs = pphValidate(d);
+  if (errs.length) { pphShowErr(errs); toast(errs[0], 'err'); return; }
+  pfEl('err').style.display = 'none'; PPH.busy = true; const btn = pfEl('submit'); btn.disabled = true; btn.textContent = 'Mengirim…';
+  try {
+    const fd = new FormData(); fd.append('data', JSON.stringify(d));
+    pphDocs().forEach(x => fd.append(x.key, PPH.files[x.key], PPH.files[x.key].name));
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 120000);
+    let j; try { const r = await fetch(CONFIG.PPH_API, { method: 'POST', body: fd, signal: ctl.signal }); j = await r.json().catch(() => null); if (!j) j = { ok: false, error: 'Respons server tidak valid (HTTP ' + r.status + ').' }; } finally { clearTimeout(to); }
+    if (!j.ok) { pphShowErr(j.errors && j.errors.length ? j.errors : [j.error || 'Gagal mengirim request.']); toast('Request tidak tersimpan', 'err'); return; }
+    const ok = pfEl('ok'); const links = (j.links || []).map(pfSafeUrl).filter(Boolean);
+    ok.innerHTML = `<b>✓ Request Bukti Potong PPh tersimpan: ${esc(j.id)}</b><div>Status <b>Pending Tax</b> · ${(j.files || []).length} dokumen terunggah ke Google Drive. Tim Tax akan memproses di Coretax DJP.</div><div class="row"><button type="button" class="btn dark" data-pf-act="gohist">Lihat Riwayat</button><button type="button" class="btn" data-pf-act="goform">Tutup</button></div>`;
+    pphReset(false); ok.style.display = 'block'; ok.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); toast('Request ' + j.id + ' tersimpan', 'ok');
+    PPH.hist.loaded = false; pphLoadHist(true);
+  } catch (err) { pphShowErr([err && err.name === 'AbortError' ? 'Waktu habis saat mengirim (120 dtk). Periksa koneksi lalu cek Riwayat sebelum mengirim ulang.' : 'Gagal menghubungi server: ' + (err && err.message || err)]); toast('Request tidak tersimpan', 'err'); }
+  finally { PPH.busy = false; btn.disabled = false; btn.textContent = 'Kirim Request Bupot PPh'; }
+}
+/* ---- riwayat (live dari sheet) ---- */
+async function pphLoadHist(force) {
+  const h = PPH.hist; if (h.loading || (h.loaded && !force)) return; h.loading = true; h.err = ''; pphRenderHist();
+  try { const r = await fetch(CONFIG.PPH_API + '?t=' + Date.now()); const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Gagal memuat riwayat'); h.rows = j.rows || []; h.at = j.generated_at || ''; h.loaded = true; }
+  catch (e) { h.err = String(e.message || e); }
+  h.loading = false; pphRenderHist();
+}
+function pphFiltered() { const h = PPH.hist, q = h.q.trim().toLowerCase(); return h.rows.filter(r => (h.pt === 'ALL' || r.pt === h.pt) && (!q || [r.id, r.pemohon, r.nama_penerima, r.npwp, r.no_dokumen, r.uraian, r.jenis].join(' ').toLowerCase().includes(q))); }
+function pphRenderHist() {
+  if (!PPH.node || !pfEl('htab')) return; const h = PPH.hist, rows = pphFiltered();
+  pfEl('cnt').textContent = h.loaded ? h.rows.length : '–';
+  pfEl('hinfo').textContent = h.loading ? 'Memuat dari sheet…' : h.loaded ? `Dibaca langsung dari sheet Request PPH · ${h.rows.length} request · dimuat ${h.at} WIB` : 'Dibaca langsung dari sheet Request PPH';
+  const th = ['ID Request','Waktu Request','PT','Pemohon','Jenis PPh','Penerima & NPWP/NIK','Bruto (DPP)','Potongan PPh','Status','Dokumen',''];
+  let body;
+  if (h.err) body = `<tr><td colspan="11" class="empty"><b style="color:var(--bad)">Gagal memuat riwayat</b><br>${esc(h.err)}</td></tr>`;
+  else if (h.loading && !h.loaded) body = '<tr><td colspan="11" class="empty">Memuat riwayat…</td></tr>';
+  else if (!rows.length) body = `<tr><td colspan="11" class="empty">${h.rows.length ? 'Tidak ada request yang cocok dengan filter.' : 'Belum ada request.'}</td></tr>`;
+  else body = rows.map(r => `<tr><td><b style="color:var(--plum)">${esc(r.id)}</b></td><td>${esc(r.waktu)}</td><td>${esc(r.pt)}</td><td>${esc(r.pemohon)}<div class="small">${esc(r.divisi)}</div></td>
+    <td><span class="pf-tag">${esc(r.jenis)}</span> <span class="small">(${(+r.tarif).toLocaleString('id-ID')}%)</span></td><td>${esc(r.nama_penerima)}<div class="small">${esc(r.npwp)}</div></td>
+    <td class="n">${pfRp(r.dpp)}</td><td class="n"><b style="color:var(--bad)">${pfRp(r.pph)}</b></td><td><span class="pf-st ${r.status === 'Bupot Issued' ? 'done' : ''}">${esc(r.status)}</span></td>
+    <td>${r.links.length} file</td><td><button class="btn sm" data-pf-act="detail" data-id="${esc(r.id)}">Detail</button></td></tr>`).join('');
+  pfEl('htab').innerHTML = `<table><thead><tr>${th.map((x, i) => `<th class="${i === 6 || i === 7 ? 'n' : ''}">${x}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function pphDetail(id) {
+  const r = PPH.hist.rows.find(x => x.id === id); if (!r) return;
+  const L = [['ID Request', r.id], ['Waktu request', r.waktu + ' WIB'], ['PT pemotong', 'PT. ' + r.pt], ['Pemohon', r.pemohon + ' (' + r.divisi + ')'], ['Jenis PPh', r.jenis], ['Masa pajak', r.masa], ['Tipe WP', r.tipe_wp],
+    ['Nama penerima', r.nama_penerima], ['NPWP / NIK', r.npwp], ['NITKU', r.nitku], ['Kontak', r.kontak], ['No. dokumen', r.no_dokumen], ['Tgl dokumen', r.tgl_dokumen], ['Uraian', r.uraian],
+    ['DPP', pfRp(r.dpp)], ['Tarif', (+r.tarif).toLocaleString('id-ID') + '%'], ['PPh dipotong', pfRp(r.pph)], ['Transfer bersih', pfRp(r.net)], ['Fasilitas', r.fasilitas], ['Status', r.status]];
+  const docs = r.links.map((u, i) => { const s = pfSafeUrl(u); return s ? `<a href="${esc(s)}" target="_blank" rel="noopener">Dokumen ${i + 1} ↗</a>` : esc(u); }).join(' · ') || '–';
+  pfEl('mbox').innerHTML = `<h3>${esc(r.id)}</h3><p class="small" style="margin:0 0 10px">Data dari sheet Request PPH</p><dl class="pf-dl">${L.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v) || '–'}</dd>`).join('')}<dt>Dokumen</dt><dd>${docs}</dd></dl><div class="row"><button class="btn dark" data-pf-act="closem">Tutup</button></div>`;
+  pfEl('modal').classList.add('on');
+}
+function pphExport() {
+  const rows = pphFiltered(); if (!rows.length) { toast('Tidak ada data riwayat untuk diunduh.', 'err'); return; }
+  const head = ['Waktu Request','ID','PT','Pemohon','Divisi','Jenis PPh','Masa','Tipe WP','Nama Penerima','NPWP/NIK','NITKU','Kontak','No Dokumen','Tgl Dokumen','Uraian','DPP','Tarif','PPh','Transfer Bersih','Fasilitas','Status','Link Dokumen','Oleh'];
+  const lines = [head].concat(rows.map(r => [r.waktu, r.id, r.pt, r.pemohon, r.divisi, r.jenis, r.masa, r.tipe_wp, r.nama_penerima, '="' + r.npwp + '"', '="' + r.nitku + '"', r.kontak, r.no_dokumen, r.tgl_dokumen, r.uraian, r.dpp, r.tarif, r.pph, r.net, r.fasilitas, r.status, r.links.join(' , '), r.oleh]));
+  const csv = lines.map(l => l.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = 'request-pph-' + nowWib().slice(0, 10) + '.csv'; a.click();
+}
+function renderPPh() { return ''; }
 const NERACA = [['AKTIVA',0],['Aset lancar',0,'h'],['Kas & setara kas',1],['Piutang usaha',1],['Persediaan (BBM & suku cadang)',1],['Pajak dibayar di muka (PPh 23 & PPN Masukan)',1],['Uang muka & biaya dibayar di muka',1],['Jumlah aset lancar',0,'t'],['Aset tidak lancar',0,'h'],['Aset tetap (kapal & peralatan) — harga perolehan',1],['Akumulasi penyusutan',1],['Aset tidak lancar lainnya',1],['Jumlah aset tidak lancar',0,'t'],['JUMLAH AKTIVA',0,'t']];
 const PASIVA = [['PASIVA',0],['Liabilitas jangka pendek',0,'h'],['Utang usaha',1],['Utang pajak (PPN, PPh 21/23, PPh Badan)',1],['Beban masih harus dibayar',1],['Utang bank jangka pendek',1],['Jumlah liabilitas jangka pendek',0,'t'],['Liabilitas jangka panjang',0,'h'],['Utang bank jangka panjang',1],['JUMLAH LIABILITAS',0,'t'],['Ekuitas',0,'h'],['Modal disetor',1],['Saldo laba tahun lalu',1],['Laba periode berjalan',1],['JUMLAH EKUITAS',0,'t'],['JUMLAH PASIVA',0,'t']];
 const LABARUGI = [['Pendapatan usaha (peredaran usaha)',0,'t'],['Beban pokok pendapatan',0,'h'],['Biaya charter kapal & awak kapal',1],['Bahan bakar & pelumas',1],['Biaya keagenan & pelabuhan',1],['Biaya survey',1],['Biaya ekspedisi',1],['Pemeliharaan kapal (besi, cat, alat listrik)',1],['Jumlah beban pokok pendapatan',0,'t'],['LABA BRUTO',0,'t'],['Beban usaha',0,'h'],['Gaji, upah & tunjangan',1],['Biaya pendukung operasional',1],['Sewa kantor & gudang',1],['Penyusutan aset tetap',1],['Umum & administrasi lainnya',1],['Jumlah beban usaha',0,'t'],['LABA USAHA',0,'t'],['Penghasilan (beban) lain-lain',0,'h'],['LABA SEBELUM PAJAK',0,'t'],['Beban PPh Badan',0,'t'],['LABA BERSIH',0,'t']];
@@ -749,7 +1085,8 @@ function renderReport() {
 function render() {
   renderChrome();
   const v = $('#view');
-  v.innerHTML = S.page === 'dashboard' ? renderDashboard() : S.page === 'ppn' ? renderPPN() : S.page === 'pph' ? renderPPh() : S.page === 'report' ? renderReport()
+  if (S.page === 'pph') { const nd = pphNode(); if (v.firstChild !== nd || v.childNodes.length !== 1) { v.innerHTML = ''; v.appendChild(nd); } pphShow(); }
+  else v.innerHTML = S.page === 'dashboard' ? renderDashboard() : S.page === 'ppn' ? renderPPN() : S.page === 'report' ? renderReport()
     : `<div class="card"><div class="head2"><h3>SKTD</h3></div></div>` + embedPanel('SKTD', CONFIG.SKTD_URL, 'Purchasing Team (Savina — Oli &amp; Cat)');
   const q = $('#q'); if (q) q.oninput = e => { S.q = e.target.value; const pos = e.target.selectionStart; render(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
   const c = $('#csv'); if (c) c.onclick = downloadCsv;
@@ -774,7 +1111,6 @@ document.addEventListener('click', e => {
   if (t.closest('[data-dupt]')) { S.dupOnly = !S.dupOnly; render(); return; }
   if (t.closest('[data-more]')) { S.limit += 60; render(); return; }
   if (t.closest('[data-pend]')) { S.pending = !S.pending; render(); return; }
-  const ph = t.closest('[data-pph]'); if (ph) { S.pph = ph.dataset.pph; render(); return; }
   const rep = t.closest('[data-rep]'); if (rep) { S.rep = rep.dataset.rep; render(); return; }
   const b = t.closest('[data-act]'); if (!b || b.tagName === 'SELECT') return;
   const key = b.dataset.key, a = b.dataset.act, r = S.rows.find(x => x.key === key);
@@ -801,7 +1137,7 @@ document.addEventListener('change', e => {
   if (t.dataset && t.dataset.act === 'masa') { setChoice(t.dataset.key, { masa: t.value }); render(); return; }
 });
 $('#masa').onchange = e => { S.masa = e.target.value; render(); };
-$('#reload').onclick = () => load(true);
+$('#reload').onclick = () => { if (S.page === 'pph') pphLoadHist(true); else load(true); };
 S.choice = loadChoice();
 window.FPMON = { S, CONFIG, postEvents, loadState, render, load };
 render();
