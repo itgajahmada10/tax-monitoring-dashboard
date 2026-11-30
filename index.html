@@ -667,8 +667,8 @@ function renderRekap(base) {
 }
 const isDraf = r => { const s = st(r); return !!s && s.credited && !s.approved && !isExcl(r); };
 function renderPPN() {
-  const seg = `<div class="seg"><button class="${S.sub==='KELUARAN'?'on':''}" data-sub="KELUARAN"><b>PPN KELUARAN</b><small>Faktur pajak atas penjualan (sistem Clara)</small></button>
-    <button class="${S.sub==='MASUKAN'?'on':''}" data-sub="MASUKAN"><b>PPN MASUKAN</b><small>Pilih Masukan / Ditunda &amp; masa → Credited → Draf → Approve</small></button></div>`;
+  const seg = `<div class="seg"><button class="${S.sub==='KELUARAN'?'on':''}" data-sub="KELUARAN"><b>PPN KELUARAN</b></button>
+    <button class="${S.sub==='MASUKAN'?'on':''}" data-sub="MASUKAN"><b>PPN MASUKAN</b></button></div>`;
   if (S.sub === 'KELUARAN') return `<div class="card">${seg}</div>` + embedPanel('FAKTUR PAJAK PPN KELUARAN', CONFIG.CLARA_URL, 'sistem Clara (PPN Keluaran)');
   const groups = dupGroups();
   const scope = S.rows.filter(r => (S.pt === 'ALL' || r.pt === S.pt) && (S.masa === 'all' || r.masa === S.masa));
@@ -691,7 +691,7 @@ function renderPPN() {
   const credSel = selRows.filter(r => canAct(r) && !isCredited(r) && !isExcl(r) && chosen(r).cat && chosen(r).masa);
   const apprSel = selRows.filter(isDraf);
   const inner = S.view === 'rekap' ? renderRekap(base) : `
-    <div class="statrow"><div class="tstat"><small>TOTAL FAKTUR</small><b>${scope.length}</b><small>${S.masa === 'all' ? 'semua masa faktur' : 'masa ' + masaLabel(S.masa)}${S.pt === 'ALL' ? '' : ' · PT. ' + S.pt}</small></div></div>
+    <div class="statrow"><div class="tstat"><small>TOTAL FAKTUR</small><b>${scope.length}</b></div></div>
     ${dview ? `<div class="dupbanner" style="background:#f3eaff;border-color:#d9c4f5;color:#4b2a7a"><span class="dic" style="background:#7c3aed">✎</span><div class="dtx"><b>Draf — ${drafN} faktur sudah Credited, menunggu Approve</b><br><span>Approve mengunci faktur (dilaporkan, tidak bisa dibatalkan). Sebelum Approve, ubah kategori/masa lewat <b>Uncredit</b> lalu Credited lagi.</span></div></div>` : `
     <div class="statusrow"><span class="stl">STATUS</span>${TABS.map(([k,l]) => `<button class="stc ${k==='EDITED'?'ed':''} ${S.tab===k?'on':''}" data-tab="${k}">${l}<span>${counts[k]}</span></button>`).join('')}
       ${pendN ? `<button class="stc warnt ${S.pending?'on':''}" data-pend="1" title="Permintaan edit yang menunggu persetujuan">⏳ menunggu head<span>${pendN}</span></button>` : ''}
