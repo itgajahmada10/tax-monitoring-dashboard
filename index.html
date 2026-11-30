@@ -654,16 +654,16 @@ function renderRekap(base) {
   const by = new Map();
   for (const r of base) {
     const s = st(r); if (r.error || isExcl(r) || !s || !s.credited) continue; const k = s.masa || '—';
-    if (!by.has(k)) by.set(k, { m: [0,0,0], d: [0,0,0], ap: 0, dr: 0 });
-    const g = by.get(k), ck = catKey(r), o = ck === 'MASUKAN' ? g.m : g.d;
-    o[0]++; o[1] += r.dpp || 0; o[2] += r.ppn || 0; if (s.approved) g.ap++; else g.dr++;
+    if (!by.has(k)) by.set(k, { n: 0, dpp: 0, pm: 0, pd: 0 });
+    const g = by.get(k), ck = catKey(r);
+    g.n++; g.dpp += r.dpp || 0; if (ck === 'MASUKAN') g.pm += r.ppn || 0; else g.pd += r.ppn || 0;
   }
-  const keys = [...by.keys()].sort().reverse(); const T = { m:[0,0,0], d:[0,0,0], ap: 0, dr: 0 };
-  keys.forEach(k => { const g = by.get(k); for (let i = 0; i < 3; i++) { T.m[i] += g.m[i]; T.d[i] += g.d[i]; } T.ap += g.ap; T.dr += g.dr; });
+  const keys = [...by.keys()].sort().reverse(); const T = { n: 0, dpp: 0, pm: 0, pd: 0 };
+  keys.forEach(k => { const g = by.get(k); T.n += g.n; T.dpp += g.dpp; T.pm += g.pm; T.pd += g.pd; });
   return `<div class="head2"><h3>Rekapan per masa pelaporan <span class="small">(hanya faktur Credited, termasuk Approved)</span></h3><button class="btn" id="csv">⬇ Unduh CSV semua faktur</button></div>
-    <div class="tablewrap"><table><thead><tr><th>Masa pelaporan</th><th class="n">Faktur Masukan</th><th class="n">DPP</th><th class="n">PPN Masukan</th><th class="n">Faktur Ditunda</th><th class="n">DPP</th><th class="n">PPN Ditunda</th><th class="n">Draf</th><th class="n">Approved</th></tr></thead>
-    <tbody>${keys.map(k => { const g = by.get(k); return `<tr><td>${masaLabel(k)}</td><td class="n">${g.m[0]}</td><td class="n">${rp(g.m[1])}</td><td class="n">${rp(g.m[2])}</td><td class="n">${g.d[0]}</td><td class="n">${rp(g.d[1])}</td><td class="n">${rp(g.d[2])}</td><td class="n">${g.dr}</td><td class="n">${g.ap}</td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">Belum ada faktur Credited</td></tr>'}</tbody>
-    <tfoot><tr><td>Total</td><td class="n">${T.m[0]}</td><td class="n">${rp(T.m[1])}</td><td class="n">${rp(T.m[2])}</td><td class="n">${T.d[0]}</td><td class="n">${rp(T.d[1])}</td><td class="n">${rp(T.d[2])}</td><td class="n">${T.dr}</td><td class="n">${T.ap}</td></tr></tfoot></table></div>`;
+    <div class="tablewrap"><table><thead><tr><th>Masa pelaporan</th><th class="n">FAKTUR</th><th class="n">DPP</th><th class="n">PPN Masukan</th><th class="n">PPN Ditunda</th></tr></thead>
+    <tbody>${keys.map(k => { const g = by.get(k); return `<tr><td>${masaLabel(k)}</td><td class="n">${g.n}</td><td class="n">${rp(g.dpp)}</td><td class="n">${rp(g.pm)}</td><td class="n">${rp(g.pd)}</td></tr>`; }).join('') || '<tr><td colspan="5" class="empty">Belum ada faktur Credited</td></tr>'}</tbody>
+    <tfoot><tr><td>Total</td><td class="n">${T.n}</td><td class="n">${rp(T.dpp)}</td><td class="n">${rp(T.pm)}</td><td class="n">${rp(T.pd)}</td></tr></tfoot></table></div>`;
 }
 const isDraf = r => { const s = st(r); return !!s && s.credited && !s.approved && !isExcl(r); };
 function renderPPN() {
