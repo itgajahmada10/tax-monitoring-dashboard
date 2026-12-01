@@ -5,7 +5,7 @@ Dasbor statis (satu file `index.html`) untuk memantau faktur pajak. Tanpa build,
 **Live:** https://itgajahmada10.github.io/tax-monitoring-dashboard/
 
 ## Menu
-- **Dashboard** – hanya 3 total: PPN Keluaran (menyusul), PPN Masukan (dihitung), PPh (menyusul).
+- **Dashboard** – kartu utama PPN Masukan (Credited) + progres, kartu PPN Ditunda / Waiting / Draf / Approved (klik = buka tab di PPN), progres status faktur, daftar "Perlu perhatian", PPN Masukan per PT, tren 6 masa (Masukan vs Ditunda). PPN Keluaran & PPh: data menyusul.
 - **PPN** – sub-tab *PPN Keluaran* (panel link sistem Clara, `CONFIG.CLARA_URL`) dan *PPN Masukan* (tampilan kartu: tab PPN MASUKAN / PPN DITUNDA / REKAPAN, status chips, banner duplikat, Print & Approve, saran sistem cut-off tanggal 25).
   - Satu daftar semua faktur dari CSV publikasi *AP FP Test Report* (tab WNS/WSI/TTP/MJS/GMI/AMT + ERROR_LOG + Report Pecahan).
   - Tim tax memilih **PPN MASUKAN / PPN DITUNDA** + **masa**, per baris atau multi-select (bulk).
@@ -18,7 +18,7 @@ Dasbor statis (satu file `index.html`) untuk memantau faktur pajak. Tanpa build,
 - **SKTD** – panel link Purchasing Team (`CONFIG.SKTD_URL`), link menyusul.
 
 ## Sumber data
-- Faktur: CSV publikasi Google Sheet (bisa tertinggal ±5 menit). Muat ulang otomatis tiap 5 menit, tombol *Muat ulang*, cache localStorage + banner bila gagal.
+- Faktur: CSV publikasi Google Sheet (bisa tertinggal ±5 menit). Muat ulang otomatis tiap 5 menit, cache localStorage. Bar info sumber data (dengan tombol *Muat ulang*) hanya muncul bila data gagal dimuat atau memakai cache lama.
 - Status aksi: n8n webhook **AP FP Action API** (`CONFIG.ACTION_API`). GET = status per faktur (log di-fold), POST = tambah aksi (append-only ke tab `FP Action`).
   Aksi: `classify, masa, print, approve, batal, unbatal, pembetulan, dup_double, dup_pembetulan, dup_diganti, dup_reset, edit_request, edit_approve, edit_reject`. `unapprove` ditolak.
 - Kunci faktur: `PT|kode(4)|serial(13)`.
@@ -35,6 +35,7 @@ Edit objek `CONFIG` di `index.html`: `CLARA_URL`, `SKTD_URL`, `ACTION_API`, `CSV
 3. Di **DRAF**: **Approve** (satuan/multi) → baris snapshot ke tab **FP Approved**; faktur terkunci (tidak bisa unapprove/uncredit).
 4. **Uncredit** hanya selama Draf (baris baru di FP Draf, tidak menghapus) → kembali ke Waiting.
 5. Faktur Approved: **Edit** → `edit_request` → Setujui/Tolak (`edit_approve`/`edit_reject`) di FP Approved.
+- Kartu faktur hanya menampilkan status + tombol **Tindakan**. Klik membuka popup: *Uraian* (detail faktur: NSFP, tanggal, supplier, pembeli, harga jual, DPP, PPN, selisih, kategori, masa, credited/approved) lalu *Tindakan* bertahap (1 Kategori, 2 Masa, 3 Credited/Approve/Uncredit/Edit) + Print.
 - **Print/Unduh** hanya membuka PDF; tidak mencatat apa pun.
 - Dashboard & REKAPAN hanya menghitung faktur Credited (Draf + Approved). Tab lama **FP Action** tidak dipakai/dibaca lagi.
 - API GET membaca FP Draf + FP Approved saja (cache 60 dtk, dibuang saat POST). Tidak pernah HTTP 502 (selalu 200 `{ok:false,errors}` atau 400, CORS *).
