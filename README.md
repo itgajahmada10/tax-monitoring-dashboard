@@ -5,7 +5,7 @@ Dasbor statis (satu file `index.html`) untuk memantau faktur pajak. Tanpa build,
 **Live:** https://itgajahmada10.github.io/tax-monitoring-dashboard/
 
 ## Menu
-- **Dashboard** – kartu utama PPN Masukan (Credited) + progres, kartu PPN Ditunda / Waiting / Draf / Approved (klik = buka tab di PPN), progres status faktur, daftar "Perlu perhatian", PPN Masukan per PT, tren 6 masa (Masukan vs Ditunda). PPN Keluaran & PPh: data menyusul.
+- **Dashboard** – judul + pilihan masa, 4 kartu kaca (Waiting / Draf / Approved / PPN Ditunda; klik = buka tab di PPN), donut pembagian status dengan total faktur di tengah, tren PPN Masukan 6 masa, ring % Approved, tabel 5 faktur terbaru (klik = popup Tindakan), dan bar faktur per status. PPN Keluaran & PPh: data menyusul.
 - **PPN** – sub-tab *PPN Keluaran* (panel link sistem Clara, `CONFIG.CLARA_URL`) dan *PPN Masukan* (tampilan kartu: tab PPN MASUKAN / PPN DITUNDA / REKAPAN, status chips, banner duplikat, Print & Approve, saran sistem cut-off tanggal 25).
   - Satu daftar semua faktur dari CSV publikasi *AP FP Test Report* (tab WNS/WSI/TTP/MJS/GMI/AMT + ERROR_LOG + Report Pecahan).
   - Tim tax memilih **PPN MASUKAN / PPN DITUNDA** + **masa**, per baris atau multi-select (bulk).
