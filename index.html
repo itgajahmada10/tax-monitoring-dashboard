@@ -158,7 +158,7 @@ tr.hd td{background:#f6eef5;font-weight:600;color:var(--plum)}tr.tot td{font-wei
 .editedp{margin-top:5px;display:inline-block;background:#f3e8ff;color:#7c3aed;border-radius:999px;padding:2px 10px;font-size:10.5px;font-weight:500}
 .famt{text-align:right}.famt .small span{color:var(--plum);font-variant-numeric:tabular-nums}.famt .big{font-size:16px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}.famt .lbl{font-size:9.5px;letter-spacing:.08em;color:var(--muted)}
 .tbtn{border:1px solid var(--plum);background:var(--plum);color:#fff;border-radius:999px;padding:6px 14px;font:600 12px Poppins,system-ui,sans-serif;cursor:pointer}.tbtn:hover{background:var(--plum2)}.tbtn:focus-visible{outline:2px solid var(--plum2);outline-offset:2px}
-.bar[hidden]{display:none}#actBox{max-width:420px}#actBox select.msel{width:100%;max-width:none}#actBox .acthd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}#actBox .actnote{margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:#f6eef6;color:var(--plum);font-size:12px}#actBox .actgrid{display:flex;gap:8px;flex-wrap:wrap}#actBox .actgrid>button{flex:1 1 140px}
+.bar[hidden]{display:none}#actBox{max-width:540px}#actBox h3{margin:0}#actBox .asec{margin:14px 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--plum2)}#actBox .kvgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fbf7fb}#actBox .kv{display:flex;flex-direction:column;min-width:0}#actBox .kv.wide{grid-column:1/-1}#actBox .kv span{font-size:10.5px;color:var(--muted)}#actBox .kv b{font-weight:600;color:var(--ink);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}#actBox .kv.em b{color:var(--plum);font-size:14px}#actBox .kv.bad b{color:var(--bad)}#actBox .astep{display:flex;gap:10px;margin-top:10px}#actBox .astep>i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--plum);color:#fff;font:600 11px/22px Poppins,system-ui,sans-serif;text-align:center}#actBox .astep>div{flex:1;min-width:0}#actBox .at{font-size:11px;font-weight:600;color:var(--plum2);margin-bottom:4px}@media(max-width:480px){#actBox .kvgrid{grid-template-columns:minmax(0,1fr)}}#actBox select.msel{width:100%;max-width:none}#actBox .acthd{display:flex;justify-content:space-between;gap:10px;align-items:center}#actBox .actnote{margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:#f6eef6;color:var(--plum);font-size:12px}#actBox .actgrid{display:flex;gap:8px;flex-wrap:wrap}#actBox .actgrid>button{flex:1 1 140px}
 .facts{display:flex;flex-direction:column;gap:6px;align-items:flex-end}.arow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .cbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:11px;font-weight:600;cursor:pointer}
 .cbtn.m{color:#0f766e;border-color:#99e0d6}.cbtn.m.on{background:#0d9488;color:#fff;border-color:#0d9488}
@@ -751,17 +751,29 @@ function actPanel(r) {
     : `<button class="cbtn cr ${canCredit ? 'go' : ''}" data-act="credited" data-key="${esc(r.key)}" ${canCredit ? '' : 'disabled'} title="${canCredit ? 'Tandai sudah dipilih (masuk Draf)' : 'Pilih kategori DAN masa dulu'}">✔ Credited</button>`;
   const note = r.error ? 'Faktur error: tidak bisa diproses.' : excl ? 'Faktur dikecualikan (Double / Diganti / Batal).' : ap ? 'Sudah Approved dan terkunci. Perubahan hanya lewat Edit + persetujuan.'
     : cr ? 'Sudah Credited (Draf). Bisa di-Approve atau di-Uncredit.' : !ck ? 'Langkah 1: pilih PPN Masukan atau PPN Ditunda.' : !ch.masa ? 'Langkah 2: pilih masa pelaporan.' : 'Langkah 3: klik Credited untuk menyimpan.';
-  return `<div class="acthd"><div><h3>Tindakan faktur</h3><div class="nsfp">${nsfp(r)}</div><div class="small">${esc(r.supplier)} · PT. ${esc(r.pt)} · PPN <b>Rp ${rp(r.ppn)}</b></div></div>${pill(r)}</div>
-    <p class="actnote">${note}</p>
-    <label>Kategori</label><div class="actgrid">
-      <button class="cbtn m ${ck === 'MASUKAN' ? 'on' : ''}" data-act="setcat" data-cat="${CATS.MASUKAN}" data-key="${esc(r.key)}" ${lockSel ? 'disabled' : ''}>▤ PPN Masukan</button>
-      <button class="cbtn d ${ck === 'DITUNDA' ? 'on' : ''}" data-act="setcat" data-cat="${CATS.DITUNDA}" data-key="${esc(r.key)}" ${lockSel ? 'disabled' : ''}>◔ PPN Ditunda</button></div>
-    <label for="actMasa">Masa pelaporan</label><select class="msel" id="actMasa" data-act="masa" data-key="${esc(r.key)}" ${lockSel ? 'disabled' : ''}>${ch.masa ? '' : '<option value="">Masa pelaporan…</option>'}${masaOpts}</select>
-    <div class="actgrid" style="margin-top:12px">${credBtn}
-      ${cr && !ap && !excl ? `<button class="apbtn" data-act="approve1" data-key="${esc(r.key)}" ${ready ? '' : 'disabled'}>✔ Approve</button>` : ''}
-      ${ap && canAct(r) ? `<button class="ebtn" data-act="edit" data-key="${esc(r.key)}" ${s.pending_edit || !S.stateReady ? 'disabled' : ''} title="Faktur Approved: perubahan perlu persetujuan">✎ Edit</button>` : ''}
-      <button class="pbtn" data-act="print1" data-key="${esc(r.key)}" ${r.pdf ? '' : 'disabled'} title="${r.pdf ? 'Buka PDF untuk dicetak (tidak mengubah status)' : 'PDF pecahan belum tersedia'}">🖨 Print</button></div>
-    <div class="row"><button class="btn" data-act="actclose">Tutup</button></div>`;
+  const kv = (k, v, cls) => `<div class="kv ${cls || ''}"><span>${k}</span><b>${v}</b></div>`;
+  const sel = v => v == null ? '–' : `<span class="${selClass(v)}">${rp(v)}</span>`;
+  const uraian = [
+    kv('NSFP', nsfp(r), 'wide'), kv('Tanggal FP', fmtD(r.d)), kv('PT', 'PT. ' + esc(r.pt)),
+    kv('Supplier', esc(r.supplier || '–'), 'wide'), kv('Pembeli', esc(r.pembeli || '–'), 'wide'),
+    kv('Harga jual', 'Rp ' + rp(r.harga)), kv('DPP', 'Rp ' + rp(r.dpp)), kv('DPP (11/12)', 'Rp ' + rp(r.dpp1112)), kv('PPN', 'Rp ' + rp(r.ppn), 'em'),
+    kv('Selisih DPP', sel(r.selDpp)), kv('Selisih PPN', sel(r.selPpn)),
+    kv('Kategori', esc(cr ? s.category : '–')), kv('Masa pelaporan', cr && s.masa ? masaLabel(s.masa) : '–'),
+    cr ? kv('Credited', esc(s.credited_by) + ', ' + esc((s.credited_at || '').slice(0, 16)), 'wide') : '',
+    ap ? kv('Approved', esc(s.approved_by) + ', ' + esc((s.approved_at || '').slice(0, 16)), 'wide') : '',
+    r.pesan ? kv('Pesan error', esc(r.pesan), 'wide bad') : ''].join('');
+  const step = (n, t, body) => `<div class="astep"><i>${n}</i><div><div class="at">${t}</div>${body}</div></div>`;
+  const tindakan = r.error || excl ? `<p class="actnote">${note}</p>` : `<p class="actnote">${note}</p>
+    ${step(1, 'Kategori', `<div class="actgrid"><button class="cbtn m ${ck === 'MASUKAN' ? 'on' : ''}" data-act="setcat" data-cat="${CATS.MASUKAN}" data-key="${esc(r.key)}" ${lockSel ? 'disabled' : ''}>▤ PPN Masukan</button>
+      <button class="cbtn d ${ck === 'DITUNDA' ? 'on' : ''}" data-act="setcat" data-cat="${CATS.DITUNDA}" data-key="${esc(r.key)}" ${lockSel ? 'disabled' : ''}>◔ PPN Ditunda</button></div>`)}
+    ${step(2, 'Masa pelaporan', `<select class="msel" id="actMasa" aria-label="Masa pelaporan" data-act="masa" data-key="${esc(r.key)}" ${lockSel ? 'disabled' : ''}>${ch.masa ? '' : '<option value="">Masa pelaporan…</option>'}${masaOpts}</select>`)}
+    ${step(3, ap ? 'Terkunci (Approved)' : cr ? 'Approve atau Uncredit' : 'Simpan', `<div class="actgrid">${credBtn}
+      ${cr && !ap ? `<button class="apbtn" data-act="approve1" data-key="${esc(r.key)}" ${ready ? '' : 'disabled'}>✔ Approve</button>` : ''}
+      ${ap && canAct(r) ? `<button class="ebtn" data-act="edit" data-key="${esc(r.key)}" ${s.pending_edit || !S.stateReady ? 'disabled' : ''} title="Faktur Approved: perubahan perlu persetujuan">✎ Edit</button>` : ''}</div>`)}`;
+  return `<div class="acthd"><h3>Detail faktur</h3>${pill(r)}</div>
+    <h4 class="asec">Uraian</h4><div class="kvgrid">${uraian}</div>
+    <h4 class="asec">Tindakan</h4>${tindakan}
+    <div class="row"><button class="pbtn" data-act="print1" data-key="${esc(r.key)}" ${r.pdf ? '' : 'disabled'} title="${r.pdf ? 'Buka PDF untuk dicetak (tidak mengubah status)' : 'PDF pecahan belum tersedia'}">🖨 Print</button><span style="flex:1"></span><button class="btn" data-act="actclose">Tutup</button></div>`;
 }
 function openAct(key) { S.actKey = key; renderAct(); }
 function closeAct() { S.actKey = null; $('#actModal').classList.remove('on'); }

@@ -35,7 +35,7 @@ Edit objek `CONFIG` di `index.html`: `CLARA_URL`, `SKTD_URL`, `ACTION_API`, `CSV
 3. Di **DRAF**: **Approve** (satuan/multi) → baris snapshot ke tab **FP Approved**; faktur terkunci (tidak bisa unapprove/uncredit).
 4. **Uncredit** hanya selama Draf (baris baru di FP Draf, tidak menghapus) → kembali ke Waiting.
 5. Faktur Approved: **Edit** → `edit_request` → Setujui/Tolak (`edit_approve`/`edit_reject`) di FP Approved.
-- Semua aksi per faktur (PPN Masukan / Ditunda, masa, Credited, Uncredit, Approve, Edit, Print) ada di popup tombol **Tindakan** pada kartu faktur.
+- Kartu faktur hanya menampilkan status + tombol **Tindakan**. Klik membuka popup: *Uraian* (detail faktur: NSFP, tanggal, supplier, pembeli, harga jual, DPP, PPN, selisih, kategori, masa, credited/approved) lalu *Tindakan* bertahap (1 Kategori, 2 Masa, 3 Credited/Approve/Uncredit/Edit) + Print.
 - **Print/Unduh** hanya membuka PDF; tidak mencatat apa pun.
 - Dashboard & REKAPAN hanya menghitung faktur Credited (Draf + Approved). Tab lama **FP Action** tidak dipakai/dibaca lagi.
 - API GET membaca FP Draf + FP Approved saja (cache 60 dtk, dibuang saat POST). Tidak pernah HTTP 502 (selalu 200 `{ok:false,errors}` atau 400, CORS *).
