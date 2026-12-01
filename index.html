@@ -493,6 +493,46 @@ tr.hd td{background:#f6eef5;font-weight:600;color:var(--plum)}tr.tot td{font-wei
 @media(max-width:1150px){.dv3-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gcol{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
 @media(max-width:760px){.dv3-top,.dv3-bot,.gcol{grid-template-columns:minmax(0,1fr)}.gcol{display:flex}.gtab .sp{max-width:120px}}
 @media(prefers-reduced-motion:reduce){.gst,.dseg{transition:none}.gst:hover{transform:none}}
+
+/* ===== Header PPN v2 (kaca) ===== */
+.seg{gap:12px;padding:14px 14px 0}
+.seg button{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.8);background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.4));box-shadow:0 8px 22px rgba(90,48,90,.1);backdrop-filter:blur(12px);transition:transform .15s,box-shadow .15s}
+.seg button:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(90,48,90,.16)}
+.seg button b{font-size:14px;font-weight:600}.seg button small{display:block;font-size:11px;color:var(--plum2)}
+.seg button.on{background:linear-gradient(135deg,#5A305A,#7d4a86 60%,#a05a86);border-color:transparent;box-shadow:0 12px 28px rgba(90,48,90,.3)}.seg button.on small{color:#f3dcef}
+.sgi{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#fbe9f3;color:var(--plum)}
+.seg button.on .sgi{background:rgba(255,245,197,.95);color:var(--plum)}
+.ppnbox{background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(255,255,255,.45));border:1px solid rgba(255,255,255,.85);border-radius:24px;padding:18px;box-shadow:0 10px 30px rgba(90,48,90,.1)}
+.pbhd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.pbhd h2{margin:0;font-size:clamp(20px,2.4vw,26px);font-weight:600;color:var(--plum);letter-spacing:-.01em}.pbhd p{margin:2px 0 0;font-size:12px;color:var(--plum2)}
+.vtabs{background:rgba(243,230,241,.8);padding:4px;border-radius:999px;box-shadow:inset 0 1px 2px rgba(90,48,90,.08)}
+.vtabs button{border-radius:999px;padding:7px 16px;font-weight:600;font-size:11.5px}
+.vtabs button.on{background:var(--plum);box-shadow:0 4px 12px rgba(90,48,90,.3)}
+.frow{margin-top:16px;gap:10px}
+.frow .chip{background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(90,48,90,.08);padding:6px 14px 6px 6px}
+.frow .chip.on{background:var(--plum);border-color:var(--plum);box-shadow:0 6px 14px rgba(90,48,90,.28)}
+.qwrap{flex:1 1 220px;min-width:0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.95);border-radius:999px;padding:0 14px;box-shadow:0 2px 8px rgba(90,48,90,.08)}
+.qwrap span{color:var(--plum2);font-size:16px}.qwrap .qin{flex:1;min-width:0;border:0;background:transparent;padding:9px 0;outline:none;font:inherit;width:auto}
+.qwrap:focus-within{box-shadow:0 0 0 2px rgba(122,63,134,.35)}
+#masaF{border-radius:999px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.85);padding:9px 14px;box-shadow:0 2px 8px rgba(90,48,90,.08);color:var(--plum);font-weight:500}
+.pstrip{gap:12px;margin-top:16px}
+.ps{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;row-gap:0;align-items:center;padding:14px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.9);background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.5));box-shadow:0 8px 20px rgba(90,48,90,.08)}
+.ps::before{display:none}
+.ps>*:not(.psi){grid-column:2}
+.psi{grid-row:1/span 4;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:700;color:var(--c,var(--plum));background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--c,#7a3f86) 22%,#fff));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c,#7a3f86) 28%,transparent)}
+.ps.t{--c:#7a3f86}.ps.m{--c:#0f9f8f}.ps.d{--c:#ef7d32}.ps.w{--c:#d4a017}
+.ps b{font-size:24px;font-weight:600}
+.statusrow{margin-top:16px;padding:6px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);border-radius:999px;gap:4px}
+.statusrow .stl{margin:0 6px 0 10px}
+.stc{border:0;background:transparent;padding:7px 14px}.stc:hover{background:rgba(255,255,255,.8)}
+.stc.on{background:var(--plum);box-shadow:0 4px 12px rgba(90,48,90,.3)}
+.sugall{background:linear-gradient(135deg,#fff,#fbeefa);border-color:#ecd3ea;box-shadow:0 2px 8px rgba(90,48,90,.08)}
+.dupbanner{margin-top:14px;border-radius:20px;padding:12px 16px;background:linear-gradient(135deg,rgba(255,246,214,.95),rgba(255,236,200,.8));border:1px solid rgba(240,217,138,.9);box-shadow:0 8px 20px rgba(201,138,0,.12)}
+.dupbanner .dic{box-shadow:0 4px 10px rgba(245,180,0,.35)}
+.dupbanner .btn{border-radius:999px;background:#fff;border:1px solid #f0d98a;font-weight:600}
+@media(max-width:760px){.statusrow{border-radius:20px}.sugall{margin-left:0}}
+@media(max-width:560px){.vtabs{border-radius:16px}.ps{grid-template-columns:minmax(0,1fr)}.psi{display:none}.ps>*:not(.psi){grid-column:1}.ps b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.seg button{transition:none}.seg button:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -880,7 +920,7 @@ function renderDashboard() {
   const ppn = sum(masuk, 'ppn'), ppnD = sum(tunda, 'ppn');
   const inMasa = inPT.filter(r => S.masa === 'all' || r.masa === S.masa || (st(r) && st(r).masa === S.masa));
   const L = { appr: inMasa.filter(r => isApproved(r) && !isExcl(r)), draf: inMasa.filter(isDraf), wait: inMasa.filter(r => tabMatch(r, 'WAITING')), err: inMasa.filter(r => r.error) };
-  const ready = S.stateReady, v = x => ready ? x : '–';
+  const ready = S.stateReady || Object.keys(S.states).length > 0, v = x => ready ? x : '–';
   const masaTxt = S.masa === 'all' ? 'Semua masa' : 'Masa ' + masaLabel(S.masa);
   const ST = [['appr', 'Approved', '#7a3f86', 'APPROVED'], ['draf', 'Draf', '#b07fd6', 'DRAF'], ['wait', 'Waiting', '#ef8a63', 'WAITING'], ['err', 'Error', '#d6455d', 'ALL']];
   const tot = ST.reduce((a, x) => a + L[x[0]].length, 0);
@@ -1065,8 +1105,10 @@ function renderRekap(base) {
 }
 const isDraf = r => { const s = st(r); return !!s && s.credited && !s.approved && !isExcl(r); };
 function renderPPN() {
-  const seg = `<div class="seg"><button class="${S.sub==='KELUARAN'?'on':''}" data-sub="KELUARAN"><b>PPN KELUARAN</b></button>
-    <button class="${S.sub==='MASUKAN'?'on':''}" data-sub="MASUKAN"><b>PPN MASUKAN</b></button></div>`;
+  const hasSt = S.stateReady || Object.keys(S.states).length > 0;
+  const allM = S.rows.filter(r => !r.error && !isExcl(r) && catKey(r) === 'MASUKAN' && (S.pt === 'ALL' || r.pt === S.pt));
+  const seg = `<div class="seg"><button class="${S.sub==='KELUARAN'?'on':''}" data-sub="KELUARAN"><span class="sgi">↗</span><span><b>PPN Keluaran</b><small>Sistem Clara · ${CONFIG.CLARA_URL ? 'buka panel' : 'link menyusul'}</small></span></button>
+    <button class="${S.sub==='MASUKAN'?'on':''}" data-sub="MASUKAN"><span class="sgi">↙</span><span><b>PPN Masukan</b><small>${S.rows.length} faktur · ${hasSt ? rpShort(sum(allM, 'ppn')) : '–'} Credited</small></span></button></div>`;
   if (S.sub === 'KELUARAN') return `<div class="card">${seg}</div>` + embedPanel('FAKTUR PAJAK PPN KELUARAN', CONFIG.CLARA_URL, 'sistem Clara (PPN Keluaran)');
   const groups = dupGroups();
   const scope = S.rows.filter(r => (S.pt === 'ALL' || r.pt === S.pt) && (S.masa === 'all' || r.masa === S.masa));
@@ -1092,10 +1134,10 @@ function renderPPN() {
     ${(() => { const okc = scope.filter(r => !r.error && !isExcl(r)); const cm = okc.filter(r => catKey(r) === 'MASUKAN'), cd = okc.filter(r => catKey(r) === 'DITUNDA');
       const nw = scope.filter(r => tabMatch(r, 'WAITING')).length, na = scope.filter(r => isApproved(r) && !isExcl(r)).length, nd = scope.filter(isDraf).length, ne = scope.filter(r => r.error).length, tt = na + nd + nw + ne, pc = tt ? Math.round((na + nd) / tt * 100) : 0;
       return `<div class="pstrip">
-      <div class="ps"><small>Total faktur</small><b>${scope.length}</b><span class="small">${na} Approved · ${nd} Draf</span></div>
-      <div class="ps m"><small>PPN Masukan (Credited)</small><b>${S.stateReady ? rpShort(sum(cm, 'ppn')) : '–'}</b><span class="small">${cm.length} faktur</span></div>
-      <div class="ps d"><small>PPN Ditunda (Credited)</small><b>${S.stateReady ? rpShort(sum(cd, 'ppn')) : '–'}</b><span class="small">${cd.length} faktur</span></div>
-      <div class="ps w"><small>Belum diproses</small><b>${nw}</b><div class="pmini"><i style="width:${pc}%"></i></div><span class="small">${pc}% sudah diproses (Draf + Approved)</span></div></div>`; })()}
+      <div class="ps t"><span class="psi">▤</span><small>Total faktur</small><b>${scope.length}</b><span class="small">${na} Approved · ${nd} Draf</span></div>
+      <div class="ps m"><span class="psi">↙</span><small>PPN Masukan (Credited)</small><b>${hasSt ? rpShort(sum(cm, 'ppn')) : '–'}</b><span class="small">${cm.length} faktur</span></div>
+      <div class="ps d"><span class="psi">↷</span><small>PPN Ditunda (Credited)</small><b>${hasSt ? rpShort(sum(cd, 'ppn')) : '–'}</b><span class="small">${cd.length} faktur</span></div>
+      <div class="ps w"><span class="psi">⏳</span><small>Belum diproses</small><b>${nw}</b><div class="pmini"><i style="width:${pc}%"></i></div><span class="small">${pc}% sudah diproses (Draf + Approved)</span></div></div>`; })()}
     ${dview ? `<div class="dupbanner" style="background:#f3eaff;border-color:#d9c4f5;color:#4b2a7a"><span class="dic" style="background:#7c3aed">✎</span><div class="dtx"><b>Draf — ${drafN} faktur sudah Credited, menunggu Approve</b><br><span>Approve mengunci faktur (dilaporkan, tidak bisa dibatalkan). Sebelum Approve, ubah kategori/masa lewat <b>Uncredit</b> lalu Credited lagi.</span></div></div>` : `
     <div class="statusrow"><span class="stl">STATUS</span>${TABS.map(([k,l]) => `<button class="stc ${k==='EDITED'?'ed':''} ${S.tab===k?'on':''}" data-tab="${k}">${l}<span>${counts[k]}</span></button>`).join('')}
       ${pendN ? `<button class="stc warnt ${S.pending?'on':''}" data-pend="1" title="Permintaan edit yang menunggu persetujuan">⏳ menunggu head<span>${pendN}</span></button>` : ''}
@@ -1114,9 +1156,9 @@ function renderPPN() {
     ${rows.length > shown.length ? `<div style="text-align:center;padding:10px"><button class="btn" data-more="1">Tampilkan lebih banyak (${rows.length - shown.length} lagi)</button></div>` : ''}
     <p class="legend" style="padding:8px 4px 0">Alur: pilih <b>PPN Masukan / Ditunda</b> + <b>masa</b> (baru di layar, belum tersimpan) → <b>Credited</b> (tersimpan sebagai Draf) → tab <b>DRAF</b> → <b>Approve</b> (terkunci, dilaporkan). Print hanya membuka PDF. Setelah Approve, perubahan lewat Edit + persetujuan.</p>`;
   return `<div class="card">${seg}
-    <div class="ppnbox"><div class="vtabs"><button class="${view==='list'?'on':''}" data-view="list">PPN MASUKAN</button><button class="${view==='ditunda'?'on':''}" data-view="ditunda">PPN DITUNDA</button><button class="${view==='rekap'?'on':''}" data-view="rekap">REKAPAN</button><button class="${view==='draf'?'on':''}" data-view="draf">DRAF <span class="vcnt">${drafN}</span></button></div>
+    <div class="ppnbox"><div class="pbhd"><div><h2>${view === 'rekap' ? 'Rekapan PPN' : view === 'draf' ? 'Draf menunggu Approve' : view === 'ditunda' ? 'PPN Ditunda' : 'PPN Masukan'}</h2><p>${S.pt === 'ALL' ? 'Semua PT' : 'PT. ' + esc(S.pt)} · ${S.masa === 'all' ? 'semua masa faktur' : 'masa ' + masaLabel(S.masa)}</p></div><div class="vtabs"><button class="${view==='list'?'on':''}" data-view="list">PPN MASUKAN</button><button class="${view==='ditunda'?'on':''}" data-view="ditunda">PPN DITUNDA</button><button class="${view==='rekap'?'on':''}" data-view="rekap">REKAPAN</button><button class="${view==='draf'?'on':''}" data-view="draf">DRAF <span class="vcnt">${drafN}</span></button></div></div>
       <div class="frow"><div class="chips" style="margin:0">${[['ALL','Semua PT']].concat(PTS.map(p => [p,'PT. '+p])).map(([k,l]) => `<button class="chip ${S.pt===k?'on':''}" data-pt="${k}"><i>${k}</i>${l}</button>`).join('')}</div>
-        <input type="search" id="q" placeholder="Cari NSFP / vendor / NPWP…" value="${esc(S.q)}" class="qin">
+        <label class="qwrap"><span aria-hidden="true">⌕</span><input type="search" id="q" placeholder="Cari NSFP / vendor / NPWP…" value="${esc(S.q)}" class="qin" aria-label="Cari faktur"></label>
         <select id="masaF"><option value="all">Semua masa faktur</option>${masaKeys.map(k => `<option value="${k}" ${k===S.masa?'selected':''}>Masa ${masaLabel(k)}</option>`).join('')}</select></div>
       ${inner}</div></div>`;
 }
