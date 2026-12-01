@@ -182,100 +182,189 @@ tr.hd td{background:#f6eef5;font-weight:600;color:var(--plum)}tr.tot td{font-wei
 .vcnt{background:#f1e4f1;border-radius:999px;padding:0 6px;font-size:10px;margin-left:3px}.vtabs button.on .vcnt{background:rgba(255,255,255,.3)}
 @media(max-width:1100px){.fcard{grid-template-columns:28px minmax(0,1fr) 130px}.facts{grid-column:1/-1;align-items:flex-start}.arow{justify-content:flex-start}}
 @media(max-width:800px){.stats{grid-template-columns:1fr}.hello{display:none}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
-/* ===== PPh: form request ===== */
-.pf-body{padding:4px 14px 16px}
-.pf-sec{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
-.pf-sec h4{margin:0;font-size:13px;color:var(--plum);display:flex;align-items:center;gap:8px}
-.pf-sec h4 i{font-style:normal;width:22px;height:22px;border-radius:7px;background:var(--plum);color:#fff;display:grid;place-items:center;font-size:11px}
-.pf-sec .sub{margin:2px 0 10px 30px;font-size:10.5px;color:var(--muted)}
-.pf-grid{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.pf-grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.pf-f label.l{display:block;font-size:10.5px;font-weight:600;color:var(--plum2);margin-bottom:3px}
+/* ===== PPh: form request (layout v2: lebih lapang & bertahap; WARNA TIDAK DIUBAH) ===== */
+.pf-body{padding:0}
+.pf-sec{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:16px;padding:0;margin-top:16px}
+.pf-sh{display:flex;align-items:center;gap:16px;width:100%;padding:20px 24px;background:none;border:0;cursor:pointer;text-align:left;color:var(--plum);border-radius:16px}
+.pf-sh:hover{background:#faf3f9}
+.pf-sh i{font-style:normal;flex:none;width:32px;height:32px;border-radius:10px;background:var(--plum);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
+.pf-sec.done .pf-sh i{background:var(--ok)}
+.pf-sh .tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pf-sh .tt b{font-size:16px;font-weight:600;color:var(--plum)}
+.pf-sh .tt small{font-size:13px;color:var(--muted);font-weight:400}
+.pf-sh .chev{flex:none;font-size:14px;color:var(--plum2);transition:transform .15s}
+.pf-sec.open .pf-sh .chev{transform:rotate(180deg)}
+.pf-secbody{display:none;padding:4px 24px 24px}
+.pf-sec.open .pf-secbody{display:block}
+.pf-sec h5{margin:24px 0 12px;font-size:14px;font-weight:600;color:var(--plum)}
+.pf-grid{display:grid;gap:20px 24px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pf-grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pf-grid .full{grid-column:1/-1}
+.pf-f label.l{display:block;font-size:13px;font-weight:600;color:var(--plum2);margin-bottom:6px}
 .pf-f label.l b{color:var(--bad)}
-.pf-in{width:100%;font:inherit;font-size:12px;color:var(--ink);border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px}
+.pf-in{width:100%;font:inherit;font-size:14px;color:var(--ink);border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;min-height:44px}
 .pf-in:focus{outline:2px solid rgba(90,48,90,.35);border-color:var(--plum)}
 .pf-in.bad{border-color:var(--bad);outline:2px solid rgba(192,57,43,.18)}
-.pf-hint{font-size:10px;color:var(--muted);margin-top:3px}
-.pf-cnt{font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:#fff3cc;color:#7a5a00}.pf-cnt.ok{background:#dff3e7;color:var(--ok)}
-.pf-cats{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.pf-cat{text-align:left;border:1px solid var(--line);background:#fff;color:var(--plum);border-radius:14px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
-.pf-cat b{font-size:12.5px}.pf-cat small{font-size:10.5px;color:var(--muted)}
+.pf-in.ro{background:#faf3f9;font-weight:600;cursor:default}
+.pf-hint{font-size:12px;color:var(--muted);margin-top:6px}
+.pf-cnt{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:#fff3cc;color:#7a5a00;white-space:nowrap}.pf-cnt.ok{background:#dff3e7;color:var(--ok)}
+.pf-cats{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pf-cat{text-align:left;border:1px solid var(--line);background:#fff;color:var(--plum);border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.pf-cat b{font-size:14px}.pf-cat small{font-size:12px;color:var(--muted)}
 .pf-cat.on{background:var(--plum);color:#fff;border-color:var(--plum)}.pf-cat.on small{color:#e7d3e7}
-.pf-toggle{display:inline-flex;gap:2px;background:#f3e6f1;padding:3px;border-radius:10px}
-.pf-toggle button{border:0;background:transparent;color:var(--plum);font-weight:600;font-size:11px;padding:5px 12px;border-radius:8px;cursor:pointer}
+.pf-toggle{display:inline-flex;gap:2px;background:#f3e6f1;padding:4px;border-radius:12px;margin-bottom:20px}
+.pf-toggle button{border:0;background:transparent;color:var(--plum);font-weight:600;font-size:13px;padding:8px 16px;border-radius:9px;cursor:pointer}
 .pf-toggle button.on{background:var(--plum);color:#fff}
-.pf-notice{background:#fff3cc;border:1px solid #f0d98a;color:#7a5a00;border-radius:12px;padding:10px 14px;font-size:11.5px;margin-top:12px}
-.pf-two{display:grid;gap:14px;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
-.pf-stack{display:flex;flex-direction:column;gap:10px}
-.pf-rp{position:relative}.pf-rp span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:11.5px;color:var(--plum2);font-weight:600}.pf-rp .pf-in{padding-left:32px}
-.pf-opt{background:#faf3f9;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.pf-radios{display:flex;gap:8px;flex-wrap:wrap}
-.pf-radios label,.pf-chk{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:11.5px;color:var(--plum);cursor:pointer}
-.pf-calc{background:linear-gradient(160deg,var(--plum),var(--plum2));color:#fff;border-radius:16px;padding:14px 16px;align-self:start}
-.pf-calc .top{display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.9;margin-bottom:8px}
-.pf-calc .badge{background:#FFD43B;color:var(--plum);font-weight:700;border-radius:999px;padding:2px 10px;font-size:10.5px}
-.pf-calc .r{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.25)}
-.pf-calc .net{margin-top:10px;font-size:10.5px;opacity:.9}.pf-calc .netv{font-size:22px;font-weight:700;margin:2px 0 6px}
-.pf-calc p{margin:0;font-size:10px;opacity:.8}
-.pf-ups{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.pf-up{border:2px dashed var(--line);border-radius:14px;padding:10px 12px;background:#fff}.pf-up.has{border-color:var(--ok);background:#f1faf4}.pf-up.bad{border-color:var(--bad)}
-.pf-up .t{font-size:11.5px;font-weight:600;color:var(--plum);background:none;box-shadow:none;padding:0;max-width:none;border-radius:0}.pf-up .t b{color:var(--bad)}
-.pf-up .h{font-size:10px;color:var(--muted);margin:2px 0 6px}
-.pf-up label.pick{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:11px;color:var(--plum2)}
-.pf-up label.pick span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
-.pf-up label.pick span.b{background:#f3e6f1;color:var(--plum);font-weight:700;border-radius:8px;padding:2px 9px;flex:none}
+.pf-notice{background:#fff3cc;border:1px solid #f0d98a;color:#7a5a00;border-radius:12px;padding:14px 18px;font-size:13px;margin-top:16px}
+.pf-stack{display:flex;flex-direction:column;gap:20px}
+.pf-rp{position:relative}.pf-rp span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--plum2);font-weight:600}.pf-rp .pf-in{padding-left:42px}
+.pf-opt{background:#faf3f9;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.pf-radios{display:flex;gap:10px;flex-wrap:wrap}
+.pf-radios label,.pf-chk{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--plum);cursor:pointer}
+.pf-adv{margin-top:20px}
+.pf-adv>summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;color:var(--plum2);list-style:none;padding:6px 0}
+.pf-adv>summary::-webkit-details-marker{display:none}
+.pf-adv>summary::after{content:"▾";font-size:12px;transition:transform .15s}
+.pf-adv[open]>summary::after{transform:rotate(180deg)}
+.pf-adv>.in{margin-top:12px}
+.pf-calc{background:linear-gradient(160deg,var(--plum),var(--plum2));color:#fff;border-radius:16px;padding:20px 24px;margin-top:20px}
+.pf-calc .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:.9;margin-bottom:10px}
+.pf-calc .badge{background:#FFD43B;color:var(--plum);font-weight:700;border-radius:999px;padding:3px 12px;font-size:12px}
+.pf-calc .r{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.25)}
+.pf-calc .net{margin-top:14px;font-size:13px;opacity:.9}.pf-calc .netv{font-size:26px;font-weight:700;margin:2px 0 8px}
+.pf-calc p{margin:0;font-size:12px;opacity:.8}
+.pf-ups{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pf-up{border:2px dashed var(--line);border-radius:14px;background:#fff;position:relative;transition:border-color .15s,background .15s}
+.pf-up label.drop{display:flex;align-items:center;gap:14px;padding:18px 20px;cursor:pointer;min-height:96px}
+.pf-up label.drop:hover,.pf-up.over{background:#faf3f9}
+.pf-up.over{border-color:var(--plum)}
+.pf-up .ic{flex:none;width:40px;height:40px;border-radius:12px;background:#f3e6f1;color:var(--plum);display:grid;place-items:center;font-size:18px;font-weight:700}
+.pf-up .tx{min-width:0;flex:1}
+.pf-up .t{background:none;box-shadow:none;padding:0;max-width:none;border-radius:0;font-size:14px;font-weight:600;color:var(--plum);line-height:1.35}.pf-up .t b{color:var(--bad)}
+.pf-up .h{font-size:12px;color:var(--muted);margin-top:2px}
+.pf-up .n{display:block;font-size:13px;color:var(--plum2);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-up .act{position:absolute;right:14px;top:12px;display:flex;gap:6px}
+.pf-up.has{border-style:solid;border-color:var(--ok);background:#f1faf4}
+.pf-up.has .ic{background:var(--ok);color:#fff}
+.pf-up.has label.drop:hover{background:#f1faf4}
+.pf-up.bad{border-color:var(--bad)}
 .pf-up input[type=file]{display:none}
-.pf-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 14px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:14px}
-.pf-bar .grow{flex:1;font-size:11px;color:var(--plum2)}
-.pf-err{background:#fde3df;border:1px solid #f3b8b0;color:var(--bad);border-radius:12px;padding:10px 14px;font-size:11.5px;margin-top:12px;display:none}.pf-err ul{margin:4px 0 0 16px;padding:0}
-.pf-ok{background:#dff3e7;border:1px solid #b7e0c7;color:#1f6b42;border-radius:12px;padding:12px 14px;font-size:12px;margin-top:12px;display:none}
-.pf-ok b{font-size:13px}.pf-ok .row{margin-top:8px;display:flex;gap:8px}
-.pf-st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:10.5px;font-weight:700;background:#fff3cc;color:#7a5a00}.pf-st.done{background:#dff3e7;color:var(--ok)}
-.pf-tag{display:inline-block;border-radius:8px;padding:2px 8px;font-size:10.5px;font-weight:700;background:#f3e6f1;color:var(--plum)}
-.pf-dl{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;font-size:11.5px}.pf-dl dt{color:var(--muted)}.pf-dl dd{margin:0;color:var(--ink);word-break:break-word}
+.pf-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:24px;padding:16px 24px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:16px;position:sticky;bottom:12px;z-index:3}
+.pf-bar .grow{flex:1;font-size:13px;color:var(--plum2);min-width:220px}
+.pf-next{display:flex;justify-content:flex-end;margin-top:24px}
+.pf-sec :is(button,input,select,summary,label,textarea){scroll-margin-bottom:120px;scroll-margin-top:24px}
+.pf-err{background:#fde3df;border:1px solid #f3b8b0;color:var(--bad);border-radius:12px;padding:14px 18px;font-size:13px;margin-top:16px;display:none}.pf-err ul{margin:6px 0 0 18px;padding:0}
+.pf-ok{background:#dff3e7;border:1px solid #b7e0c7;color:#1f6b42;border-radius:12px;padding:16px 18px;font-size:14px;margin-top:16px;display:none}
+.pf-ok b{font-size:14px}.pf-ok .row{margin-top:8px;display:flex;gap:8px}
+.pf-st{display:inline-block;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;background:#fff3cc;color:#7a5a00}.pf-st.done{background:#dff3e7;color:var(--ok)}
+.pf-tag{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;background:#f3e6f1;color:var(--plum)}
+.pf-dl{display:grid;grid-template-columns:150px 1fr;gap:10px 16px;font-size:14px}.pf-dl dt{color:var(--muted);font-size:13px}.pf-dl dd{margin:0;color:var(--ink);word-break:break-word}
 .pf-fl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 14px 8px}
-@media(max-width:1000px){.pf-grid,.pf-cats{grid-template-columns:1fr 1fr}.pf-two{grid-template-columns:1fr}.pf-ups{grid-template-columns:1fr}}
-@media(max-width:640px){.pf-grid,.pf-grid.g2,.pf-cats{grid-template-columns:1fr}}
-/* ===== PPh: workflow 3-tier ===== */
-.p3 .wfb{font-size:10.5px;font-weight:600;background:#f1e4f1;color:var(--plum);border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}
-.p3 .p3head{margin-top:12px}.p3 .p3head .head2 h3 .small{display:block;margin-top:2px;font-weight:400}
-.p3 .roles{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 14px}
-.p3 .roles button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;color:var(--plum);font-size:12px;padding:8px 16px;border-radius:999px;cursor:pointer;font-family:inherit}
-.p3 .roles button i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#f1e4f1;display:grid;place-items:center;font-size:10.5px;font-weight:700}
-.p3 .roles button span{color:var(--muted);font-size:11px}
+@media(max-width:1000px){.pf-cats{grid-template-columns:1fr 1fr}.pf-ups{grid-template-columns:1fr}}
+@media(max-width:640px){.pf-grid,.pf-grid.g3,.pf-cats{grid-template-columns:1fr}.pf-sh{gap:10px}.pf-sh .tt small{display:none}.pf-sh .pf-cnt{font-size:11px;padding:2px 8px}.pf-sh{padding:16px}.pf-secbody{padding:4px 16px 20px}.pf-bar{padding:14px 16px}}
+/* ===== PPh: workflow 3-tier (layout v2) ===== */
+.p3{font-size:14px;line-height:1.5}
+.p3 #p3-main{display:flex;flex-direction:column;gap:32px}
+.p3 #p3-main>*{margin-top:0}
+.p3 .p3view{display:flex;flex-direction:column;gap:20px}
+.p3 .p3view>*{margin-top:0}
+.p3 .small{font-size:12px}
+.p3 .wfb{font-size:12px;font-weight:600;background:#f1e4f1;color:var(--plum);border-radius:999px;padding:4px 12px;margin-left:12px;vertical-align:middle}
+.p3 .p3head{padding:28px 28px 24px}
+.p3 .p3head .head2{padding:0 0 20px;align-items:flex-start;gap:16px}
+.p3 .head2 h3{font-size:24px;font-weight:600;line-height:1.3;color:var(--plum)}
+.p3 .p3head .head2 h3 .small{display:block;margin-top:6px;font-size:14px;font-weight:400}
+.p3 .roles{display:flex;gap:12px;flex-wrap:wrap;padding:0}
+.p3 .roles button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;color:var(--plum);font-size:14px;padding:10px 20px;border-radius:999px;cursor:pointer;font-family:inherit}
+.p3 .roles button i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#f1e4f1;display:grid;place-items:center;font-size:12px;font-weight:700}
+.p3 .roles button span{color:var(--muted);font-size:13px}
 .p3 .roles button.on{background:var(--plum);color:#fff;border-color:var(--plum)}.p3 .roles button.on i{background:rgba(255,255,255,.28);color:#fff}.p3 .roles button.on span{color:#e7d3e7}
-.p3 .roles button em{font-style:normal;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px}
+.p3 .roles button em{font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px}
 .p3 .roles em.yel{background:#fff0b3;color:#7a5a00}.p3 .roles em.lav{background:#e8e0fb;color:#5b3fb0}.p3 .roles em.red{background:#fde3df;color:var(--bad)}
-.p3 .cards4{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
-.p3 .sc{background:#fff;border-radius:16px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-left:5px solid var(--plum);box-shadow:0 4px 14px rgba(90,48,90,.08)}
-.p3 .sc b{display:block;font-size:13px;color:var(--ink)}.p3 .sc small{color:var(--muted);font-size:11px}.p3 .sc strong{font-size:32px;color:var(--ink);font-weight:700}
+.p3 .cards4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.p3 .sc{background:#fff;border:0;border-radius:16px;padding:24px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;font:inherit;cursor:pointer;border-left:5px solid var(--plum);box-shadow:0 4px 14px rgba(90,48,90,.08);width:100%;transition:box-shadow .15s}
+.p3 .sc:hover{box-shadow:0 8px 24px rgba(90,48,90,.08)}
+.p3 .sc.on{outline:2px solid var(--plum)}
+.p3 .sc strong{font-size:36px;line-height:1.1;color:var(--ink);font-weight:700;order:-1;margin-bottom:6px}
+.p3 .sc b{display:block;font-size:14px;color:var(--ink);font-weight:600}
+.p3 .sc small{color:var(--muted);font-size:12px}
 .p3 .sc.red{border-color:#e0453a}.p3 .sc.peach{border-color:#F58C77}.p3 .sc.green{border-color:#2f8f5b}
-.p3 .abar{margin-top:14px;background:#fff;border-radius:18px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;box-shadow:0 4px 14px rgba(90,48,90,.08)}
-.p3 .abar .l,.p3 .abar .r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.p3 .abar .ttl{font-weight:600;color:var(--plum)}
-.p3 .abar .pf-in{width:auto}.p3 #p3-q{width:230px}
-.p3 .btn.big{padding:9px 18px;font-size:12.5px;border-radius:12px}
-.p3 .pp-box{margin-top:12px;background:rgba(255,255,255,.88);border-radius:18px;padding:14px;box-shadow:0 4px 14px rgba(90,48,90,.08)}
-.p3 .pp-box .sec{margin:0 0 8px;font-size:13px;color:var(--plum)}
-.p3 .pp-st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.p3 .abar{background:#fff;border-radius:16px;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;box-shadow:0 4px 14px rgba(90,48,90,.08)}
+.p3 .abar .l,.p3 .abar .r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.p3 .abar .ttl{font-weight:600;color:var(--plum);font-size:16px}
+.p3 .abar .pf-in{width:auto;min-height:40px;padding:8px 14px;font-size:14px}.p3 #p3-q{width:260px}
+.p3 .abar .fchip{display:inline-flex;align-items:center;gap:8px;background:#f3e6f1;color:var(--plum);border-radius:999px;padding:4px 6px 4px 14px;font-size:13px;font-weight:600;border:0;cursor:pointer}
+.p3 .abar .fchip i{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--plum);color:#fff;display:grid;place-items:center;font-size:11px}
+.p3 .btn{font-size:13px;padding:9px 18px;border-radius:10px}
+.p3 .btn.sm{padding:6px 14px;font-size:13px;border-radius:9px}
+.p3 .btn.big{padding:11px 22px;font-size:14px;border-radius:12px}
+.p3 .pp-box{background:rgba(255,255,255,.88);border-radius:16px;padding:24px 28px;box-shadow:0 4px 14px rgba(90,48,90,.08)}
+.p3 .pp-box .sec,.p3 .sec{margin:0 0 16px;font-size:16px;font-weight:600;color:var(--plum)}
+.p3 .pp-box .sec .small{font-weight:400;font-size:13px}
+.p3 .pp-st{display:inline-block;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;white-space:nowrap}
 .p3 .pp-st.amber{background:#fff0b3;color:#7a5a00}.p3 .pp-st.red{background:#fde3df;color:var(--bad)}.p3 .pp-st.lav{background:#e8e0fb;color:#5b3fb0}.p3 .pp-st.org{background:#ffe1cc;color:#b24a00}.p3 .pp-st.green{background:#dff3e7;color:var(--ok)}.p3 .pp-st.teal{background:#cdeee9;color:#0b7a6d}
-.p3 .empty{padding:26px;text-align:center;color:var(--plum2)}
-.p3 .bulk{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;font-size:12px;color:var(--plum)}
-.p3 .pp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:10px}
-.p3 .pdfrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.p3 .pdfph{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}.p3 .pdft{font-size:11px;font-weight:700;color:var(--plum);margin-bottom:6px}.p3 .pdft a{font-weight:500;margin-left:4px}
+.p3 .empty{padding:40px 24px;text-align:center;color:var(--plum2);font-size:14px}
+.p3 .bulk{display:flex;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap;font-size:14px;color:var(--plum)}
+.p3 .tablewrap{overflow:visible;max-height:none}
+.p3 table{font-size:14px;table-layout:fixed;width:100%}
+.p3 th{position:static;padding:12px;font-size:13px}
+.p3 td{padding:0 12px;height:48px;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid var(--line)}
+.p3 td.act,.p3 th.act{text-align:right;overflow:visible}
+.p3 td.act .btn+.btn{margin-left:8px}
+.p3 tr[data-a3]{cursor:pointer}
+.p3 tr[data-a3]:hover td{background:#faf3f9}
+.p3 .c-chk{width:44px}.p3 .c-id{width:204px}.p3 .c-pt{width:76px}.p3 .c-jns{width:19%}.p3 .c-pph{width:136px}.p3 .c-st{width:168px}.p3 .c-act{width:180px}
+.p3 td.c-id{font-weight:600;color:var(--plum)}
+.p3 .pp-two{display:flex;flex-direction:column;gap:24px}
+.p3 .pdfrow{display:grid;grid-template-columns:1fr;gap:16px}
+.p3 .pdfph{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px}.p3 .pdft{font-size:13px;font-weight:700;color:var(--plum);margin-bottom:8px}.p3 .pdft a{font-weight:500;margin-left:4px}
 .p3 .pdfp{background:#f6f3f6;border:1px solid var(--line);border-radius:6px;padding:14px 12px;height:150px;display:flex;flex-direction:column;gap:9px}
 .p3 .pdfp i{display:block;height:6px;background:#d9ccd9;border-radius:3px}.p3 .pdfp i.s{width:60%}
-.p3 .pdfif{width:100%;height:250px;border:1px solid var(--line);border-radius:6px;background:#f6f3f6}
-.p3 .pdfn{font-size:10px;color:var(--muted);margin-top:6px;word-break:break-all}
-.p3 .sumbox{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:#faf3f9;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
-.p3 .sumbox small{display:block;font-size:10px;color:var(--muted)}.p3 .sumbox b{font-size:12.5px;color:var(--plum)}
-.p3 .mrow{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
-.p3 .hx{margin-top:10px;font-size:11px}.p3 .hx ul{margin:6px 0 0 16px;padding:0}
-.p3 #p3-mbox{max-width:1100px}
-.p3 .pp-box td{white-space:normal}.p3 .pp-box td.act,.p3 .pp-box td b{white-space:nowrap}
-.p3 .pp-box table{font-size:11px}.p3 .pp-box th,.p3 .pp-box td{padding:7px 5px}
+.p3 .pdfif{width:100%;height:260px;border:1px solid var(--line);border-radius:6px;background:#f6f3f6}
+.p3 .pdfn{font-size:12px;color:var(--muted);margin-top:8px;word-break:break-all}
+.p3 .sumbox{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;background:#faf3f9;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+.p3 .sumbox small{display:block;font-size:12px;color:var(--muted)}.p3 .sumbox b{font-size:14px;color:var(--plum)}
+.p3 .mrow{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.p3 .hx{margin-top:12px;font-size:13px}.p3 .hx ul{margin:8px 0 0 18px;padding:0}
 .p3 textarea.pf-in{resize:vertical}
-@media(max-width:800px){.p3 .cards4{grid-template-columns:1fr}.p3 .pp-two{grid-template-columns:1fr}.p3 .sumbox{grid-template-columns:1fr 1fr}}
+.p3 .modal{padding:0;justify-content:flex-end;align-items:stretch}
+.p3 #p3-mbox{max-width:640px;width:100%;height:100vh;max-height:100vh;border-radius:16px 0 0 16px;padding:28px 32px;font-size:14px}
+.p3 #p3-mbox h3{font-size:22px;font-weight:600;color:var(--plum);margin:0}
+.p3 .dhead{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:8px}
+.p3 .dgrp{border-top:1px solid var(--line);padding:16px 0}
+.p3 .dgrp>summary{cursor:pointer;font-size:16px;font-weight:600;color:var(--plum);list-style:none;display:flex;justify-content:space-between;align-items:center}
+.p3 .dgrp>summary::-webkit-details-marker{display:none}
+.p3 .dgrp>summary::after{content:"▾";font-size:12px;color:var(--plum2)}
+.p3 .dgrp[open]>summary::after{transform:rotate(180deg)}
+.p3 .dgrp>.in{margin-top:16px}
+.p3 .dec{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-top:16px}
+.p3 .dec h4{margin:0 0 16px;font-size:16px;color:var(--plum)}
+@media(max-width:1180px){.p3 .cards4{grid-template-columns:repeat(2,minmax(0,1fr))}.p3 .c-pt{display:none}}
+@media(max-width:900px){.p3 .c-jns{display:none}.p3 .pp-box{padding:20px}}
+@media(max-width:700px){
+  .p3 .p3head{padding:20px}.p3 .head2 h3{font-size:22px}.p3 .cards4{gap:12px}.p3 .sc{padding:16px}.p3 .sc strong{font-size:30px}
+  .p3 .abar{padding:14px 16px}.p3 #p3-q{width:100%;min-width:0!important}.p3 .abar .r{width:100%}
+  .p3 #p3-mbox{padding:20px;border-radius:0}.p3 .sumbox{grid-template-columns:1fr}.pf-dl{grid-template-columns:1fr;gap:2px}.p3 .pf-dl dd{margin-bottom:10px}
+  .p3 thead{display:none}.p3 table,.p3 tbody{display:block}
+  .p3 tr[data-a3]{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"chk id st" "pen pen pph" "jns jns act";gap:2px 12px;padding:14px 0;border-top:1px solid var(--line)}
+  .p3 td{display:block;height:auto;border:0;padding:0}
+  .p3 td.c-chk{grid-area:chk;width:auto}.p3 td.c-id{grid-area:id}.p3 td.c-st{grid-area:st;width:auto}.p3 td.c-pen{grid-area:pen}.p3 td.c-pph{grid-area:pph;width:auto;text-align:right}.p3 td.c-jns{grid-area:jns;display:block;color:var(--muted);font-size:12px;width:auto}.p3 td.c-act{grid-area:act;width:auto;padding-top:8px}.p3 td.c-pt{display:none}
+  .p3 .tablewrap table{table-layout:auto}
+  .p3 tr[data-a3]{grid-template-columns:auto minmax(0,1fr) auto}
+  .p3 td{overflow:visible;white-space:normal}
+  .p3 td.c-id{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .p3 td.c-pen,.p3 td.c-jns{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .p3 td.c-act{text-align:left}.p3 td.c-pph{white-space:nowrap}
+  .p3 .roles button{width:100%;justify-content:flex-start}.p3 .roles button em{margin-left:auto}.p3 .roles button b{white-space:nowrap}
+  .p3 .bulk .pf-in{width:100%!important;max-width:100%}
+  .p3 .pp-box{padding:16px}
+  .p3 .roles button span{display:none}
+}
+.pf-up.has label.drop{padding-right:96px}
+.pf-up .t,.pf-up .h{display:block}
+.p3 .pfwrap .head2{padding:0 0 8px}
+.p3 .pfwrap .head2 h3{font-size:22px}
+.p3 .pfwrap .head2 h3 .small{display:block;margin-top:6px;font-size:14px;font-weight:400}
+.p3 .pfwrap .pf-ok{margin-top:8px}
 
 </style>
 </head>
@@ -839,57 +928,79 @@ const pfPp55Ok = () => ['PPH_23','PPH_4_2','PPH_22'].includes(PPH.kat);
 function pphNode() { if (!PPH.node) { PPH.node = document.createElement('div'); pphBuild(); } return PPH.node; }
 function pphBuild() {
   const today = nowWib().slice(0, 10), n = PPH.node;
-  n.innerHTML = `<div class="card">
+  const sh = (k, n, t, sub) => `<button type="button" class="pf-sh" data-pf-step="${k}" aria-expanded="false"><i>${n}</i><span class="tt"><b>${t}</b><small>${sub}</small></span><span class="pf-cnt" data-pf-sc="${k}">Belum lengkap</span><span class="chev">▾</span></button>`;
+  const nx = '<div class="pf-next"><button type="button" class="btn dark" data-pf-next>Lanjut →</button></div>';
+  n.innerHTML = `<div class="pfwrap">
     <div class="head2"><h3 id="pf-title">Form Request PPh Baru <span class="small">Pengajuan ke tim Tax untuk pembuatan Bupot di Coretax DJP</span></h3><button type="button" class="btn" data-pf-act="cancel">← Kembali ke daftar</button></div>
     <div id="pf-vform" class="pf-body"><form id="pf-form" novalidate>
       <div class="pf-ok" id="pf-ok"></div>
-      <div class="pf-sec"><h4><i>1</i>Entitas Pemotong &amp; Identitas Pemohon</h4><p class="sub">Pilih perusahaan pemotong pajak dan lengkapi data karyawan pengaju.</p>
-        <div class="pf-f"><label class="l">Perusahaan pemotong <b>*</b></label><div class="chips" id="pf-pts" style="margin:0 0 10px"></div></div>
-        <div class="pf-grid">
-          <div class="pf-f"><label class="l" for="pf-nama">Nama karyawan pemohon <b>*</b></label><input class="pf-in" id="pf-nama" type="text" maxlength="100" placeholder="Contoh: Budi Santoso" autocomplete="off"></div>
-          <div class="pf-f"><label class="l" for="pf-divisi">Divisi / Departemen <b>*</b></label><select class="pf-in" id="pf-divisi"><option value="">Pilih divisi…</option>${PPH_DIV.map(d => `<option>${esc(d)}</option>`).join('')}</select></div>
-          <div class="pf-f"><label class="l" for="pf-masa">Masa &amp; tahun pajak <b>*</b></label><input class="pf-in" id="pf-masa" type="month" value="${today.slice(0, 7)}"></div>
-        </div></div>
-      <div class="pf-sec"><h4><i>2</i>Pilih Kategori PPh</h4><p class="sub">Isian dan dokumen wajib di bawah menyesuaikan dengan kategori yang dipilih.</p><div class="pf-cats" id="pf-cats"></div></div>
-      <div class="pf-sec" id="pf-vendor"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h4 style="margin-right:auto"><i>3</i>Identitas Lawan Transaksi (Penerima Penghasilan)</h4>
-        <div class="pf-toggle"><button type="button" data-pf-wp="BADAN" class="on">Badan Usaha (PT/CV)</button><button type="button" data-pf-wp="ORANG_PRIBADI">Orang Pribadi</button></div></div>
-        <p class="sub">Wajib sesuai data NPWP 16 digit / NIK di Coretax DJP.</p>
-        <div class="pf-grid g2">
-          <div class="pf-f"><div style="display:flex;justify-content:space-between"><label class="l" for="pf-npwp" id="pf-lnpwp">NPWP 16 digit vendor <b>*</b></label><span class="pf-cnt" id="pf-ncnt">0 / 16 digit</span></div>
-            <input class="pf-in" id="pf-npwp" type="text" maxlength="16" inputmode="numeric" placeholder="16 digit angka tanpa spasi/titik" autocomplete="off"><div class="pf-hint">NPWP lama 15 digit: tambahkan angka 0 di paling depan.</div></div>
-          <div class="pf-f"><label class="l" for="pf-nitku">Kode cabang / NITKU (6 digit akhir)</label><input class="pf-in" id="pf-nitku" type="text" maxlength="6" inputmode="numeric" value="000000"><div class="pf-hint">Biarkan 000000 jika transaksi dengan kantor pusat vendor.</div></div>
-          <div class="pf-f"><label class="l" for="pf-penerima" id="pf-lpenerima">Nama perusahaan vendor (sesuai NPWP) <b>*</b></label><input class="pf-in" id="pf-penerima" type="text" maxlength="150" placeholder="Contoh: PT. Samudera Teknik Utama" autocomplete="off"></div>
-          <div class="pf-f"><label class="l" for="pf-kontak">Email / No. WhatsApp penerima bupot <b>*</b></label><input class="pf-in" id="pf-kontak" type="text" maxlength="150" placeholder="tax@vendor.co.id / 08123456789" autocomplete="off"></div>
-        </div></div>
-      <div class="pf-notice" id="pf-payroll" style="display:none"><b>Mode pengajuan kolektif (rekap payroll bulanan).</b> Untuk PPh 21/26 · Gaji, NIK karyawan tidak diinput satu per satu. Masukkan total bruto payroll di bagian transaksi dan unggah Excel rekap payroll (NIK, status PTKP, penghasilan bruto, potongan TER) serta memo persetujuan HRD.</div>
-      <div class="pf-sec"><h4><i id="pf-s4">4</i>Detail Transaksi &amp; Perhitungan PPh Otomatis</h4><p class="sub">Masukkan nilai tagihan sebelum PPN (DPP) untuk menghitung potongan PPh.</p>
-        <div class="pf-two"><div class="pf-stack">
-          <div class="pf-grid g2">
+      <section class="pf-sec open" id="pf-sec-pemohon" data-step="pemohon">${sh('pemohon', 1, 'Pemohon &amp; Kategori', 'Perusahaan pemotong, data pengaju, dan kategori PPh')}
+        <div class="pf-secbody">
+          <div class="pf-f"><label class="l">Perusahaan pemotong <b>*</b></label><div class="chips" id="pf-pts" style="margin:0"></div></div>
+          <h5>Data pemohon</h5>
+          <div class="pf-grid">
+            <div class="pf-f"><label class="l" for="pf-nama">Nama karyawan pemohon <b>*</b></label><input class="pf-in" id="pf-nama" type="text" maxlength="100" placeholder="Contoh: Budi Santoso" autocomplete="off"></div>
+            <div class="pf-f"><label class="l" for="pf-divisi">Divisi / Departemen <b>*</b></label><select class="pf-in" id="pf-divisi"><option value="">Pilih divisi…</option>${PPH_DIV.map(d => `<option>${esc(d)}</option>`).join('')}</select></div>
+            <div class="pf-f"><label class="l" for="pf-masa">Masa &amp; tahun pajak <b>*</b></label><input class="pf-in" id="pf-masa" type="month" value="${today.slice(0, 7)}"></div>
+          </div>
+          <h5>Kategori PPh</h5><div class="pf-cats" id="pf-cats"></div>
+          <div class="pf-hint" style="margin-top:12px">Isian dan dokumen wajib menyesuaikan dengan kategori yang dipilih.</div>
+          ${nx}</div></section>
+      <section class="pf-sec" id="pf-vendor" data-step="penerima">${sh('penerima', 2, 'Data Penerima', 'Identitas lawan transaksi sesuai NPWP 16 digit / NIK di Coretax DJP')}
+        <div class="pf-secbody">
+          <div class="pf-toggle"><button type="button" data-pf-wp="BADAN" class="on">Badan Usaha (PT/CV)</button><button type="button" data-pf-wp="ORANG_PRIBADI">Orang Pribadi</button></div>
+          <div class="pf-grid">
+            <div class="pf-f"><label class="l" for="pf-penerima" id="pf-lpenerima">Nama perusahaan vendor (sesuai NPWP) <b>*</b></label><input class="pf-in" id="pf-penerima" type="text" maxlength="150" placeholder="Contoh: PT. Samudera Teknik Utama" autocomplete="off"></div>
+            <div class="pf-f"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><label class="l" for="pf-npwp" id="pf-lnpwp">NPWP 16 digit vendor <b>*</b></label><span class="pf-cnt" id="pf-ncnt">0 / 16 digit</span></div>
+              <input class="pf-in" id="pf-npwp" type="text" maxlength="16" inputmode="numeric" placeholder="16 digit angka tanpa spasi/titik" autocomplete="off"><div class="pf-hint">NPWP lama 15 digit: tambahkan angka 0 di paling depan.</div></div>
+            <div class="pf-f"><label class="l" for="pf-kontak">Email / No. WhatsApp penerima bupot <b>*</b></label><input class="pf-in" id="pf-kontak" type="text" maxlength="150" placeholder="tax@vendor.co.id / 08123456789" autocomplete="off"></div>
+          </div>
+          <details class="pf-adv" id="pf-adv-nitku"><summary>Opsi lanjutan</summary><div class="in"><div class="pf-grid"><div class="pf-f"><label class="l" for="pf-nitku">Kode cabang / NITKU (6 digit akhir)</label><input class="pf-in" id="pf-nitku" type="text" maxlength="6" inputmode="numeric" value="000000"><div class="pf-hint">Biarkan 000000 jika transaksi dengan kantor pusat vendor.</div></div></div></div></details>
+          ${nx}</div></section>
+      <section class="pf-sec" id="pf-sec-dokumen" data-step="dokumen">${sh('dokumen', 3, 'Dokumen Transaksi', 'Nomor, tanggal, dan uraian invoice / SPK / PIB')}
+        <div class="pf-secbody">
+          <div class="pf-grid">
             <div class="pf-f"><label class="l" for="pf-nodok">Nomor invoice / SPK / PIB <b>*</b></label><input class="pf-in" id="pf-nodok" type="text" maxlength="100" placeholder="Contoh: INV/2026/XI/089" autocomplete="off"></div>
-            <div class="pf-f"><label class="l" for="pf-tgl">Tanggal dokumen / invoice <b>*</b></label><input class="pf-in" id="pf-tgl" type="date" value="${today}"></div></div>
-          <div class="pf-f"><label class="l" for="pf-uraian">Uraian / deskripsi jasa atau transaksi <b>*</b></label><input class="pf-in" id="pf-uraian" type="text" maxlength="300" placeholder="Contoh: Jasa perbaikan mesin bantu kapal TB. WNS 01" autocomplete="off"></div>
-          <div class="pf-opt" id="pf-o15" style="display:none"><label class="pf-chk"><input type="checkbox" id="pf-siupal" checked> Vendor memiliki SIUPAL (Surat Izin Usaha Perusahaan Angkutan Laut)</label><div class="pf-hint">Jika vendor tidak memiliki SIUPAL, tarif otomatis dialihkan ke PPh 23 (2%).</div></div>
-          <div class="pf-opt" id="pf-o42" style="display:none"><label class="pf-f l" style="display:block;font-size:10.5px;font-weight:600;color:var(--plum2);margin-bottom:3px" for="pf-sub42">Objek pajak PPh Pasal 4(2) <b style="color:var(--bad)">*</b></label><select class="pf-in" id="pf-sub42">${PPH_SUB42.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></div>
-          <div class="pf-opt" id="pf-ojasa" style="display:none"><label style="display:block;font-size:10.5px;font-weight:600;color:var(--plum2);margin-bottom:3px" for="pf-sjasa">Lapisan tarif Pasal 17 (DPP 50% × penghasilan bruto)</label><select class="pf-in" id="pf-sjasa">${PPH_JASA.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
-          <div class="pf-f" id="pf-ogaji" style="display:none"><label class="l" for="pf-ter">Total potongan PPh 21 TER (sesuai rekap payroll) <b>*</b></label><div class="pf-rp"><span>Rp</span><input class="pf-in" id="pf-ter" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div></div>
-          <div class="pf-f"><label class="l" for="pf-dpp">Nilai bruto / DPP (sebelum PPN) <b>*</b></label><div class="pf-rp"><span>Rp</span><input class="pf-in" id="pf-dpp" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div></div>
-          <div class="pf-f" id="pf-ofas"><label class="l">Fasilitas / pengecualian pajak (jika ada)</label><div class="pf-radios" id="pf-fasr"></div></div>
-        </div>
-        <div class="pf-calc"><div class="top"><span>Ringkasan kalkulasi PPh</span><span class="badge" id="pf-badge">PPh 23</span></div>
-          <div class="r"><span>Dasar pengenaan (bruto)</span><b id="pf-sbruto">Rp 0</b></div><div class="r"><span>Tarif PPh efektif</span><b id="pf-starif">2%</b></div><div class="r"><span>Potongan PPh</span><b id="pf-spph">- Rp 0</b></div>
-          <div class="net">Estimasi transfer bersih ke penerima (excl. PPN)</div><div class="netv" id="pf-snet">Rp 0</div><p>*Jika vendor menerbitkan Faktur Pajak PPN 11%, pembayaran akhir ditambah nilai PPN.</p></div></div></div>
-      <div class="pf-sec"><h4><i id="pf-s5">5</i>Upload Dokumen Pendukung</h4><p class="sub">Dokumen menyesuaikan kategori PPh dan fasilitas yang dipilih. Semua dokumen bertanda * wajib diunggah. Maks 5 MB per file (Excel payroll 10 MB).</p><div class="pf-ups" id="pf-ups"></div></div>
+            <div class="pf-f"><label class="l" for="pf-tgl">Tanggal dokumen / invoice <b>*</b></label><input class="pf-in" id="pf-tgl" type="date" value="${today}"></div>
+            <div class="pf-f full"><label class="l" for="pf-uraian">Uraian / deskripsi jasa atau transaksi <b>*</b></label><input class="pf-in" id="pf-uraian" type="text" maxlength="300" placeholder="Contoh: Jasa perbaikan mesin bantu kapal TB. WNS 01" autocomplete="off"></div>
+          </div>
+          ${nx}</div></section>
+      <section class="pf-sec" id="pf-sec-hitung" data-step="hitung">${sh('hitung', 4, 'Perhitungan PPh', 'Masukkan nilai tagihan sebelum PPN (DPP); potongan dihitung otomatis')}
+        <div class="pf-secbody">
+          <div class="pf-notice" id="pf-payroll" style="display:none;margin:0 0 20px"><b>Mode pengajuan kolektif (rekap payroll bulanan).</b> Untuk PPh 21/26 · Gaji, NIK karyawan tidak diinput satu per satu. Masukkan total bruto payroll di bagian transaksi dan unggah Excel rekap payroll (NIK, status PTKP, penghasilan bruto, potongan TER) serta memo persetujuan HRD.</div>
+          <div class="pf-stack">
+            <div class="pf-opt" id="pf-o15" style="display:none"><label class="pf-chk"><input type="checkbox" id="pf-siupal" checked> Vendor memiliki SIUPAL (Surat Izin Usaha Perusahaan Angkutan Laut)</label><div class="pf-hint">Jika vendor tidak memiliki SIUPAL, tarif otomatis dialihkan ke PPh 23 (2%).</div></div>
+            <div class="pf-f" id="pf-o42" style="display:none"><label class="l" for="pf-sub42">Objek pajak PPh Pasal 4(2) <b>*</b></label><select class="pf-in" id="pf-sub42">${PPH_SUB42.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></div>
+            <div class="pf-f" id="pf-ojasa" style="display:none"><label class="l" for="pf-sjasa">Lapisan tarif Pasal 17 (DPP 50% × penghasilan bruto)</label><select class="pf-in" id="pf-sjasa">${PPH_JASA.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
+            <div class="pf-f" id="pf-ogaji" style="display:none"><label class="l" for="pf-ter">Total potongan PPh 21 TER (sesuai rekap payroll) <b>*</b></label><div class="pf-rp"><span>Rp</span><input class="pf-in" id="pf-ter" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div></div>
+            <div class="pf-grid g3">
+              <div class="pf-f"><label class="l" for="pf-dpp">DPP / nilai bruto (sebelum PPN) <b>*</b></label><div class="pf-rp"><span>Rp</span><input class="pf-in" id="pf-dpp" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div></div>
+              <div class="pf-f"><label class="l" for="pf-tarif">Tarif PPh</label><input class="pf-in ro" id="pf-tarif" type="text" readonly tabindex="-1" value="0%"></div>
+              <div class="pf-f"><label class="l" for="pf-pph">Potongan PPh</label><input class="pf-in ro" id="pf-pph" type="text" readonly tabindex="-1" value="Rp 0"></div>
+            </div>
+          </div>
+          <div class="pf-calc"><div class="top"><span>Ringkasan kalkulasi PPh</span><span class="badge" id="pf-badge">PPh 23</span></div>
+            <div class="r"><span>Dasar pengenaan (bruto)</span><b id="pf-sbruto">Rp 0</b></div><div class="r"><span>Tarif PPh efektif</span><b id="pf-starif">2%</b></div><div class="r"><span>Potongan PPh</span><b id="pf-spph">- Rp 0</b></div>
+            <div class="net">Estimasi transfer bersih ke penerima (excl. PPN)</div><div class="netv" id="pf-snet">Rp 0</div><p>*Jika vendor menerbitkan Faktur Pajak PPN 11%, pembayaran akhir ditambah nilai PPN.</p></div>
+          <details class="pf-adv" id="pf-ofas"><summary>Opsi lanjutan · Fasilitas / pengecualian pajak (jika ada)</summary><div class="in"><div class="pf-radios" id="pf-fasr"></div></div></details>
+          ${nx}</div></section>
+      <section class="pf-sec" id="pf-sec-upload" data-step="upload">${sh('upload', 5, 'Upload Dokumen', 'Satu kotak per jenis dokumen · semua bertanda * wajib · maks 5 MB per file (Excel payroll 10 MB)')}
+        <div class="pf-secbody"><div class="pf-hint" style="margin:0 0 16px">Seret &amp; lepas file ke kotak, atau klik kotak untuk memilih dari perangkat. Dokumen menyesuaikan kategori PPh dan fasilitas yang dipilih.</div><div class="pf-ups" id="pf-ups"></div></div></section>
       <div class="pf-err" id="pf-err"></div>
       <div class="pf-bar"><div class="grow">Pastikan semua data bertanda <b style="color:var(--bad)">*</b>, NPWP 16 digit, dan dokumen sudah sesuai sebelum dikirim ke tim Tax.</div>
         <button type="button" class="btn" data-pf-act="reset">Reset</button><button type="submit" class="btn dark" id="pf-submit">Kirim Request Bupot PPh</button></div>
     </form></div>
   </div>`;
+  n.addEventListener('dragover', e => { const u = e.target.closest && e.target.closest('[data-pf-doc]'); if (u) { e.preventDefault(); u.classList.add('over'); } });
+  n.addEventListener('dragleave', e => { const u = e.target.closest && e.target.closest('[data-pf-doc]'); if (u && !u.contains(e.relatedTarget)) u.classList.remove('over'); });
+  n.addEventListener('drop', e => { const u = e.target.closest && e.target.closest('[data-pf-doc]'); if (!u) return; e.preventDefault(); u.classList.remove('over'); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) pphSetFile(u.dataset.pfDoc, f); });
   n.addEventListener('click', pphClick); n.addEventListener('input', pphInput); n.addEventListener('change', pphChange);
   n.querySelector('#pf-form').addEventListener('submit', e => { e.preventDefault(); pphSubmit(); });
   pphRenderPts(); pphRenderCats(); pphApplyKat();
 }
 function pphRenderPts() {
   pfEl('pts').innerHTML = PTS.map(p => `<button type="button" class="chip ${PPH.pt === p ? 'on' : ''}" data-pf-pt="${p}"><i>${p}</i>PT. ${p}</button>`).join('');
+  pphSteps();
 }
 function pphRenderCats() {
   pfEl('cats').innerHTML = PPH_CATS.map(c => `<button type="button" class="pf-cat ${PPH.kat === c.id ? 'on' : ''}" data-pf-cat="${c.id}"><b>${c.t}</b><small>${c.d}</small></button>`).join('');
@@ -905,11 +1016,30 @@ function pphSetWp(w) {
 function pphApplyKat(resetFas) {
   const k = PPH.kat, gaji = k === 'PPH_21_GAJI', sh = (id, on) => { pfEl(id).style.display = on ? '' : 'none'; };
   sh('vendor', !gaji); sh('payroll', gaji); sh('o15', k === 'PPH_15'); sh('o42', k === 'PPH_4_2'); sh('ojasa', k === 'PPH_21_JASA'); sh('ogaji', gaji); sh('ofas', !gaji);
-  pfEl('s4').textContent = gaji ? '3' : '4'; pfEl('s5').textContent = gaji ? '4' : '5';
   const f = resetFas ? 'NONE' : pfFas(); const keep = f === 'PP_55' && !pfPp55Ok() ? 'NONE' : f;
   pfEl('fasr').innerHTML = [['NONE', 'Tarif normal'], ...(pfPp55Ok() ? [['PP_55', 'Suket PP 55 (0,5%)']] : []), ['SKB', 'SKB bebas (0%)']].map(([v, l]) => `<label><input type="radio" name="pf-fas" value="${v}" ${keep === v ? 'checked' : ''}> ${l}</label>`).join('');
   if (k === 'PPH_21_JASA') pphSetWp('ORANG_PRIBADI'); else if (k === 'PPH_15') pphSetWp('BADAN'); else pphSetWp(PPH.wp);
-  pphCalcUi();
+  pphCalcUi(); pphSteps();
+}
+/* ---- langkah form (accordion) + status kelengkapan ---- */
+function pphStepSet(sec, on) { if (!sec) return; sec.classList.toggle('open', !!on); const b = sec.querySelector('.pf-sh'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+function pphNextStep(sec) {
+  const all = [...PPH.node.querySelectorAll('.pf-sec[data-step]')].filter(x => x.style.display !== 'none'), nxt = all[all.indexOf(sec) + 1];
+  pphStepSet(sec, false); if (nxt) { pphStepSet(nxt, true); nxt.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+}
+function pphSteps() {
+  const n = PPH.node; if (!n || !pfEl('nama')) return;
+  const gaji = PPH.kat === 'PPH_21_GAJI', v = id => (pfEl(id).value || '').trim(), d = pphDocs(), have = d.filter(x => PPH.files[x.key]).length;
+  const ok = { pemohon: !!(PPH.pt && v('nama') && v('divisi') && v('masa')), penerima: gaji || !!(v('npwp').length === 16 && v('nitku').length === 6 && v('penerima') && v('kontak')),
+    dokumen: !!(v('nodok') && v('tgl') && v('uraian')), hitung: pfNum(pfEl('dpp').value) > 0 && (!gaji || pfNum(pfEl('ter').value) > 0), upload: d.length > 0 && have === d.length };
+  let i = 0;
+  n.querySelectorAll('.pf-sec[data-step]').forEach(sec => {
+    if (sec.style.display === 'none') return; i++;
+    const k = sec.dataset.step, done = !!ok[k]; sec.classList.toggle('done', done);
+    sec.querySelector('.pf-sh i').textContent = done ? '✓' : i;
+    const c = sec.querySelector('[data-pf-sc]'); c.textContent = done ? 'Lengkap' : (k === 'upload' ? have + ' / ' + d.length + ' file' : 'Belum lengkap'); c.classList.toggle('ok', done);
+  });
+  const eb = pfEl('err'); if (eb && eb.style.display === 'block' && n.querySelectorAll('.pf-sec[data-step]:not([style*="display: none"]):not(.done)').length === 0) eb.style.display = 'none';
 }
 /* ---- mesin hitung pajak (sesuai template) ---- */
 function pphCalc() {
@@ -930,6 +1060,7 @@ function pphCalcUi() {
   const c = pphCalc();
   pfEl('badge').textContent = c.label; pfEl('sbruto').textContent = pfRp(c.bruto);
   pfEl('starif').textContent = c.tarif.toLocaleString('id-ID') + '%'; pfEl('spph').textContent = '- ' + pfRp(c.pph); pfEl('snet').textContent = pfRp(c.net);
+  pfEl('tarif').value = c.tarif.toLocaleString('id-ID') + '%'; pfEl('pph').value = pfRp(c.pph);
   return c;
 }
 /* ---- dokumen wajib ---- */
@@ -950,16 +1081,29 @@ function pphDocs() {
 }
 function pphRenderUploads() {
   const docs = pphDocs(); Object.keys(PPH.files).forEach(k => { if (!docs.some(x => x.key === k)) delete PPH.files[k]; });
+  const fsz = z => !z ? '' : z >= 1048576 ? (z / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(z / 1024)) + ' KB';
   pfEl('ups').innerHTML = docs.map(d => { const f = PPH.files[d.key];
-    return `<div class="pf-up ${f ? 'has' : ''}" data-pf-doc="${d.key}"><div class="t">${esc(d.label)} <b>*</b>${f ? ' <span class="pf-st done">Terlampir</span>' : ''}</div><div class="h">${esc(d.hint)}</div>
-      <label class="pick"><span class="n">${f ? esc(f.name) : 'Pilih file dari perangkat…'}</span><span class="b">Browse</span><input type="file" accept="${d.accept}" data-pf-file="${d.key}" data-max="${d.max}"></label></div>`; }).join('');
+    return `<div class="pf-up ${f ? 'has' : ''}" data-pf-doc="${d.key}"><label class="drop"><span class="ic">${f ? '✓' : '⬆'}</span><span class="tx"><span class="t">${esc(d.label)} <b>*</b>${f ? ' <span class="pf-st done">Terlampir</span>' : ''}</span><span class="h">${esc(d.hint)}</span>
+      <span class="n">${f ? esc(f.name) + (f.existing ? ' · sudah terunggah' : (f.size ? ' · ' + fsz(f.size) : '')) : 'Seret file ke sini atau klik untuk memilih'}</span></span><input type="file" accept="${d.accept}" data-pf-file="${d.key}" data-max="${d.max}"></label>${f && !f.existing ? `<span class="act"><button type="button" class="btn sm" data-pf-rm="${d.key}">Hapus</button></span>` : ''}</div>`; }).join('');
+  pphSteps();
+}
+function pphSetFile(key, f, input) {
+  const dd = pphDocs().find(x => x.key === key); if (!dd || !f) return; const max = dd.max || 5, clr = () => { if (input) input.value = ''; };
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  if (!['pdf','jpg','jpeg','png','xlsx','xls','csv'].includes(ext)) { toast('Tipe file tidak diizinkan: ' + f.name, 'err'); clr(); return; }
+  if (f.size > max * 1048576) { toast(`File terlalu besar (maks ${max} MB): ${f.name}`, 'err'); clr(); return; }
+  if (!f.size) { toast('File kosong: ' + f.name, 'err'); clr(); return; }
+  PPH.files[key] = f; pphRenderUploads();
 }
 /* ---- event ---- */
 function pphClick(e) {
   const t = e.target, n = PPH.node;
+  const rm = t.closest('[data-pf-rm]'); if (rm) { e.preventDefault(); delete PPH.files[rm.dataset.pfRm]; pphRenderUploads(); return; }
+  const stp = t.closest('[data-pf-step]'); if (stp) { const sec = stp.closest('.pf-sec'); pphStepSet(sec, !sec.classList.contains('open')); return; }
+  const nxt = t.closest('[data-pf-next]'); if (nxt) { pphNextStep(nxt.closest('.pf-sec')); return; }
   const pt = t.closest('[data-pf-pt]'); if (pt) { PPH.pt = PPH.pt === pt.dataset.pfPt ? '' : pt.dataset.pfPt; pphRenderPts(); return; }
   const cat = t.closest('[data-pf-cat]'); if (cat) { PPH.kat = cat.dataset.pfCat; PPH.files = {}; pphRenderCats(); pphApplyKat(true); return; }
-  const wp = t.closest('[data-pf-wp]'); if (wp) { pphSetWp(wp.dataset.pfWp); return; }
+  const wp = t.closest('[data-pf-wp]'); if (wp) { pphSetWp(wp.dataset.pfWp); pphSteps(); return; }
   const ac = t.closest('[data-pf-act]'); if (!ac) return; const a = ac.dataset.pfAct;
   if (a === 'reset') { pphReset(true); toast('Form dikosongkan.', 'ok'); }
   else if (a === 'cancel') p3CloseForm();
@@ -969,20 +1113,14 @@ function pphInput(e) {
   if (t.id === 'pf-npwp') { t.value = t.value.replace(/\D/g, ''); const c = pfEl('ncnt'); c.textContent = t.value.length + ' / 16 digit'; c.classList.toggle('ok', t.value.length === 16); }
   else if (t.id === 'pf-nitku') t.value = t.value.replace(/\D/g, '');
   else if (t.id === 'pf-dpp' || t.id === 'pf-ter') { const v = pfNum(t.value); t.value = v ? v.toLocaleString('id-ID') : ''; pphCalcUi(); }
-  t.classList && t.classList.remove('bad');
+  t.classList && t.classList.remove('bad'); pphSteps();
 }
 function pphChange(e) {
   const t = e.target;
   if (t.name === 'pf-fas') { pphCalcUi(); pphRenderUploads(); return; }
   if (['pf-siupal','pf-sub42','pf-sjasa'].includes(t.id)) { pphCalcUi(); pphRenderUploads(); return; }
-  if (t.dataset && t.dataset.pfFile) {
-    const f = t.files && t.files[0]; if (!f) return; const key = t.dataset.pfFile, max = +t.dataset.max || 5;
-    const ext = (f.name.split('.').pop() || '').toLowerCase();
-    if (!['pdf','jpg','jpeg','png','xlsx','xls','csv'].includes(ext)) { toast('Tipe file tidak diizinkan: ' + f.name, 'err'); t.value = ''; return; }
-    if (f.size > max * 1048576) { toast(`File terlalu besar (maks ${max} MB): ${f.name}`, 'err'); t.value = ''; return; }
-    if (!f.size) { toast('File kosong: ' + f.name, 'err'); t.value = ''; return; }
-    PPH.files[key] = f; pphRenderUploads();
-  }
+  pphSteps();
+  if (t.dataset && t.dataset.pfFile) { pphSetFile(t.dataset.pfFile, t.files && t.files[0], t); }
 }
 function pphReset(keepPt) {
   const n = PPH.node, today = nowWib().slice(0, 10);
@@ -990,7 +1128,8 @@ function pphReset(keepPt) {
   pfEl('nitku').value = '000000'; pfEl('divisi').value = ''; pfEl('masa').value = today.slice(0, 7); pfEl('tgl').value = today; pfEl('siupal').checked = true;
   pfEl('sub42').selectedIndex = 0; pfEl('sjasa').selectedIndex = 0; pfEl('ncnt').textContent = '0 / 16 digit'; pfEl('ncnt').classList.remove('ok');
   PPH.files = {}; PPH.kat = 'PPH_23'; PPH.wp = 'BADAN'; if (!keepPt) PPH.pt = ''; else PPH.pt = '';
-  pfEl('err').style.display = 'none'; pphRenderPts(); pphRenderCats(); pphApplyKat();
+  pfEl('err').style.display = 'none'; n.querySelectorAll('.pf-sec').forEach((x, i) => pphStepSet(x, i === 0)); n.querySelectorAll('details.pf-adv').forEach(x => { x.open = false; });
+  pphRenderPts(); pphRenderCats(); pphApplyKat();
 }
 /* ---- kirim ---- */
 function pphCollect() {
@@ -1026,13 +1165,17 @@ function pphValidate(d) {
   return e;
 }
 function pphShowErr(list) {
-  const b = pfEl('err'); b.innerHTML = `<b>Request belum dikirim:</b><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`; b.style.display = 'block'; b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  const b = pfEl('err'); b.innerHTML = `<b>Request belum dikirim:</b><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`; b.style.display = 'block';
+  PPH.node.querySelectorAll('.bad').forEach(el => { pphStepSet(el.closest('.pf-sec'), true); const dt = el.closest('details'); if (dt) dt.open = true; }); if (!PPH.pt) pphStepSet(pfEl('sec-pemohon'), true);
+  const first = PPH.node.querySelector('.bad') || b; first.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 /* ---- Workflow PPh 3-tier (AP -> Team Tax -> Head Tax); data live dari sheet Request PPH via API n8n ---- */
-const P3 = { role: (() => { try { return localStorage.getItem('pph3.role') || 'ap'; } catch (e) { return 'ap'; } })(), rows: [], loaded: false, loading: false, err: '', at: '', form: false, editId: null, sel: new Set(), busy: false, q: '', pt: 'ALL', root: null };
+const P3 = { role: (() => { try { return localStorage.getItem('pph3.role') || 'ap'; } catch (e) { return 'ap'; } })(), rows: [], loaded: false, loading: false, err: '', at: '', form: false, editId: null, sel: new Set(), busy: false, q: '', pt: 'ALL', sf: '', root: null };
 const P3_ST = {
-  PENDING_TAX_REVIEW: ['Menunggu Review Tax', 'amber'], REVISION_AP: ['Perlu Revisi (AP)', 'red'], PENDING_HEAD_TAX: ['Menunggu Approval Head Tax', 'lav'],
-  REVISION_TAX: ['Perlu Revisi (Tax)', 'org'], APPROVED: ['Approved', 'green'], BUPOT_ISSUED: ['Bupot Terbit', 'teal'] };
+  PENDING_TAX_REVIEW: ['Menunggu Review Tax', 'amber', 'Review Tax'], REVISION_AP: ['Perlu Revisi (AP)', 'red', 'Revisi AP'], PENDING_HEAD_TAX: ['Menunggu Approval Head Tax', 'lav', 'Approval Head'],
+  REVISION_TAX: ['Perlu Revisi (Tax)', 'org', 'Revisi Tax'], APPROVED: ['Approved', 'green', 'Approved'], BUPOT_ISSUED: ['Bupot Terbit', 'teal', 'Bupot Terbit'] };
+const P3_SF = { review: ['PENDING_TAX_REVIEW', 'REVISION_TAX'], revAP: ['REVISION_AP'], head: ['PENDING_HEAD_TAX'], appr: ['APPROVED', 'BUPOT_ISSUED'] };
+const P3_SFL = { review: 'Menunggu Review Tax', revAP: 'Perlu Revisi Team AP', head: 'Menunggu Head Tax', appr: 'Approved / Bupot Terbit' };
 const P3_ROLES = { ap: 'Team AP', tax: 'Team Tax', head: 'Head Tax' };
 const P3_KOP = { // daftar CONTOH sampai Team Tax mengonfirmasi kode resmi Coretax; BUKAN kode resmi DJP
   PPH_23: [['CONTOH-23-01','Jasa teknik / manajemen / konsultan'],['CONTOH-23-02','Sewa selain tanah/bangunan'],['CONTOH-23-03','Jasa lain']],
@@ -1048,9 +1191,9 @@ const p3SaveName = (role, v) => { try { const n = p3Names(); n[role] = v; localS
 const p3Get = id => P3.rows.find(r => r.id === id);
 const p3Url = u => { const s = pfSafeUrl(u); return s; };
 const p3FileId = u => { const m = /\/d\/([^/?#]+)/.exec(u || ''); return m ? m[1] : ''; };
-const p3Badge = s => { const x = P3_ST[s] || [s || '–', 'amber']; return `<span class="pp-st ${x[1]}">${esc(x[0])}</span>`; };
+const p3Badge = s => { const x = P3_ST[s] || [s || '–', 'amber']; return `<span class="pp-st ${x[1]}" title="${esc(x[0])}">${esc(x[2] || x[0])}</span>`; };
 const p3Cnt = () => { const c = f => P3.rows.filter(f).length; return { review: c(r => r.status === 'PENDING_TAX_REVIEW' || r.status === 'REVISION_TAX'), revAP: c(r => r.status === 'REVISION_AP'), head: c(r => r.status === 'PENDING_HEAD_TAX'), appr: c(r => r.status === 'APPROVED' || r.status === 'BUPOT_ISSUED') }; };
-const p3Match = r => (P3.pt === 'ALL' || r.pt === P3.pt) && (!P3.q.trim() || [r.id, r.pemohon, r.nama_penerima, r.npwp, r.no_dokumen, r.uraian, r.jenis, r.kop, r.no_bupot].join(' ').toLowerCase().includes(P3.q.trim().toLowerCase()));
+const p3Match = r => (P3.pt === 'ALL' || r.pt === P3.pt) && (!P3.sf || P3_SF[P3.sf].includes(r.status)) && (!P3.q.trim() || [r.id, r.pemohon, r.nama_penerima, r.npwp, r.no_dokumen, r.uraian, r.jenis, r.kop, r.no_bupot].join(' ').toLowerCase().includes(P3.q.trim().toLowerCase()));
 
 /* ---- API ---- */
 async function p3Post(init) {
@@ -1073,7 +1216,7 @@ function pphShow() { if (!P3.loaded && !P3.loading) pphLoadHist(false); }
 
 /* ---- render ---- */
 function pph3Root() {
-  if (!P3.root) { P3.root = document.createElement('div'); P3.root.className = 'p3'; P3.root.innerHTML = '<div id="p3-main"></div><div class="modal" id="p3-modal"><div class="mbox" id="p3-mbox"></div></div>'; P3.root.addEventListener('click', p3Click); P3.root.addEventListener('change', p3Change); P3.root.addEventListener('input', p3Input); P3.root.querySelector('#p3-modal').addEventListener('click', e => { if (e.target.id === 'p3-modal') p3CloseModal(); }); }
+  if (!P3.root) { P3.root = document.createElement('div'); P3.root.className = 'p3'; P3.root.innerHTML = '<div id="p3-main"></div><div class="modal" id="p3-modal"><div class="mbox" id="p3-mbox"></div></div>'; P3.root.addEventListener('click', p3Click); P3.root.addEventListener('change', p3Change); P3.root.addEventListener('input', p3Input); P3.root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-a3]')) p3OpenDetail(e.target.dataset.id); }); P3.root.querySelector('#p3-modal').addEventListener('click', e => { if (e.target.id === 'p3-modal') p3CloseModal(); }); }
   return P3.root;
 }
 const p3$ = s => P3.root && P3.root.querySelector(s);
@@ -1086,45 +1229,41 @@ function pph3Render() {
   <div class="card p3head"><div class="head2"><h3>Request Bukti Potong PPh <span class="wfb">Workflow PPh 3-Tier</span><span class="small">Alur Pengajuan AP → Verifikasi Team Tax → Final Approval Head Tax</span></h3>
     <span class="small">${P3.loading ? 'Memuat dari sheet…' : P3.loaded ? `${P3.rows.length} request · dimuat ${esc(P3.at)} WIB` : ''}</span></div>
     <nav class="roles">${tabs.map(([k, n, t, s, b, col]) => `<button class="${R === k ? 'on' : ''}" data-role="${k}"><i>${n}</i><b>${t}</b> <span>${s}</span>${b ? `<em class="${col}">${b}</em>` : ''}</button>`).join('')}</nav></div>
-  <section class="cards4">
-    <div class="sc plum"><div><b>Menunggu Review Tax</b><small>Antrean verifikasi dokumen</small></div><strong>${c.review}</strong></div>
-    <div class="sc red"><div><b>Perlu Revisi Team AP</b><small>Dikembalikan oleh Team Tax</small></div><strong>${c.revAP}</strong></div>
-    <div class="sc peach"><div><b>Menunggu Head Tax</b><small>Siap final approval</small></div><strong>${c.head}</strong></div>
-    <div class="sc green"><div><b>Approved / Bupot Terbit</b><small>Siap bayar &amp; lapor Coretax</small></div><strong>${c.appr}</strong></div></section>
-  ${P3.err ? `<div class="warnbar bad" style="margin-top:12px"><b>Gagal memuat data:</b> ${esc(P3.err)} <button class="btn sm" data-a3="reload">Coba lagi</button></div>` : ''}
+  <section class="cards4">${p3Card('review', 'plum', 'Menunggu Review Tax', 'Antrean verifikasi dokumen', c.review)}${p3Card('revAP', 'red', 'Perlu Revisi Team AP', 'Dikembalikan oleh Team Tax', c.revAP)}${p3Card('head', 'peach', 'Menunggu Head Tax', 'Siap final approval', c.head)}${p3Card('appr', 'green', 'Approved / Bupot Terbit', 'Siap bayar &amp; lapor Coretax', c.appr)}</section>
+  ${P3.err ? `<div class="warnbar bad"><b>Gagal memuat data:</b> ${esc(P3.err)} <button class="btn sm" data-a3="reload">Coba lagi</button></div>` : ''}
   ${R === 'ap' ? p3ViewAP(c) : R === 'tax' ? p3ViewTax(c) : p3ViewHead(c)}`;
   if (R === 'ap' && P3.form) { const slot = p3$('#formslot'); if (slot) slot.appendChild(pphNode()); }
 }
+const p3Card = (k, cls, ttl, sub, n) => `<button type="button" class="sc ${cls} ${P3.sf === k ? 'on' : ''}" data-a3="sf" data-k="${k}" aria-pressed="${P3.sf === k}" title="Klik untuk memfilter tabel"><b>${ttl}</b><small>${sub}</small><strong>${n}</strong></button>`;
 const p3Bar = (left, right) => `<div class="abar"><div class="l">${left}</div><div class="r">${right}</div></div>`;
-const p3Tools = () => `<select class="pf-in" data-p3pt style="width:auto"><option value="ALL">Semua PT</option>${PTS.map(p => `<option value="${p}" ${P3.pt === p ? 'selected' : ''}>PT. ${p}</option>`).join('')}</select>
+const p3Tools = () => `${P3.sf ? `<button type="button" class="fchip" data-a3="sfclear" title="Hapus filter">Filter: ${P3_SFL[P3.sf]}<i>✕</i></button>` : ''}<select class="pf-in" data-p3pt style="width:auto"><option value="ALL">Semua PT</option>${PTS.map(p => `<option value="${p}" ${P3.pt === p ? 'selected' : ''}>PT. ${p}</option>`).join('')}</select>
   <input type="search" class="pf-in" id="p3-q" placeholder="Cari ID / pemohon / penerima / NPWP…" value="${esc(P3.q)}" style="min-width:220px">
   <button class="btn" data-a3="csv">⬇ Unduh CSV</button><button class="btn" data-a3="reload">↻ Muat ulang</button>`;
 function p3List(rows, o = {}) {
   if (P3.loading && !P3.loaded) return '<div class="empty">Memuat data dari sheet…</div>';
   if (!rows.length) return `<div class="empty">${o.empty || 'Belum ada data.'}</div>`;
-  return `<div class="tablewrap"><table><thead><tr>${o.check ? '<th><input type="checkbox" id="p3-selall"></th>' : ''}<th>ID</th><th>PT</th><th>Pemohon</th><th>Jenis PPh</th><th>Penerima</th>${o.head ? '<th class="n">Total DPP</th><th class="n">Tarif</th><th class="n">Nominal Potongan</th><th>Verifikator</th><th>Catatan Verifikasi</th>' : '<th class="n">DPP</th><th class="n">PPh</th>'}<th>Status</th><th>Aksi</th></tr></thead><tbody>${rows.map(r => `<tr>
-    ${o.check ? `<td><input type="checkbox" data-s3="${esc(r.id)}" ${P3.sel.has(r.id) ? 'checked' : ''}></td>` : ''}<td><b style="color:var(--plum)">${esc(r.id)}</b><div class="small">${esc(r.waktu)}</div></td><td>${esc(r.pt)}</td><td>${esc(r.pemohon)}<div class="small">${esc(r.divisi)}</div></td><td>${esc(r.jenis)}</td><td>${esc(r.nama_penerima)}<div class="small">${esc(r.npwp)}</div></td>
-    ${o.head ? `<td class="n">${pfRp(r.dpp)}</td><td class="n">${(+r.tarif).toLocaleString('id-ID')}%</td><td class="n"><b style="color:var(--bad)">${pfRp(r.pph)}</b></td><td>${esc(r.reviewed_by_tax) || '–'}</td><td class="wrapc">${esc(r.tax_note) || '–'}</td>` : `<td class="n">${pfRp(r.dpp)}</td><td class="n">${pfRp(r.pph)}</td>`}
-    <td>${p3Badge(r.status)}${r.status === 'REVISION_AP' && r.tax_note ? `<div class="small" style="color:var(--bad);max-width:200px">${esc(r.tax_note)}</div>` : ''}</td><td class="act">${o.actions(r)}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="tablewrap"><table><thead><tr>${o.check ? '<th class="c-chk"><input type="checkbox" id="p3-selall"></th>' : ''}<th class="c-id">ID</th><th class="c-pt">PT</th><th class="c-pen">Penerima</th><th class="c-jns">Jenis PPh</th><th class="c-pph n">PPh</th><th class="c-st">Status</th><th class="c-act act">Aksi</th></tr></thead><tbody>${rows.map(r => `<tr data-a3="detail" data-id="${esc(r.id)}" tabindex="0" title="Klik untuk melihat detail">
+    ${o.check ? `<td class="c-chk"><input type="checkbox" data-s3="${esc(r.id)}" ${P3.sel.has(r.id) ? 'checked' : ''}></td>` : ''}<td class="c-id">${esc(r.id)}</td><td class="c-pt">${esc(r.pt)}</td><td class="c-pen" title="${esc(r.pemohon)} · ${esc(r.divisi)}">${esc(r.nama_penerima) || '–'}</td><td class="c-jns">${esc(r.jenis)}</td><td class="c-pph n">${pfRp(r.pph)}</td>
+    <td class="c-st">${p3Badge(r.status)}</td><td class="c-act act">${o.actions(r)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function p3ViewAP(c) {
-  if (P3.form) return `<div class="pp-box"><div id="formslot"></div></div>`;
+  if (P3.form) return `<div class="p3view"><div class="pp-box"><div id="formslot"></div></div></div>`;
   const rows = P3.rows.filter(p3Match);
-  return `${p3Bar(`<button class="btn dark big" data-a3="newform">+ Form Request PPh Baru</button><span class="ttl">Daftar Pengajuan AP</span>${c.revAP ? `<span class="pp-st red">${c.revAP} Revisi</span>` : ''}`, p3Tools())}
-  <div class="pp-box">${p3List(rows, { empty: P3.rows.length ? 'Tidak ada request yang cocok dengan filter.' : 'Belum ada pengajuan. Klik “+ Form Request PPh Baru”.', actions: r => `<button class="btn sm" data-a3="detail" data-id="${esc(r.id)}">Detail</button>${r.status === 'REVISION_AP' ? ` <button class="btn dark sm" data-a3="edit" data-id="${esc(r.id)}">Revisi &amp; Kirim Ulang</button>` : ''}` })}</div>`;
+  return `<div class="p3view">${p3Bar(`<button class="btn dark big" data-a3="newform">+ Form Request PPh Baru</button><span class="ttl">Daftar Pengajuan AP</span>${c.revAP ? `<span class="pp-st red">${c.revAP} Revisi</span>` : ''}`, p3Tools())}
+  <div class="pp-box">${p3List(rows, { empty: P3.rows.length ? 'Tidak ada request yang cocok dengan filter.' : 'Belum ada pengajuan. Klik “+ Form Request PPh Baru”.', actions: r => r.status === 'REVISION_AP' ? `<button class="btn dark sm" data-a3="edit" data-id="${esc(r.id)}">Revisi</button>` : `<button class="btn sm" data-a3="detail" data-id="${esc(r.id)}">Detail</button>` })}</div></div>`;
 }
 function p3ViewTax(c) {
   const all = P3.rows.filter(p3Match), q = all.filter(r => r.status === 'PENDING_TAX_REVIEW' || r.status === 'REVISION_TAX'), rest = all.filter(r => !q.includes(r));
-  return `${p3Bar(`<span class="ttl">Antrian Review Team Tax</span><span class="pp-st amber">${c.review} Perlu Direview</span>`, p3Tools())}
-  <div class="pp-box"><h4 class="sec">Perlu Direview <span class="small">(Menunggu Review &amp; dikembalikan Head Tax)</span></h4>${p3List(q, { empty: 'Tidak ada antrean review.', actions: r => `<button class="btn dark sm" data-a3="detail" data-id="${esc(r.id)}">Review</button>` })}
-  <h4 class="sec" style="margin-top:16px">Riwayat lain <span class="small">(hanya lihat)</span></h4>${p3List(rest, { empty: 'Belum ada.', actions: r => `<button class="btn sm" data-a3="detail" data-id="${esc(r.id)}">Detail</button>` })}</div>`;
+  return `<div class="p3view">${p3Bar(`<span class="ttl">Antrian Review Team Tax</span><span class="pp-st amber">${c.review} Perlu Direview</span>`, p3Tools())}
+  <div class="pp-box"><h4 class="sec">Perlu Direview <span class="small">(Menunggu Review &amp; dikembalikan Head Tax)</span></h4>${p3List(q, { empty: 'Tidak ada antrean review.', actions: r => `<button class="btn dark sm" data-a3="detail" data-id="${esc(r.id)}">Review</button>` })}</div>
+  <div class="pp-box"><h4 class="sec">Riwayat lain <span class="small">(hanya lihat)</span></h4>${p3List(rest, { empty: 'Belum ada.', actions: r => `<button class="btn sm" data-a3="detail" data-id="${esc(r.id)}">Detail</button>` })}</div></div>`;
 }
 function p3ViewHead(c) {
   const all = P3.rows.filter(p3Match), q = all.filter(r => r.status === 'PENDING_HEAD_TAX'), done = all.filter(r => r.status === 'APPROVED' || r.status === 'BUPOT_ISSUED');
-  return `${p3Bar(`<span class="ttl">Menunggu Approval Head Tax</span><span class="pp-st lav">${c.head}</span>`, p3Tools())}
-  <div class="pp-box"><div class="bulk"><span>Bulk Approve:</span><input type="text" id="hname-bulk" class="pf-in" placeholder="Nama Head Tax (wajib)" value="${esc(p3Names().head || '')}" style="width:220px"><button class="btn dark" data-a3="bulk" ${q.length ? '' : 'disabled'}>Approve Terpilih (<span id="selcnt">${[...P3.sel].filter(id => q.some(r => r.id === id)).length}</span>)</button></div>
-  ${p3List(q, { check: true, head: true, empty: 'Tidak ada yang menunggu approval.', actions: r => `<button class="btn dark sm" data-a3="detail" data-id="${esc(r.id)}">Detail / Approve</button>` })}
-  <h4 class="sec" style="margin-top:16px">Sudah Approved <span class="small">(siap terbitkan Bupot)</span></h4>${p3List(done, { head: true, empty: 'Belum ada.', actions: r => (r.status === 'APPROVED' ? `<button class="btn dark sm" data-a3="bupot" data-id="${esc(r.id)}">Terbitkan Bupot</button> ` : '') + `<button class="btn sm" data-a3="detail" data-id="${esc(r.id)}">Detail</button>` })}</div>`;
+  return `<div class="p3view">${p3Bar(`<span class="ttl">Menunggu Approval Head Tax</span><span class="pp-st lav">${c.head}</span>`, p3Tools())}
+  <div class="pp-box"><div class="bulk"><span>Bulk Approve:</span><input type="text" id="hname-bulk" class="pf-in" placeholder="Nama Head Tax (wajib)" value="${esc(p3Names().head || '')}" style="width:240px"><button class="btn dark" data-a3="bulk" ${q.length ? '' : 'disabled'}>Approve Terpilih (<span id="selcnt">${[...P3.sel].filter(id => q.some(r => r.id === id)).length}</span>)</button></div>
+  ${p3List(q, { check: true, empty: 'Tidak ada yang menunggu approval.', actions: r => `<button class="btn dark sm" data-a3="detail" data-id="${esc(r.id)}">Approve</button>` })}</div>
+  <div class="pp-box"><h4 class="sec">Sudah Approved <span class="small">(siap terbitkan Bupot)</span></h4>${p3List(done, { empty: 'Belum ada.', actions: r => r.status === 'APPROVED' ? `<button class="btn dark sm" data-a3="bupot" data-id="${esc(r.id)}">Terbitkan Bupot</button>` : `<button class="btn sm" data-a3="detail" data-id="${esc(r.id)}">Detail</button>` })}</div></div>`;
 }
 
 /* ---- detail ---- */
@@ -1143,44 +1282,45 @@ function p3Detail(r, withDocs) {
   const second = ['siupal','surat_skb','suket_pp55','sbu','pib','identitas'].find(k => r.docs && r.docs[k] && r.docs[k].link);
   const bup = r.link_pdf_bupot && p3Url(r.link_pdf_bupot) ? { html: `<a href="${esc(p3Url(r.link_pdf_bupot))}" target="_blank" rel="noopener">Buka PDF Bupot ↗</a>` } : '';
   const hist = r.history || [];
+  const data = p3Dl([['ID', r.id], ['PT', 'PT. ' + r.pt], ['Pemohon / Divisi', r.pemohon + ' / ' + r.divisi], ['Jenis PPh', r.jenis], ['Masa', r.masa], ['Tipe WP', r.tipe_wp], ['Nama penerima', r.nama_penerima], ['NPWP / NIK', r.npwp], ['NITKU', r.nitku], ['Kontak', r.kontak],
+      ['No / Tgl dokumen', r.no_dokumen + ' / ' + r.tgl_dokumen], ['Uraian', r.uraian], ['DPP', pfRp(r.dpp)], ['Tarif', (+r.tarif).toLocaleString('id-ID') + '%'], ['PPh', pfRp(r.pph)], ['Transfer bersih', pfRp(r.net)], ['Fasilitas', r.fasilitas], ['Kode Objek Pajak', kop], ['Dokumen', { html: p3DocList(r) || '–' }]]);
+  const audit = p3Dl([['Status', (P3_ST[r.status] || [r.status])[0]], ['Input_By_AP', r.input_by_ap], ['Input_At', r.input_at], ['Reviewed_By_Tax', r.reviewed_by_tax], ['Reviewed_At', r.reviewed_at], ['Tax_Note', r.tax_note], ['Head_Note (kembali ke Tax)', r.head_note], ['Approved_By_Head', r.approved_by_head], ['Approved_At', r.approved_at], ['No_Bupot', r.no_bupot], ['Link_PDF_Bupot', bup]]);
   return `<div class="pp-two">
-    <div><h4 class="sec">Data input AP</h4>${p3Dl([['ID', r.id], ['PT', 'PT. ' + r.pt], ['Pemohon / Divisi', r.pemohon + ' / ' + r.divisi], ['Jenis PPh', r.jenis], ['Masa', r.masa], ['Tipe WP', r.tipe_wp], ['Nama penerima', r.nama_penerima], ['NPWP / NIK', r.npwp], ['NITKU', r.nitku], ['Kontak', r.kontak],
-      ['No / Tgl dokumen', r.no_dokumen + ' / ' + r.tgl_dokumen], ['Uraian', r.uraian], ['DPP', pfRp(r.dpp)], ['Tarif', (+r.tarif).toLocaleString('id-ID') + '%'], ['PPh', pfRp(r.pph)], ['Transfer bersih', pfRp(r.net)], ['Fasilitas', r.fasilitas], ['Kode Objek Pajak', kop], ['Dokumen', { html: p3DocList(r) || '–' }]])}</div>
-    <div>${withDocs ? `<h4 class="sec">Dokumen (Google Drive)</h4><div class="pdfrow">${p3Preview('Invoice', r.docs && r.docs.invoice, r.docs && r.docs.invoice && r.docs.invoice.link)}${p3Preview(second ? (P3_DOCLBL[second] || second) : 'Dokumen pendukung', second && r.docs[second], second && r.docs[second].link)}</div>` : ''}
-    <h4 class="sec" style="margin-top:${withDocs ? 12 : 0}px">Audit</h4>${p3Dl([['Status', (P3_ST[r.status] || [r.status])[0]], ['Input_By_AP', r.input_by_ap], ['Input_At', r.input_at], ['Reviewed_By_Tax', r.reviewed_by_tax], ['Reviewed_At', r.reviewed_at], ['Tax_Note', r.tax_note], ['Head_Note (kembali ke Tax)', r.head_note], ['Approved_By_Head', r.approved_by_head], ['Approved_At', r.approved_at], ['No_Bupot', r.no_bupot], ['Link_PDF_Bupot', bup]])}
-    <details class="hx"><summary>Riwayat aksi (${hist.length})</summary><ul>${hist.map(h => `<li><b>${esc(h.at)}</b> · ${esc(P3_ROLES[h.role] || h.role)} · ${esc(h.by)} — ${esc(h.action)}${h.note ? ': ' + esc(h.note) : ''}</li>`).join('')}</ul></details></div></div>`;
+    <details class="dgrp" open><summary>Data pengajuan AP</summary><div class="in">${data}</div></details>
+    ${withDocs ? `<details class="dgrp" open><summary>Dokumen (Google Drive)</summary><div class="in"><div class="pdfrow">${p3Preview('Invoice', r.docs && r.docs.invoice, r.docs && r.docs.invoice && r.docs.invoice.link)}${p3Preview(second ? (P3_DOCLBL[second] || second) : 'Dokumen pendukung', second && r.docs[second], second && r.docs[second].link)}</div></div></details>` : ''}
+    <details class="dgrp"><summary>Audit &amp; riwayat aksi</summary><div class="in">${audit}<details class="hx"><summary>Riwayat aksi (${hist.length})</summary><ul>${hist.map(h => `<li><b>${esc(h.at)}</b> · ${esc(P3_ROLES[h.role] || h.role)} · ${esc(h.by)} — ${esc(h.action)}${h.note ? ': ' + esc(h.note) : ''}</li>`).join('')}</ul></details></div></details></div>`;
 }
-const p3NameInput = (role, id) => `<div class="pf-f" style="max-width:260px"><label class="l" for="${id}">Nama ${P3_ROLES[role]} (wajib) <b>*</b></label><input class="pf-in" id="${id}" type="text" maxlength="100" placeholder="Ketik nama Anda" value="${esc(p3Names()[role] || '')}"></div>`;
+const p3NameInput = (role, id) => `<div class="pf-f"><label class="l" for="${id}">Nama ${P3_ROLES[role]} (wajib) <b>*</b></label><input class="pf-in" id="${id}" type="text" maxlength="100" placeholder="Ketik nama Anda" value="${esc(p3Names()[role] || '')}"></div>`;
 const p3Red = (t, n) => n ? `<div class="pf-err" style="display:block;margin:0 0 10px"><b>${t}</b><br>${esc(n)}</div>` : '';
 function p3OpenDetail(id) {
   const r = p3Get(id); if (!r) return; const R = P3.role; let extra = '', top = '', docs = false;
   const st = P3_ST[r.status] ? P3_ST[r.status][0] : r.status;
   if (R === 'ap') {
     top = r.status === 'REVISION_AP' ? p3Red('Catatan Team Tax (Tax_Note):', r.tax_note) : '';
-    extra = r.status === 'REVISION_AP' ? `<div class="mrow"><button class="btn dark" data-a3="edit" data-id="${esc(r.id)}">Revisi &amp; Kirim Ulang</button></div>` : `<p class="small" style="margin-top:10px">Status <b>${esc(st)}</b>: Team AP tidak dapat mengubah pengajuan. Perubahan hanya dibuka bila dikembalikan Team Tax (Perlu Revisi).</p>`;
+    extra = r.status === 'REVISION_AP' ? `<div class="mrow" style="justify-content:flex-start"><button class="btn dark" data-a3="edit" data-id="${esc(r.id)}">Revisi &amp; Kirim Ulang</button></div>` : `<p class="small" style="margin-top:10px">Status <b>${esc(st)}</b>: Team AP tidak dapat mengubah pengajuan. Perubahan hanya dibuka bila dikembalikan Team Tax (Perlu Revisi).</p>`;
   } else if (R === 'tax') {
     docs = true; const can = r.status === 'PENDING_TAX_REVIEW' || r.status === 'REVISION_TAX';
     const opts = (P3_KOP[r.kategori] || []).map(([c, l]) => `<option value="${c}" ${r.kop === c ? 'selected' : ''}>${c} — ${esc(l)} (contoh)</option>`).join('');
     top = r.status === 'REVISION_TAX' ? p3Red('Dikembalikan Head Tax (Head_Note):', r.head_note) : '';
-    extra = can ? `<div class="pf-sec" style="margin-top:12px"><h4>Keputusan Team Tax</h4><div class="pf-grid g2" style="margin-top:8px">
-      <div class="pf-f"><label class="l" for="tkop">Kode Objek Pajak Coretax <b>*</b> <span class="small">(daftar CONTOH — belum kode resmi DJP sampai dikonfirmasi Team Tax)</span></label><select class="pf-in" id="tkop"><option value="">Pilih / koreksi KOP…</option>${opts}</select></div>${p3NameInput('tax', 'tname')}</div>
-      <div class="pf-f" style="margin-top:8px"><label class="l" for="tnote">Catatan (wajib bila dikembalikan ke AP)</label><textarea class="pf-in" id="tnote" rows="2" maxlength="500" placeholder="Catatan verifikasi / alasan pengembalian"></textarea></div>
+    extra = can ? `<div class="dec"><h4>Keputusan Team Tax</h4><div class="pf-grid">
+      <div class="pf-f full"><label class="l" for="tkop">Kode Objek Pajak Coretax <b>*</b> <span class="small">(daftar CONTOH — belum kode resmi DJP sampai dikonfirmasi Team Tax)</span></label><select class="pf-in" id="tkop"><option value="">Pilih / koreksi KOP…</option>${opts}</select></div>${p3NameInput('tax', 'tname')}
+      <div class="pf-f full"><label class="l" for="tnote">Catatan (wajib bila dikembalikan ke AP)</label><textarea class="pf-in" id="tnote" rows="2" maxlength="500" placeholder="Catatan verifikasi / alasan pengembalian"></textarea></div></div>
       <div class="pf-err" id="merr"></div><div class="mrow"><button class="btn bad" data-a3="taxret" data-id="${esc(r.id)}">Kembalikan ke AP</button><button class="btn dark" data-a3="taxfwd" data-id="${esc(r.id)}">Teruskan ke Head Tax</button></div></div>` : '';
   } else {
     const can = r.status === 'PENDING_HEAD_TAX';
-    extra = can ? `<div class="pf-sec" style="margin-top:12px"><h4>Keputusan Head Tax</h4><div class="pf-grid g2" style="margin-top:8px">${p3NameInput('head', 'hname')}
-      <div class="pf-f"><label class="l" for="hnote">Catatan (wajib bila dikembalikan ke Team Tax)</label><textarea class="pf-in" id="hnote" rows="2" maxlength="500"></textarea></div></div>
+    extra = can ? `<div class="dec"><h4>Keputusan Head Tax</h4><div class="pf-grid">${p3NameInput('head', 'hname')}
+      <div class="pf-f full"><label class="l" for="hnote">Catatan (wajib bila dikembalikan ke Team Tax)</label><textarea class="pf-in" id="hnote" rows="2" maxlength="500"></textarea></div></div>
       <div class="pf-err" id="merr"></div><div class="mrow"><button class="btn bad" data-a3="headret" data-id="${esc(r.id)}">Kembalikan ke Team Tax</button><button class="btn dark" data-a3="headok" data-id="${esc(r.id)}">Approve</button></div></div>` : (r.status === 'APPROVED' ? `<div class="mrow"><button class="btn dark" data-a3="bupot" data-id="${esc(r.id)}">Terbitkan Bupot</button></div>` : '');
     top = `<div class="sumbox"><div><small>Total DPP</small><b>${pfRp(r.dpp)}</b></div><div><small>Jenis PPh</small><b>${esc(r.jenis)}</b></div><div><small>Tarif</small><b>${(+r.tarif).toLocaleString('id-ID')}%</b></div><div><small>Nominal Potongan</small><b>${pfRp(r.pph)}</b></div><div><small>Nama Verifikator</small><b>${esc(r.reviewed_by_tax) || '–'}</b></div><div style="grid-column:1/-1"><small>Catatan Verifikasi</small><b style="font-weight:500">${esc(r.tax_note) || '–'}</b></div></div>`;
   }
-  p3$('#p3-mbox').innerHTML = `<h3>${esc(r.id)} ${p3Badge(r.status)}</h3>${top}${p3Detail(r, docs)}${extra}<div class="mrow"><button class="btn" data-a3="closem">Tutup</button></div>`;
+  p3$('#p3-mbox').innerHTML = `<div class="dhead"><h3>${esc(r.id)} ${p3Badge(r.status)}</h3><button class="btn sm" data-a3="closem">✕ Tutup</button></div>${top}${extra}${p3Detail(r, docs)}`;
   p3$('#p3-modal').classList.add('on');
 }
 function p3OpenBupot(id) {
   const r = p3Get(id); if (!r || r.status !== 'APPROVED') return;
-  p3$('#p3-mbox').innerHTML = `<h3>Terbitkan Bupot — ${esc(r.id)}</h3><p class="small">PDF Bupot diunggah ke folder Google Drive <b>Request PPH</b> dengan nama diawali ID request.</p>
-    <div class="pf-grid g2" style="margin-top:10px"><div class="pf-f"><label class="l" for="bno">No. Bupot <b>*</b></label><input class="pf-in" id="bno" type="text" maxlength="60" placeholder="Nomor bukti potong dari Coretax"></div>${p3NameInput('head', 'hname')}</div>
-    <div class="pf-f" style="margin-top:8px"><label class="l" for="bfile">File PDF Bupot <b>*</b> <span class="small">(PDF, maks 5 MB)</span></label><input class="pf-in" id="bfile" type="file" accept=".pdf,application/pdf"></div>
+  p3$('#p3-mbox').innerHTML = `<div class="dhead"><h3>Terbitkan Bupot — ${esc(r.id)}</h3><button class="btn sm" data-a3="closem">✕ Tutup</button></div><p class="small">PDF Bupot diunggah ke folder Google Drive <b>Request PPH</b> dengan nama diawali ID request.</p>
+    <div class="pf-grid" style="margin-top:16px"><div class="pf-f"><label class="l" for="bno">No. Bupot <b>*</b></label><input class="pf-in" id="bno" type="text" maxlength="60" placeholder="Nomor bukti potong dari Coretax"></div>${p3NameInput('head', 'hname')}</div>
+    <div class="pf-f" style="margin-top:20px"><label class="l" for="bfile">File PDF Bupot <b>*</b> <span class="small">(PDF, maks 5 MB)</span></label><input class="pf-in" id="bfile" type="file" accept=".pdf,application/pdf"></div>
     <div class="pf-err" id="merr"></div><div class="mrow"><button class="btn" data-a3="closem">Batal</button><button class="btn dark" data-a3="bupotok" data-id="${esc(r.id)}">Simpan &amp; Tandai Bupot Terbit</button></div>`;
   p3$('#p3-modal').classList.add('on');
 }
@@ -1240,6 +1380,7 @@ function pphFill(r) {
   pfEl('siupal').checked = !!r.siupal; if (r.sub42) set('sub42', r.sub42); if (r.sjasa) set('sjasa', r.sjasa);
   const rad = PPH.node.querySelector(`input[name="pf-fas"][value="${r.fasilitas_code || 'NONE'}"]`); if (rad) rad.checked = true;
   if (!gaji) pphSetWp(r.tipe_wp); pphCalcUi(); pphRenderUploads();
+  if ((r.fasilitas_code || 'NONE') !== 'NONE') pfEl('ofas').open = true; if (!gaji && r.nitku && r.nitku !== '000000') pfEl('adv-nitku').open = true;
   Object.entries(r.docs || {}).forEach(([k, d]) => { if (d && d.link && pphDocs().some(x => x.key === k)) PPH.files[k] = { name: d.name, size: 0, existing: true }; }); pphRenderUploads();
 }
 function p3OpenForm(editId) {
@@ -1281,8 +1422,8 @@ function pphExport() {
 /* ---- event ---- */
 function p3Click(e) {
   const t = e.target, rl = t.closest('[data-role]'); if (rl) { P3.role = rl.dataset.role; try { localStorage.setItem('pph3.role', P3.role); } catch (x) {} pph3Render(); return; }
-  const a = t.closest('[data-a3]'); if (!a || a.closest('#pf-form,.pf')) return; const id = a.dataset.id, k = a.dataset.a3;
-  ({ reload: () => pphLoadHist(true), csv: pphExport, newform: () => p3OpenForm(), edit: () => { p3CloseModal(); p3OpenForm(id); }, detail: () => p3OpenDetail(id), closem: p3CloseModal,
+  const a = t.closest('[data-a3]'); if (!a || a.closest('#pf-form,.pf')) return; if (a.tagName === 'TR' && t.closest('input,label,a')) return; const id = a.dataset.id, k = a.dataset.a3;
+  ({ sf: () => { P3.sf = P3.sf === a.dataset.k ? '' : a.dataset.k; P3.form = false; P3.editId = null; pph3Render(); }, sfclear: () => { P3.sf = ''; pph3Render(); }, reload: () => pphLoadHist(true), csv: pphExport, newform: () => p3OpenForm(), edit: () => { p3CloseModal(); p3OpenForm(id); }, detail: () => p3OpenDetail(id), closem: p3CloseModal,
     taxfwd: () => p3TaxFwd(id, a), taxret: () => p3TaxRet(id, a), headok: () => p3HeadOk(id, a), headret: () => p3HeadRet(id, a), bulk: () => p3Bulk(a), bupot: () => { p3CloseModal(); p3OpenBupot(id); }, bupotok: () => p3BupotOk(id, a) }[k] || (() => {}))();
 }
 function p3Change(e) {
