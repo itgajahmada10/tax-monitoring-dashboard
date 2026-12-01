@@ -442,7 +442,7 @@ tr.hd td{background:#f6eef5;font-weight:600;color:var(--plum)}tr.tot td{font-wei
 .md{width:7px;height:7px;border-radius:50%;display:inline-block}.md.g{background:#15803d}.md.a{background:#d4a017}.md.r{background:#c0392b}.md.n{background:#c7bcc6}
 .fh .hint{font-size:10.5px;color:var(--muted)}
 .fcard>.fc4{align-items:flex-end;text-align:right}.fc4 .lbl{font-size:9.5px;letter-spacing:.1em;color:var(--muted);font-weight:700}.fc4 .big{font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
-.fact{display:flex;gap:6px;align-items:center;margin-top:4px}
+.fact{display:flex;gap:6px;align-items:center;margin-top:4px}.fact .eye.fe{width:28px;height:28px;flex:none;display:grid;place-items:center;padding:0}.fact .eye.fe:disabled{opacity:.3;cursor:not-allowed}
 .fcard>.pend,.fcard>.dupcard{margin-top:12px}
 @media(max-width:1100px){.fcard{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr)}.fcard>.fc1{grid-column:2}.fcard>.fc2{grid-column:3}.fcard>.fc3{grid-column:2;border-left:0;margin-top:10px}.fcard>.fc4{grid-column:3;margin-top:10px}}
 @media(max-width:640px){.frow .chips{flex:1 1 100%;min-width:0}.vtabs{flex-wrap:wrap;max-width:100%}.fcard{grid-template-columns:24px minmax(0,1fr)}.fcard>.fc1,.fcard>.fc2,.fcard>.fc3,.fcard>.fc4{grid-column:2;border-left:0;padding:0 0 0 8px;margin-top:8px}.fcard>.fc4{align-items:flex-start;text-align:left}}
@@ -1005,7 +1005,7 @@ function card(r, groups, opts, mode) {
       <div class="mts">${mDot('Selisih DPP', r.selDpp)}${mDot('Selisih PPN', r.selPpn)}<span class="mt"><i class="md ${r.pdf ? 'g' : 'n'}"></i>${r.pdf ? 'PDF tersedia' : 'PDF belum ada'}</span></div>
       ${hint ? `<div class="fh">${hint}</div>` : ''}</div>
     <div class="fc4"><div class="lbl">PPN</div><div class="big">Rp ${rp(r.ppn)}</div>
-      <div class="fact"><button class="tbtn" data-act="tindakan" data-key="${esc(r.key)}" title="Lihat uraian dan tindakan faktur">⚙ Tindakan ▾</button>${r.pdf ? `<button class="eye" data-act="view" data-key="${esc(r.key)}" title="Lihat PDF faktur" aria-label="Lihat PDF faktur">👁</button>` : ''}</div></div>
+      <div class="fact"><button class="tbtn" data-act="tindakan" data-key="${esc(r.key)}" title="Lihat uraian dan tindakan faktur">⚙ Tindakan ▾</button><button class="eye fe" ${r.pdf ? `data-act="view" data-key="${esc(r.key)}" title="Lihat PDF faktur"` : 'disabled title="PDF pecahan belum tersedia"'} aria-label="Lihat PDF faktur">👁</button></div></div>
     ${pend}${err}${dup}</div>`;
 }
 function actPanel(r) {
