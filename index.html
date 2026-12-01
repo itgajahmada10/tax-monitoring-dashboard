@@ -425,6 +425,74 @@ tr.hd td{background:#f6eef5;font-weight:600;color:var(--plum)}tr.tot td{font-wei
 @media(max-width:900px){.dhero,.dgrid{grid-template-columns:minmax(0,1fr)}.kgrid,.pstrip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.slegend{grid-template-columns:minmax(0,1fr)}.hb{grid-template-columns:52px minmax(0,1fr) 72px}}
 @media(prefers-reduced-motion:reduce){.fcard,.kt,.att li,.dh-mini{transition:none}.fcard:hover,.kt:hover,.att li:hover,.dh-mini:hover{transform:none}}
+
+/* ===== Kartu faktur v3 (baris berkolom) ===== */
+.fcard{grid-template-columns:24px minmax(170px,.9fr) minmax(0,1.6fr) minmax(200px,1fr) minmax(170px,auto);gap:0;padding:14px 16px;border-left-width:4px}
+.fcard>.fc1,.fcard>.fc2,.fcard>.fc3,.fcard>.fc4{padding:0 16px;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.fcard>.fc2,.fcard>.fc3,.fcard>.fc4{border-left:1px solid var(--line)}
+.fcard>.fc1 .nsfp{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:.01em}
+.fcard .sup{margin:0;font-size:13px;font-weight:700;color:var(--ink)}
+.fcard .org{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcard .l3{margin:0;gap:6px}.ref{font-size:11.5px;color:var(--plum);font-weight:600;font-variant-numeric:tabular-nums}
+.rchip{font-size:10px;font-weight:600;color:var(--plum);background:#f3e9f6;border:1px solid #e2cfe6;border-radius:999px;padding:1px 8px}
+.cchip{font-size:9.5px;font-weight:700;letter-spacing:.04em;border-radius:6px;padding:2px 7px}.cchip.m{background:#dcf5f1;color:#0b6f64}.cchip.d{background:#ffe9da;color:#b2541b}.cchip.n{background:#eef0f6;color:#5b6475}
+.fcard .ptb{background:var(--plum);color:#fff;border-radius:6px;padding:2px 8px;font-size:10px}
+.iss{font-size:10.5px;font-weight:700;color:#8a6000;background:#fff1c2;border-radius:6px;padding:2px 8px}
+.mts{display:flex;flex-wrap:wrap;gap:4px 12px}.mt{font-size:11px;color:var(--ink);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.mt b{font-variant-numeric:tabular-nums}
+.md{width:7px;height:7px;border-radius:50%;display:inline-block}.md.g{background:#15803d}.md.a{background:#d4a017}.md.r{background:#c0392b}.md.n{background:#c7bcc6}
+.fh .hint{font-size:10.5px;color:var(--muted)}
+.fcard>.fc4{align-items:flex-end;text-align:right}.fc4 .lbl{font-size:9.5px;letter-spacing:.1em;color:var(--muted);font-weight:700}.fc4 .big{font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.fact{display:flex;gap:6px;align-items:center;margin-top:4px}
+.fcard>.pend,.fcard>.dupcard{margin-top:12px}
+@media(max-width:1100px){.fcard{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr)}.fcard>.fc1{grid-column:2}.fcard>.fc2{grid-column:3}.fcard>.fc3{grid-column:2;border-left:0;margin-top:10px}.fcard>.fc4{grid-column:3;margin-top:10px}}
+@media(max-width:640px){.frow .chips{flex:1 1 100%;min-width:0}.vtabs{flex-wrap:wrap;max-width:100%}.fcard{grid-template-columns:24px minmax(0,1fr)}.fcard>.fc1,.fcard>.fc2,.fcard>.fc3,.fcard>.fc4{grid-column:2;border-left:0;padding:0 0 0 8px;margin-top:8px}.fcard>.fc4{align-items:flex-start;text-align:left}}
+
+/* ===== Dashboard v3 (kaca, mengikuti contoh) ===== */
+.dv3{margin-top:10px;display:flex;flex-direction:column;gap:16px}
+.dv3-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.dv3-hd h1{margin:0;font-size:clamp(30px,4.2vw,48px);line-height:1.02;font-weight:600;color:var(--plum);letter-spacing:-.02em;text-wrap:balance}
+.dv3-hd h1 em{display:block;font-size:.62em;font-weight:500;color:var(--plum2)}
+.dv3-hd p{margin:6px 0 0;font-size:12.5px;color:var(--plum2)}
+.dv3-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dsel{border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.55);backdrop-filter:blur(10px);border-radius:999px;padding:9px 16px;font:500 12.5px Poppins,system-ui,sans-serif;color:var(--plum);box-shadow:0 6px 18px rgba(90,48,90,.12)}
+.soon{font-size:11px;color:var(--plum2);background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:6px 12px;cursor:pointer}
+.dv3-top{display:grid;grid-template-columns:minmax(230px,.9fr) minmax(280px,1.1fr) minmax(280px,1fr);gap:18px;align-items:center}
+.gstack{display:flex;flex-direction:column;gap:12px}
+.gst{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.38));border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 26px rgba(90,48,90,.12),inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(14px);transition:transform .15s,box-shadow .15s}
+.gst:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(90,48,90,.18)}.gst:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+.gic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--c);background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--c) 22%,#fff));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent)}
+.gtx small{display:block;font-size:12px;color:var(--plum2);font-weight:500}.gtx b{font-size:30px;line-height:1.1;color:var(--plum);font-weight:600;font-variant-numeric:tabular-nums}
+.gpl{font-size:10.5px;font-weight:600;color:var(--plum);background:rgba(255,255,255,.75);border:1px solid rgba(90,48,90,.1);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.donut{position:relative;cursor:pointer;max-width:380px;width:100%;margin:0 auto}
+.donut svg{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 30px rgba(90,48,90,.25))}
+.dtrack{fill:none;stroke:rgba(255,255,255,.45);stroke-width:42}
+.dseg{fill:none;stroke-width:42;transition:stroke-width .15s}.dseg:hover{stroke-width:46}
+.dlab{font:600 9px Poppins,system-ui,sans-serif;fill:#fff;text-anchor:middle;pointer-events:none}
+.dcen{position:absolute;left:50%;top:50%;transform:translate(-50%,-62%);text-align:center;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.dcen span{font-size:12px;color:var(--plum2);font-weight:500}.dcen b{font-size:clamp(30px,4vw,42px);color:var(--plum);font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums}.dcen small{font-size:10.5px;color:var(--muted)}
+.dleg{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:11.5px;color:var(--ink)}.dleg li{display:flex;align-items:center;gap:6px}.dleg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.gcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.gcard{min-width:0;padding:16px 18px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.4));border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 28px rgba(90,48,90,.12);backdrop-filter:blur(14px)}
+.gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.gh h3{margin:0;font-size:15px;font-weight:600;color:var(--plum)}
+.gbig{font-size:18px;font-weight:700;color:var(--plum);font-variant-numeric:tabular-nums}.gopen{font-size:11.5px;color:var(--plum2);cursor:pointer;font-weight:600}
+.tsvg{width:100%;height:auto;display:block;overflow:visible}.tg{stroke:rgba(90,48,90,.12);stroke-width:1}.ty{font:500 8px Poppins,system-ui,sans-serif;fill:var(--muted)}
+.tl{fill:none;stroke:#8c55a6;stroke-width:2;stroke-linecap:round}.tp{fill:#fff;stroke:#8c55a6;stroke-width:2}.tp.on{fill:#ef8a63;stroke:#fff}.tx{font:500 8.5px Poppins,system-ui,sans-serif;fill:var(--plum2);text-anchor:middle}
+.gcomp{display:flex;align-items:center;gap:18px}
+.ring{--p:0;width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#7a3f86 calc(var(--p)*1%),#f6c2a9 0 100%);-webkit-mask:radial-gradient(circle,transparent 38px,#000 39px);mask:radial-gradient(circle,transparent 38px,#000 39px);position:relative}
+.ringw{position:relative;display:grid;place-items:center;flex:none}.ringw b{position:absolute;font-size:22px;font-weight:600;color:var(--plum);font-variant-numeric:tabular-nums}
+.gcomp .gsep{width:1px;align-self:stretch;background:rgba(90,48,90,.15)}
+.gcomp small{display:block;font-size:12px;color:var(--plum2)}.gfr{font-size:16px;color:var(--plum2)}.gfr b{font-size:28px;color:var(--plum);font-variant-numeric:tabular-nums}
+.dv3-bot{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+.gtab{width:100%;border-collapse:collapse;font-size:12px}.gtab th{text-align:left;font-weight:500;color:var(--plum2);font-size:11px;padding:6px 8px;border-bottom:1px solid rgba(90,48,90,.12)}
+.gtab td{padding:9px 8px;border-bottom:1px solid rgba(90,48,90,.07);color:var(--ink)}.gtab tbody tr{cursor:pointer}.gtab tbody tr:hover td{background:rgba(255,255,255,.55)}
+.gtab .n{text-align:right;font-variant-numeric:tabular-nums}.gtab .mono{font-variant-numeric:tabular-nums;white-space:nowrap}.gtab .sp{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.gtab .chev{color:var(--muted);font-size:16px;text-align:right}
+.gbars{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.gb{display:grid;grid-template-columns:78px minmax(0,1fr) 40px 28px;align-items:center;gap:10px;font-size:12.5px;cursor:pointer}
+.gt{height:10px;border-radius:99px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(90,48,90,.08);overflow:hidden}.gt i{display:block;height:100%;border-radius:99px}
+.gb b{text-align:right;color:var(--plum);font-variant-numeric:tabular-nums}.gb em{font-style:normal;color:var(--muted);font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:1150px){.dv3-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gcol{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+@media(max-width:760px){.dv3-top,.dv3-bot,.gcol{grid-template-columns:minmax(0,1fr)}.gcol{display:flex}.gtab .sp{max-width:120px}}
+@media(prefers-reduced-motion:reduce){.gst,.dseg{transition:none}.gst:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -796,7 +864,7 @@ function renderChrome() {
   $('#greet').textContent = h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
   $('#today').textContent = new Date().toLocaleDateString('id-ID',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const showF = S.page === 'dashboard';
-  $('#filters').style.display = showF ? '' : 'none'; if (showF) buildMasa();
+  $('#filters').style.display = showF && S.page !== 'dashboard' ? '' : 'none'; if (showF) buildMasa();
 }
 function soon(msg) { return `<div class="soonbox"><b>Data menyusul</b><p>${msg}</p></div>`; }
 function embedPanel(title, url, who) {
@@ -809,62 +877,64 @@ function renderDashboard() {
   const okM = r => S.masa === 'all' || (st(r) && st(r).masa === S.masa);
   const valid = inPT.filter(r => !r.error && !isExcl(r));
   const masuk = valid.filter(r => catKey(r) === 'MASUKAN' && okM(r)), tunda = valid.filter(r => catKey(r) === 'DITUNDA' && okM(r));
-  const ppn = sum(masuk, 'ppn'), ppnD = sum(tunda, 'ppn'), dppM = sum(masuk, 'dpp');
+  const ppn = sum(masuk, 'ppn'), ppnD = sum(tunda, 'ppn');
   const inMasa = inPT.filter(r => S.masa === 'all' || r.masa === S.masa || (st(r) && st(r).masa === S.masa));
-  const nAppr = inMasa.filter(r => isApproved(r) && !isExcl(r)).length, nDraf = inMasa.filter(isDraf).length;
-  const nWait = inMasa.filter(r => tabMatch(r, 'WAITING')).length, nErr = inMasa.filter(r => r.error).length;
-  const groups = dupGroups();
-  const nDup = inPT.filter(r => { const d = dupInfo(r, groups); return d && d.open && !isApproved(r); }).length;
-  const nPend = inPT.filter(r => st(r) && st(r).pending_edit).length;
-  const nExp = inPT.filter(r => !isCredited(r) && !isExcl(r) && !r.error && suggest(r) && suggest(r).expired).length;
-  const masaTxt = S.masa === 'all' ? 'Semua masa' : 'Masa ' + masaLabel(S.masa);
+  const L = { appr: inMasa.filter(r => isApproved(r) && !isExcl(r)), draf: inMasa.filter(isDraf), wait: inMasa.filter(r => tabMatch(r, 'WAITING')), err: inMasa.filter(r => r.error) };
   const ready = S.stateReady, v = x => ready ? x : '–';
-  // progres status (bar bertumpuk)
-  const tot = nAppr + nDraf + nWait + nErr;
-  const segs = [['Approved', nAppr, 'g', 'DRAF', ''], ['Draf', nDraf, 'v', 'DRAF', 'draf'], ['Waiting', nWait, 'w', 'WAITING', ''], ['Error', nErr, 'r', 'ALL', '']];
-  const bar = tot ? segs.filter(x => x[1]).map(([l, n, c]) => `<i class="sg ${c}" style="flex:${n}" title="${l}: ${n} faktur (${Math.round(n / tot * 100)}%)"></i>`).join('') : '<i class="sg e" style="flex:1"></i>';
-  const pctDone = tot ? Math.round((nAppr + nDraf) / tot * 100) : 0;
-  // per PT
-  const perPT = PTS.map(pt => ({ pt, v: sum(S.rows.filter(r => r.pt === pt && !r.error && !isExcl(r) && catKey(r) === 'MASUKAN' && okM(r)), 'ppn') }));
-  const maxPT = Math.max(1, ...perPT.map(x => x.v));
-  // tren 6 masa terakhir (PPN Masukan vs Ditunda, sudah Credited)
+  const masaTxt = S.masa === 'all' ? 'Semua masa' : 'Masa ' + masaLabel(S.masa);
+  const ST = [['appr', 'Approved', '#7a3f86', 'APPROVED'], ['draf', 'Draf', '#b07fd6', 'DRAF'], ['wait', 'Waiting', '#ef8a63', 'WAITING'], ['err', 'Error', '#d6455d', 'ALL']];
+  const tot = ST.reduce((a, x) => a + L[x[0]].length, 0);
+  const pct = n => tot ? Math.round(n / tot * 100) : 0;
+  // donut (pathLength 100, celah 1.2 antar segmen)
+  let acc = 0; const segs = ST.filter(x => L[x[0]].length).map(([k, l, c]) => { const n = L[k].length, f = n / tot * 100, gap = ST.filter(x => L[x[0]].length).length > 1 ? 1.2 : 0;
+    const mid = (acc + f / 2) / 100 * 2 * Math.PI - Math.PI / 2; const out = `<circle class="dseg" cx="100" cy="100" r="78" pathLength="100" stroke="${c}" stroke-dasharray="${Math.max(0.1, f - gap)} ${100 - Math.max(0.1, f - gap)}" stroke-dashoffset="${-acc}" transform="rotate(-90 100 100)"><title>${l}: ${n} faktur (${pct(n)}%)</title></circle>`
+      + (f >= 9 ? `<text class="dlab" x="${100 + 78 * Math.cos(mid)}" y="${100 + 78 * Math.sin(mid) + 4}">${pct(n)}%</text>` : ''); acc += f; return out; }).join('');
+  // tren 6 masa (area)
   const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
   const months = []; for (let k = 5; k >= 0; k--) { const d = new Date(now.getFullYear(), now.getMonth() - k, 1); months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); }
-  const tr = months.map(m => { const rs = valid.filter(r => st(r) && st(r).masa === m); return { m, a: sum(rs.filter(r => catKey(r) === 'MASUKAN'), 'ppn'), b: sum(rs.filter(r => catKey(r) === 'DITUNDA'), 'ppn') }; });
-  const maxTr = Math.max(1, ...tr.map(x => Math.max(x.a, x.b)));
-  const h = x => Math.max(x ? 3 : 0, Math.round(x / maxTr * 100));
-  const att = [[nWait, 'faktur Waiting belum dipilih kategori & masa', 'WAITING', 'amber'], [nDraf, 'faktur Draf menunggu Approve', 'DRAF', 'vio'], [nDup, 'faktur duplikat (8 digit NSFP sama) belum diputuskan', 'ALL', 'red'],
-    [nPend, 'permintaan edit menunggu persetujuan', 'EDITED', 'vio'], [nErr, 'faktur error (PDF / nomor tidak terbaca)', 'ALL', 'red'], [nExp, 'faktur kedaluwarsa > 3 bulan', 'WAITING', 'amber']].filter(x => x[0]);
-  return `<section class="dhero">
-    <div class="dh-main" data-go="ppn" data-sub="MASUKAN"><div class="dh-eye">PPN Masukan · ${esc(masaTxt)}${S.pt === 'ALL' ? ' · Semua PT' : ' · PT. ' + esc(S.pt)}</div>
-      <div class="dh-big">${ready ? 'Rp ' + rp(ppn) : '–'}</div>
-      <div class="dh-sub">${v(masuk.length)} faktur Credited · DPP Rp ${v(rp(dppM))}</div>
-      <div class="dh-prog"><div class="dh-pbar"><i style="width:${pctDone}%"></i></div><span>${pctDone}% faktur sudah diproses (Draf + Approved)</span></div></div>
-    <div class="dh-side">
-      <div class="dh-mini" data-go="ppn" data-sub="KELUARAN"><span class="ic o">↗</span><div><small>PPN Keluaran</small><b>Data menyusul</b></div></div>
-      <div class="dh-mini" data-go="pph"><span class="ic y">⌂</span><div><small>PPh</small><b>Data menyusul</b></div></div></div>
-  </section>
-  <section class="kgrid">
-    <button class="kt" data-go="ppn" data-sub="MASUKAN" data-gotab="DITUNDA"><span class="kl"><i class="dot o"></i>PPN Ditunda</span><b>${ready ? rpShort(ppnD) : '–'}</b><small>${v(tunda.length)} faktur dikreditkan di masa berikutnya</small></button>
-    <button class="kt" data-go="ppn" data-sub="MASUKAN" data-gotab="WAITING"><span class="kl"><i class="dot w"></i>Waiting</span><b>${v(nWait)}</b><small>perlu dipilih kategori &amp; masa</small></button>
-    <button class="kt" data-go="ppn" data-sub="MASUKAN" data-gotab="DRAF"><span class="kl"><i class="dot v"></i>Draf</span><b>${v(nDraf)}</b><small>Credited, menunggu Approve</small></button>
-    <button class="kt" data-go="ppn" data-sub="MASUKAN" data-gotab="MASUKAN"><span class="kl"><i class="dot g"></i>Approved</span><b>${v(nAppr)}</b><small>terkunci &amp; siap dilaporkan</small></button>
-  </section>
-  <section class="dgrid">
-    <div class="card dpanel"><div class="ph"><h3>Progres faktur</h3><span class="small">${tot} faktur · ${esc(masaTxt)}</span></div>
-      <div class="sbar">${bar}</div>
-      <ul class="slegend">${segs.map(([l, n, c]) => `<li><i class="sw ${c}"></i>${l}<b>${v(n)}</b></li>`).join('')}</ul>
-      <div class="pval"><div><small>Nilai PPN Approved</small><b>${ready ? rpShort(sum(inMasa.filter(r => isApproved(r) && !isExcl(r) && !r.error), 'ppn')) : '–'}</b></div><div><small>Nilai PPN Draf</small><b>${ready ? rpShort(sum(inMasa.filter(isDraf), 'ppn')) : '–'}</b></div><div><small>Nilai PPN Waiting</small><b>${rpShort(sum(inMasa.filter(r => tabMatch(r, 'WAITING')), 'ppn'))}</b></div></div></div>
-    <div class="card dpanel"><div class="ph"><h3>Perlu perhatian</h3><span class="small">${att.length ? att.reduce((a, x) => a + x[0], 0) + ' item' : ''}</span></div>
-      ${att.length ? `<ul class="att">${att.map(([n, t, tab, c]) => `<li data-go="ppn" data-sub="MASUKAN" data-gotab="${tab}"><span class="an ${c}">${n}</span><span>${t}</span><em>›</em></li>`).join('')}</ul>` : '<div class="allok">✔ Semua faktur sudah beres.</div>'}</div>
-  </section>
-  <section class="dgrid">
-    <div class="card dpanel"><div class="ph"><h3>PPN Masukan per PT</h3><span class="small">${esc(masaTxt)}</span></div>
-      <div class="hbars">${perPT.map(x => `<div class="hb ${S.pt === x.pt ? 'on' : ''}" data-pt="${x.pt}" title="PT. ${x.pt}: Rp ${rp(x.v)}"><span class="hl">PT. ${x.pt}</span><span class="ht"><i style="width:${x.v ? Math.max(2, x.v / maxPT * 100) : 0}%"></i></span><span class="hv">${ready ? rpShort(x.v) : '–'}</span></div>`).join('')}</div></div>
-    <div class="card dpanel"><div class="ph"><h3>Tren 6 masa</h3><span class="lg"><i class="sw a"></i>PPN Masukan <i class="sw b"></i>PPN Ditunda</span></div>
-      <div class="vbars">${tr.map(x => `<div class="vb"><div class="vcol"><i class="a" style="height:${h(x.a)}%" title="${masaLabel(x.m)} · PPN Masukan Rp ${rp(x.a)}"></i><i class="b" style="height:${h(x.b)}%" title="${masaLabel(x.m)} · PPN Ditunda Rp ${rp(x.b)}"></i></div><span>${BLN3[+x.m.slice(5) - 1]}</span><em>${x.a ? rpShort(x.a).replace('Rp ', '') : '–'}</em></div>`).join('')}</div></div>
-  </section>
-  <p class="small" style="margin:10px 6px">PPN Masukan = jumlah PPN faktur yang sudah <b>Credited</b> (Draf maupun Approved) sebagai PPN MASUKAN pada masa pelaporan di atas. Faktur DOUBLE / DIGANTI / BATAL tidak dihitung. Arahkan kursor ke grafik untuk melihat nilai.</p>`;
+  const tr = months.map(m => ({ m, a: sum(valid.filter(r => st(r) && st(r).masa === m && catKey(r) === 'MASUKAN'), 'ppn') }));
+  const mx = Math.max(1, ...tr.map(x => x.a)), W = 320, H = 140, X0 = 8, X1 = 312, Y0 = 12, Y1 = 112;
+  const pts = tr.map((x, k) => [X0 + (X1 - X0) * k / (tr.length - 1), Y1 - (Y1 - Y0) * x.a / mx]);
+  let dP = `M${pts[0][0]},${pts[0][1]}`; for (let k = 0; k < pts.length - 1; k++) { const p0 = pts[k - 1] || pts[k], p1 = pts[k], p2 = pts[k + 1], p3 = pts[k + 2] || p2;
+    dP += ` C${p1[0] + (p2[0] - p0[0]) / 6},${Math.min(Y1, p1[1] + (p2[1] - p0[1]) / 6)} ${p2[0] - (p3[0] - p1[0]) / 6},${Math.min(Y1, p2[1] - (p3[1] - p1[1]) / 6)} ${p2[0]},${p2[1]}`; }
+  const last = tr.reduce((a, x, k) => x.a ? k : a, -1);
+  const area = `<svg viewBox="0 0 ${W} ${H}" class="tsvg" role="img" aria-label="Tren PPN Masukan 6 masa"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07fd6" stop-opacity=".55"/><stop offset="1" stop-color="#f5b48f" stop-opacity=".08"/></linearGradient></defs>
+    ${[0, .5, 1].map(f => `<line x1="${X0}" x2="${X1}" y1="${Y1 - (Y1 - Y0) * f}" y2="${Y1 - (Y1 - Y0) * f}" class="tg"/><text x="${X0}" y="${Y1 - (Y1 - Y0) * f - 3}" class="ty">${f ? rpShort(mx * f).replace('Rp ', '') : '0'}</text>`).join('')}
+    <path d="${dP} L${X1},${Y1} L${X0},${Y1} Z" fill="url(#tg)"/><path d="${dP}" class="tl"/>
+    ${pts.map((p, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="${k === last ? 5 : 3}" class="tp ${k === last ? 'on' : ''}"><title>${masaLabel(tr[k].m)}: Rp ${rp(tr[k].a)}</title></circle><text x="${p[0]}" y="${H - 8}" class="tx">${BLN3[+tr[k].m.slice(5) - 1]}</text>`).join('')}</svg>`;
+  // penyelesaian: Approved dari semua faktur yang bisa diproses
+  const procBase = tot - L.err.length, done = L.appr.length, cp = procBase ? Math.round(done / procBase * 100) : 0;
+  // faktur terbaru
+  const recent = inPT.filter(r => r.key).slice().sort((a, b) => String(b.processed || '').localeCompare(String(a.processed || '')) || ((b.d ? b.d.y * 1e4 + b.d.m * 100 + b.d.d : 0) - (a.d ? a.d.y * 1e4 + a.d.m * 100 + a.d.d : 0))).slice(0, 5);
+  const icon = { appr: '✓', draf: '✎', wait: '⏳', ditunda: '↷' };
+  const card = (k, l, n, sub, c, tab) => `<button class="gst" data-go="ppn" data-sub="MASUKAN" data-gotab="${tab}"><span class="gic" style="--c:${c}">${icon[k]}</span><span class="gtx"><small>${l}</small><b>${n}</b></span><span class="gpl">${sub}</span></button>`;
+  return `<section class="dv3">
+  <header class="dv3-hd"><div><h1><em>Faktur Pajak</em> Dashboard</h1><p>Pantau status faktur PPN Masukan dan proses Credited / Approve secara langsung.</p></div>
+    <div class="dv3-ctl"><select id="dMasa" class="dsel" aria-label="Masa pelaporan"><option value="all">Semua masa</option>${masaOptions().map(k => `<option value="${k}" ${k === S.masa ? 'selected' : ''}>Masa ${masaLabel(k)}</option>`).join('')}</select>
+      <span class="soon" data-go="ppn" data-sub="KELUARAN">PPN Keluaran · menyusul</span><span class="soon" data-go="pph">PPh · menyusul</span></div></header>
+  <div class="dv3-top">
+    <div class="gstack">
+      ${card('wait', 'Waiting', v(L.wait.length), pct(L.wait.length) + '% dari total', '#ef8a63', 'WAITING')}
+      ${card('draf', 'Draf (Credited)', v(L.draf.length), pct(L.draf.length) + '% dari total', '#b07fd6', 'DRAF')}
+      ${card('appr', 'Approved', v(L.appr.length), pct(L.appr.length) + '% dari total', '#7a3f86', 'MASUKAN')}
+      ${card('ditunda', 'PPN Ditunda', v(tunda.length), ready ? rpShort(ppnD) : '–', '#e9a23b', 'DITUNDA')}
+    </div>
+    <div class="donut" data-go="ppn" data-sub="MASUKAN"><svg viewBox="0 0 200 200" role="img" aria-label="Pembagian status faktur"><circle cx="100" cy="100" r="78" class="dtrack"/>${segs}</svg>
+      <div class="dcen"><span>Total faktur</span><b>${tot}</b><small>${esc(masaTxt)}${S.pt === 'ALL' ? '' : ' · PT. ' + esc(S.pt)}</small></div>
+      <ul class="dleg">${ST.map(([k, l, c]) => `<li><i style="background:${c}"></i>${l}</li>`).join('')}</ul></div>
+    <div class="gcol">
+      <div class="gcard"><div class="gh"><h3>Tren PPN Masukan</h3><span class="gbig">${ready ? rpShort(ppn) : '–'}</span></div><div class="small" style="margin:-4px 0 4px">${masuk.length} faktur Credited · ${esc(masaTxt)}</div>${area}</div>
+      <div class="gcard gcomp"><div class="ringw"><div class="ring" style="--p:${cp}"></div><b>${v(cp + '%')}</b></div><div class="gsep"></div><div><small>Faktur Approved</small><div class="gfr"><b>${v(done)}</b> / ${procBase}</div><span class="small">faktur sudah terkunci &amp; siap dilaporkan</span></div></div>
+    </div>
+  </div>
+  <div class="dv3-bot">
+    <div class="gcard"><div class="gh"><h3>Faktur terbaru</h3><span class="gopen" data-go="ppn" data-sub="MASUKAN" data-gotab="ALL">Lihat semua ↗</span></div>
+      <div class="tablewrap"><table class="gtab"><thead><tr><th>NSFP</th><th>Supplier</th><th>Tgl FP</th><th class="n">PPN</th><th>Status</th><th></th></tr></thead><tbody>
+      ${recent.length ? recent.map(r => `<tr data-act="tindakan" data-key="${esc(r.key)}"><td class="mono">${esc(r.full ? r.full.slice(0, 4) + '.' + r.full.slice(4, 9) + '-' + r.full.slice(9) : r.fp)}</td><td class="sp">${esc(r.supplier)}</td><td>${fmtD(r.d)}</td><td class="n">Rp ${rp(r.ppn)}</td><td>${pill(r)}</td><td class="chev">›</td></tr>`).join('') : '<tr><td colspan="6" class="small">Belum ada faktur.</td></tr>'}</tbody></table></div></div>
+    <div class="gcard"><div class="gh"><h3>Faktur per status</h3><span class="small">${tot} faktur</span></div>
+      <div class="gbars">${ST.map(([k, l, c, , tab]) => `<div class="gb" data-go="ppn" data-sub="MASUKAN" data-gotab="${k === 'appr' ? 'MASUKAN' : k === 'draf' ? 'DRAF' : k === 'wait' ? 'WAITING' : 'ALL'}"><span>${l}</span><span class="gt"><i style="width:${pct(L[k].length)}%;background:${c}"></i></span><b>${pct(L[k].length)}%</b><em>${L[k].length}</em></div>`).join('')}</div>
+      <p class="small" style="margin:12px 0 0">PPN Masukan = PPN faktur yang sudah <b>Credited</b> (Draf + Approved) sebagai PPN MASUKAN. Faktur DOUBLE / DIGANTI / BATAL tidak dihitung.</p></div>
+  </div></section>`;
 }
 /* ===== PPN MASUKAN: tampilan kartu (alur Credited -> Draf -> Approved) ===== */
 const BLN3 = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -920,16 +990,22 @@ function card(r, groups, opts, mode) {
       <span class="dact">Pilih tindakan:</span><button class="dbtn red" data-act="dbl" data-key="${esc(r.key)}" ${S.stateReady ? '' : 'disabled'}>⧉ Double</button><button class="dbtn vio" data-act="pemb" data-key="${esc(r.key)}" ${S.stateReady ? '' : 'disabled'}>▯ Pembetulan</button></div>` : '';
   const cls = ['fcard', excl ? 'excl' : '', dupOpen ? 'dupb' : ap ? 'appr' : cr ? 'cdraf' : ck === 'MASUKAN' ? 'cm' : ck === 'DITUNDA' ? 'cd' : '', S.sel.has(r.key) ? 'selc' : ''].join(' ');
   const hint = !cr && !excl && !r.error ? `<span class="hint">${!ck ? 'Klik Tindakan: pilih PPN Masukan / Ditunda' : !ch.masa ? 'Pilih masa pelaporan' : 'Klik Credited untuk menyimpan'}</span>` : '';
+  const catChip = ck === 'MASUKAN' ? '<span class="cchip m">PPN MASUKAN</span>' : ck === 'DITUNDA' ? '<span class="cchip d">PPN DITUNDA</span>' : '<span class="cchip n">BELUM DIPILIH</span>';
+  const mDot = (lbl, v) => v == null ? `<span class="mt"><i class="md n"></i>${lbl} –</span>` : `<span class="mt"><i class="md ${Math.abs(v) < 0.5 ? 'g' : Math.abs(v) <= 1 ? 'a' : 'r'}"></i>${lbl} <b>${Math.abs(v) < 0.5 ? 'OK' : rp(v)}</b></span>`;
+  const masaChip = ch.masa ? `<span class="rchip">${esc(masaLabel(ch.masa))}</span>` : '';
+  const issues = [r.error, dupOpen, !!s.pending_edit, !!(sg && sg.expired && !cr)].filter(Boolean).length;
   return `<div class="${cls}">
-    <label class="ck">${r.key ? `<input type="checkbox" data-sel="${esc(r.key)}" ${S.sel.has(r.key) ? 'checked' : ''}>` : ''}</label>
-    <div class="fmain"><div class="l1"><span class="nsfp ${excl ? 'strike' : ''}">${nsfp(r)}</span><span class="ptb">${esc(r.pt)}</span><span class="small">FP ${fmtD(r.d)}</span></div>
-      <div class="sup" title="${esc(r.supplier)}">${esc(r.supplier)}</div>
-      <div class="l3"><span class="small">Pembeli: ${esc(r.pembeli || '–')}</span>${sugBtn}${expired}${extra.join('')}</div>${meta}${edited}</div>
-    <div class="famt"><div class="small">DPP <span>${rp(r.dpp)}</span></div><div class="big">Rp ${rp(r.ppn)}</div><div class="lbl">PPN</div></div>
-    <div class="facts"><div class="arow">
-      ${pill(r)}<button class="tbtn" data-act="tindakan" data-key="${esc(r.key)}" title="Pilih PPN Masukan / Ditunda, masa, Credited, Print">⚙ Tindakan ▾</button>
-      ${r.pdf ? `<button class="eye" data-act="view" data-key="${esc(r.key)}" title="Lihat PDF faktur">👁</button>` : '<span class="small" title="PDF pecahan belum tersedia">–</span>'}</div>
-      <div class="arow">${hint}</div></div>
+    <label class="ck">${r.key ? `<input type="checkbox" data-sel="${esc(r.key)}" aria-label="Pilih faktur" ${S.sel.has(r.key) ? 'checked' : ''}>` : ''}</label>
+    <div class="fc1"><div class="l1"><span class="ptb">${esc(r.pt)}</span>${catChip}</div>
+      <div class="nsfp ${excl ? 'strike' : ''}">${nsfp(r)}</div><div class="small">FP: ${fmtD(r.d)}</div></div>
+    <div class="fc2"><div class="sup" title="${esc(r.supplier)}">${esc(r.supplier || '–')}</div>
+      <div class="org">Pembeli: ${esc(r.pembeli || '–')}</div>
+      <div class="l3"><span class="ref">DPP Rp ${rp(r.dpp)}</span>${masaChip}${sugBtn}${expired}${extra.join('')}</div>${meta}${edited}</div>
+    <div class="fc3"><div class="l1">${issues ? `<span class="iss">⚠ ${issues} isu</span>` : ''}${pill(r)}</div>
+      <div class="mts">${mDot('Selisih DPP', r.selDpp)}${mDot('Selisih PPN', r.selPpn)}<span class="mt"><i class="md ${r.pdf ? 'g' : 'n'}"></i>${r.pdf ? 'PDF tersedia' : 'PDF belum ada'}</span></div>
+      ${hint ? `<div class="fh">${hint}</div>` : ''}</div>
+    <div class="fc4"><div class="lbl">PPN</div><div class="big">Rp ${rp(r.ppn)}</div>
+      <div class="fact"><button class="tbtn" data-act="tindakan" data-key="${esc(r.key)}" title="Lihat uraian dan tindakan faktur">⚙ Tindakan ▾</button>${r.pdf ? `<button class="eye" data-act="view" data-key="${esc(r.key)}" title="Lihat PDF faktur" aria-label="Lihat PDF faktur">👁</button>` : ''}</div></div>
     ${pend}${err}${dup}</div>`;
 }
 function actPanel(r) {
@@ -1649,6 +1725,7 @@ document.addEventListener('change', e => {
   if (t.id === 'selAll') { const g = dupGroups(); const rows = filtered().filter(r => (S.view === 'draf' ? isDraf(r) : tabMatch(r, S.tab)) && (!S.pending || (st(r) && st(r).pending_edit)) && (!S.dupOnly || (dupInfo(r, g) && dupInfo(r, g).open)) && r.key); if (t.checked) rows.forEach(r => S.sel.add(r.key)); else rows.forEach(r => S.sel.delete(r.key)); render(); return; }
   if (t.dataset && t.dataset.sel) { if (t.checked) S.sel.add(t.dataset.sel); else S.sel.delete(t.dataset.sel); render(); return; }
   if (t.id === 'masaF') { S.masa = t.value; S.limit = 60; render(); return; }
+  if (t.id === 'dMasa') { S.masa = t.value; render(); return; }
   if (t.dataset && t.dataset.act === 'masa') { setChoice(t.dataset.key, { masa: t.value }); render(); return; }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.actKey) closeAct(); });
