@@ -899,7 +899,7 @@ function renderChrome() {
   const isPph = S.page === 'pph';
   // bar info sumber data disembunyikan; hanya muncul bila data gagal dimuat / cache lama / sebagian tab gagal
   $('#syncBar').hidden = isPph || !(S.err || (S.meta && (S.meta.stale || (S.meta.errors || []).length)));
-  if (isPph) { $('#syncInfo').innerHTML = 'Workflow PPh 3-tier (AP → Team Tax → Head Tax) tersimpan di <b>Report Request PPH</b> (sheet Request PPH); dokumen &amp; Bupot diunggah ke folder Google Drive <b>Request PPH</b>. Data dibaca langsung dari sheet.'; $('#warns').innerHTML = ''; }
+  if (isPph) { $('#syncInfo').innerHTML = 'Workflow PPh 3-tier (Pemohon → Team Tax → Head Tax) tersimpan di <b>Report Request PPH</b> (sheet Request PPH); dokumen &amp; Bupot diunggah ke folder Google Drive <b>Request PPH</b>. Data dibaca langsung dari sheet.'; $('#warns').innerHTML = ''; }
   const h = +new Date().toLocaleString('en-US',{timeZone:'Asia/Bangkok',hour:'numeric',hour12:false});
   $('#greet').textContent = h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
   $('#today').textContent = new Date().toLocaleDateString('id-ID',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -1430,11 +1430,11 @@ function pphShowErr(list) {
 /* ---- Workflow PPh 3-tier (AP -> Team Tax -> Head Tax); data live dari sheet Request PPH via API n8n ---- */
 const P3 = { role: (() => { try { return localStorage.getItem('pph3.role') || 'ap'; } catch (e) { return 'ap'; } })(), rows: [], loaded: false, loading: false, err: '', at: '', form: false, editId: null, sel: new Set(), busy: false, q: '', pt: 'ALL', sf: '', root: null };
 const P3_ST = {
-  PENDING_TAX_REVIEW: ['Menunggu Review Tax', 'amber', 'Review Tax'], REVISION_AP: ['Perlu Revisi (AP)', 'red', 'Revisi AP'], PENDING_HEAD_TAX: ['Menunggu Approval Head Tax', 'lav', 'Approval Head'],
+  PENDING_TAX_REVIEW: ['Menunggu Review Tax', 'amber', 'Review Tax'], REVISION_AP: ['Perlu Revisi (Pemohon)', 'red', 'Revisi Pemohon'], PENDING_HEAD_TAX: ['Menunggu Approval Head Tax', 'lav', 'Approval Head'],
   REVISION_TAX: ['Perlu Revisi (Tax)', 'org', 'Revisi Tax'], APPROVED: ['Approved', 'green', 'Approved'], BUPOT_ISSUED: ['Bupot Terbit', 'teal', 'Bupot Terbit'] };
 const P3_SF = { review: ['PENDING_TAX_REVIEW', 'REVISION_TAX'], revAP: ['REVISION_AP'], head: ['PENDING_HEAD_TAX'], appr: ['APPROVED', 'BUPOT_ISSUED'] };
-const P3_SFL = { review: 'Menunggu Review Tax', revAP: 'Perlu Revisi Team AP', head: 'Menunggu Head Tax', appr: 'Approved / Bupot Terbit' };
-const P3_ROLES = { ap: 'Team AP', tax: 'Team Tax', head: 'Head Tax' };
+const P3_SFL = { review: 'Menunggu Review Tax', revAP: 'Perlu Revisi Pemohon', head: 'Menunggu Head Tax', appr: 'Approved / Bupot Terbit' };
+const P3_ROLES = { ap: 'Pemohon', tax: 'Team Tax', head: 'Head Tax' };
 const P3_KOP = { // daftar CONTOH sampai Team Tax mengonfirmasi kode resmi Coretax; BUKAN kode resmi DJP
   PPH_23: [['CONTOH-23-01','Jasa teknik / manajemen / konsultan'],['CONTOH-23-02','Sewa selain tanah/bangunan'],['CONTOH-23-03','Jasa lain']],
   PPH_21_GAJI: [['CONTOH-21G-01','Gaji / upah pegawai tetap (TER)']],
@@ -1481,13 +1481,13 @@ const p3$ = s => P3.root && P3.root.querySelector(s);
 function pph3Render() {
   if (S.page !== 'pph' || !P3.root) return;
   const main = p3$('#p3-main'); const c = p3Cnt(), R = P3.role;
-  const tabs = [['ap', 1, 'Team AP', '(Input & Revisi)', c.revAP, 'red'], ['tax', 2, 'Team Tax', '(Review & KOP)', c.review, 'yel'], ['head', 3, 'Head Tax', '(Approval)', c.head, 'lav']];
+  const tabs = [['ap', 1, 'Pemohon', '(Input & Revisi)', c.revAP, 'red'], ['tax', 2, 'Team Tax', '(Review & KOP)', c.review, 'yel'], ['head', 3, 'Head Tax', '(Approval)', c.head, 'lav']];
   const keepForm = P3.form && R === 'ap' && PPH.node && PPH.node.parentNode;
   main.innerHTML = `
-  <div class="card p3head"><div class="head2"><h3>Request Bukti Potong PPh <span class="wfb">Workflow PPh 3-Tier</span><span class="small">Alur Pengajuan AP → Verifikasi Team Tax → Final Approval Head Tax</span></h3>
+  <div class="card p3head"><div class="head2"><h3>Request Bukti Potong PPh <span class="wfb">Workflow PPh 3-Tier</span><span class="small">Alur Pengajuan Pemohon → Verifikasi Team Tax → Final Approval Head Tax</span></h3>
     <span class="small">${P3.loading ? 'Memuat dari sheet…' : P3.loaded ? `${P3.rows.length} request · dimuat ${esc(P3.at)} WIB` : ''}</span></div>
     <nav class="roles">${tabs.map(([k, n, t, s, b, col]) => `<button class="${R === k ? 'on' : ''}" data-role="${k}"><i>${n}</i><b>${t}</b> <span>${s}</span>${b ? `<em class="${col}">${b}</em>` : ''}</button>`).join('')}</nav></div>
-  <section class="cards4">${p3Card('review', 'plum', 'Menunggu Review Tax', 'Antrean verifikasi dokumen', c.review)}${p3Card('revAP', 'red', 'Perlu Revisi Team AP', 'Dikembalikan oleh Team Tax', c.revAP)}${p3Card('head', 'peach', 'Menunggu Head Tax', 'Siap final approval', c.head)}${p3Card('appr', 'green', 'Approved / Bupot Terbit', 'Siap bayar &amp; lapor Coretax', c.appr)}</section>
+  <section class="cards4">${p3Card('review', 'plum', 'Menunggu Review Tax', 'Antrean verifikasi dokumen', c.review)}${p3Card('revAP', 'red', 'Perlu Revisi Pemohon', 'Dikembalikan oleh Team Tax', c.revAP)}${p3Card('head', 'peach', 'Menunggu Head Tax', 'Siap final approval', c.head)}${p3Card('appr', 'green', 'Approved / Bupot Terbit', 'Siap bayar &amp; lapor Coretax', c.appr)}</section>
   ${P3.err ? `<div class="warnbar bad"><b>Gagal memuat data:</b> ${esc(P3.err)} <button class="btn sm" data-a3="reload">Coba lagi</button></div>` : ''}
   ${R === 'ap' ? p3ViewAP(c) : R === 'tax' ? p3ViewTax(c) : p3ViewHead(c)}`;
   if (R === 'ap' && P3.form) { const slot = p3$('#formslot'); if (slot) slot.appendChild(pphNode()); }
@@ -1507,7 +1507,7 @@ function p3List(rows, o = {}) {
 function p3ViewAP(c) {
   if (P3.form) return `<div class="p3view"><div class="pp-box"><div id="formslot"></div></div></div>`;
   const rows = P3.rows.filter(p3Match);
-  return `<div class="p3view">${p3Bar(`<button class="btn dark big" data-a3="newform">+ Form Request PPh Baru</button><span class="ttl">Daftar Pengajuan AP</span>${c.revAP ? `<span class="pp-st red">${c.revAP} Revisi</span>` : ''}`, p3Tools())}
+  return `<div class="p3view">${p3Bar(`<button class="btn dark big" data-a3="newform">+ Form Request PPh Baru</button><span class="ttl">Daftar Pengajuan Pemohon</span>${c.revAP ? `<span class="pp-st red">${c.revAP} Revisi</span>` : ''}`, p3Tools())}
   <div class="pp-box">${p3List(rows, { empty: P3.rows.length ? 'Tidak ada request yang cocok dengan filter.' : 'Belum ada pengajuan. Klik “+ Form Request PPh Baru”.', actions: r => r.status === 'REVISION_AP' ? `<button class="btn dark sm" data-a3="edit" data-id="${esc(r.id)}">Revisi</button>` : `<button class="btn sm" data-a3="detail" data-id="${esc(r.id)}">Detail</button>` })}</div></div>`;
 }
 function p3ViewTax(c) {
@@ -1544,7 +1544,7 @@ function p3Detail(r, withDocs) {
       ['No / Tgl dokumen', r.no_dokumen + ' / ' + r.tgl_dokumen], ['Uraian', r.uraian], ['DPP', pfRp(r.dpp)], ['Tarif', (+r.tarif).toLocaleString('id-ID') + '%'], ['PPh', pfRp(r.pph)], ['Transfer bersih', pfRp(r.net)], ['Fasilitas', r.fasilitas], ['Kode Objek Pajak', kop], ['Dokumen', { html: p3DocList(r) || '–' }]]);
   const audit = p3Dl([['Status', (P3_ST[r.status] || [r.status])[0]], ['Input_By_AP', r.input_by_ap], ['Input_At', r.input_at], ['Reviewed_By_Tax', r.reviewed_by_tax], ['Reviewed_At', r.reviewed_at], ['Tax_Note', r.tax_note], ['Head_Note (kembali ke Tax)', r.head_note], ['Approved_By_Head', r.approved_by_head], ['Approved_At', r.approved_at], ['No_Bupot', r.no_bupot], ['Link_PDF_Bupot', bup]]);
   return `<div class="pp-two">
-    <details class="dgrp" open><summary>Data pengajuan AP</summary><div class="in">${data}</div></details>
+    <details class="dgrp" open><summary>Data pengajuan Pemohon</summary><div class="in">${data}</div></details>
     ${withDocs ? `<details class="dgrp" open><summary>Dokumen (Google Drive)</summary><div class="in"><div class="pdfrow">${p3Preview('Invoice', r.docs && r.docs.invoice, r.docs && r.docs.invoice && r.docs.invoice.link)}${p3Preview(second ? (P3_DOCLBL[second] || second) : 'Dokumen pendukung', second && r.docs[second], second && r.docs[second].link)}</div></div></details>` : ''}
     <details class="dgrp"><summary>Audit &amp; riwayat aksi</summary><div class="in">${audit}<details class="hx"><summary>Riwayat aksi (${hist.length})</summary><ul>${hist.map(h => `<li><b>${esc(h.at)}</b> · ${esc(P3_ROLES[h.role] || h.role)} · ${esc(h.by)} — ${esc(h.action)}${h.note ? ': ' + esc(h.note) : ''}</li>`).join('')}</ul></details></div></details></div>`;
 }
@@ -1555,15 +1555,15 @@ function p3OpenDetail(id) {
   const st = P3_ST[r.status] ? P3_ST[r.status][0] : r.status;
   if (R === 'ap') {
     top = r.status === 'REVISION_AP' ? p3Red('Catatan Team Tax (Tax_Note):', r.tax_note) : '';
-    extra = r.status === 'REVISION_AP' ? `<div class="mrow" style="justify-content:flex-start"><button class="btn dark" data-a3="edit" data-id="${esc(r.id)}">Revisi &amp; Kirim Ulang</button></div>` : `<p class="small" style="margin-top:10px">Status <b>${esc(st)}</b>: Team AP tidak dapat mengubah pengajuan. Perubahan hanya dibuka bila dikembalikan Team Tax (Perlu Revisi).</p>`;
+    extra = r.status === 'REVISION_AP' ? `<div class="mrow" style="justify-content:flex-start"><button class="btn dark" data-a3="edit" data-id="${esc(r.id)}">Revisi &amp; Kirim Ulang</button></div>` : `<p class="small" style="margin-top:10px">Status <b>${esc(st)}</b>: Pemohon tidak dapat mengubah pengajuan. Perubahan hanya dibuka bila dikembalikan Team Tax (Perlu Revisi).</p>`;
   } else if (R === 'tax') {
     docs = true; const can = r.status === 'PENDING_TAX_REVIEW' || r.status === 'REVISION_TAX';
     const opts = (P3_KOP[r.kategori] || []).map(([c, l]) => `<option value="${c}" ${r.kop === c ? 'selected' : ''}>${c} — ${esc(l)} (contoh)</option>`).join('');
     top = r.status === 'REVISION_TAX' ? p3Red('Dikembalikan Head Tax (Head_Note):', r.head_note) : '';
     extra = can ? `<div class="dec"><h4>Keputusan Team Tax</h4><div class="pf-grid">
       <div class="pf-f full"><label class="l" for="tkop">Kode Objek Pajak Coretax <b>*</b> <span class="small">(daftar CONTOH — belum kode resmi DJP sampai dikonfirmasi Team Tax)</span></label><select class="pf-in" id="tkop"><option value="">Pilih / koreksi KOP…</option>${opts}</select></div>${p3NameInput('tax', 'tname')}
-      <div class="pf-f full"><label class="l" for="tnote">Catatan (wajib bila dikembalikan ke AP)</label><textarea class="pf-in" id="tnote" rows="2" maxlength="500" placeholder="Catatan verifikasi / alasan pengembalian"></textarea></div></div>
-      <div class="pf-err" id="merr"></div><div class="mrow"><button class="btn bad" data-a3="taxret" data-id="${esc(r.id)}">Kembalikan ke AP</button><button class="btn dark" data-a3="taxfwd" data-id="${esc(r.id)}">Teruskan ke Head Tax</button></div></div>` : '';
+      <div class="pf-f full"><label class="l" for="tnote">Catatan (wajib bila dikembalikan ke Pemohon)</label><textarea class="pf-in" id="tnote" rows="2" maxlength="500" placeholder="Catatan verifikasi / alasan pengembalian"></textarea></div></div>
+      <div class="pf-err" id="merr"></div><div class="mrow"><button class="btn bad" data-a3="taxret" data-id="${esc(r.id)}">Kembalikan ke Pemohon</button><button class="btn dark" data-a3="taxfwd" data-id="${esc(r.id)}">Teruskan ke Head Tax</button></div></div>` : '';
   } else {
     const can = r.status === 'PENDING_HEAD_TAX';
     extra = can ? `<div class="dec"><h4>Keputusan Head Tax</h4><div class="pf-grid">${p3NameInput('head', 'hname')}
@@ -1601,8 +1601,8 @@ function p3TaxFwd(id, btn) {
 }
 function p3TaxRet(id, btn) {
   const nm = p3$('#tname').value.trim(), note = p3$('#tnote').value.trim();
-  if (!nm) return p3Err('Nama Team Tax wajib diisi.'); if (!note) return p3Err('Tax_Note wajib diisi untuk mengembalikan ke AP.');
-  p3SaveName('tax', nm); p3Do(btn, 'ret', () => p3Act('tax_return', { id, actor: nm, note }), () => id + ' → Perlu Revisi (AP)');
+  if (!nm) return p3Err('Nama Team Tax wajib diisi.'); if (!note) return p3Err('Tax_Note wajib diisi untuk mengembalikan ke Pemohon.');
+  p3SaveName('tax', nm); p3Do(btn, 'ret', () => p3Act('tax_return', { id, actor: nm, note }), () => id + ' → Perlu Revisi (Pemohon)');
 }
 function p3HeadOk(id, btn) {
   const nm = p3$('#hname').value.trim(); if (!nm) return p3Err('Nama Head Tax wajib diisi.');
@@ -1655,7 +1655,7 @@ async function pphSubmit() {
   if (PPH.busy) return; const d = pphCollect(), errs = pphValidate(d);
   if (errs.length) { pphShowErr(errs); toast(errs[0], 'err'); return; }
   const edit = P3.editId, r0 = edit && p3Get(edit);
-  if (edit && (!r0 || r0.status !== 'REVISION_AP')) { toast('Hanya status Perlu Revisi (AP) yang boleh diedit.', 'err'); return; }
+  if (edit && (!r0 || r0.status !== 'REVISION_AP')) { toast('Hanya status Perlu Revisi (Pemohon) yang boleh diedit.', 'err'); return; }
   pfEl('err').style.display = 'none'; PPH.busy = true; const btn = pfEl('submit'), t0 = btn.textContent; btn.disabled = true; btn.textContent = 'Mengirim…';
   try {
     const fd = new FormData(); fd.append('data', JSON.stringify(d));
