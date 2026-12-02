@@ -13,7 +13,13 @@ Dasbor statis (satu file `index.html`) untuk memantau faktur pajak. Tanpa build,
   - Peringatan duplikat (8 digit belakang serial) dengan aksi **Double** / **Pembetulan**.
   - **Print PDF / Unduh PDF** (PDF pecahan di Drive) otomatis menandai *Printed + Approved*.
   - **Approved tidak bisa dibatalkan.** Edit tetap bisa lewat `edit_request` yang harus disetujui (edit_approve/edit_reject).
-- **PPh** – 6 modul sesuai template (PPh 23, 21/26 Gaji, 21 Jasa, 4(2), 22, 15), data menyusul.
+- **PPh** – modul `pph.js` + `pph.css`, alur mengikuti aplikasi TaxDepartment: Dashboard, Permintaan BPPU → Isi Jenis dan Kode Jasa → Validasi BPPU → Draft SPT Masa (No BPPU) → Pengiriman BPPU (bukti potong, Kirim), plus Rekap Bulanan, Histori Vendor, Report Lintas Entitas, Master Data (vendor, SKB, 163 kode jasa), Persetujuan Revisi, Pengaturan.
+  - Form *Permintaan BPPU Baru*: entitas, vendor (cari nama/NPWP/NIK), tanggal pemotongan (periode SPT otomatis), nomor dokumen, DPP, tarif awal, PIC, PPh sementara (otomatis), keterangan, lampiran wajib (PDF/JPG/PNG/WebP, maks 10 MB, 5 file).
+  - Indikasi duplikat: nomor dokumen sama (entitas + vendor) atau file lampiran sama (SHA-256) di permintaan lain.
+  - SKB aktif pada tanggal pemotongan → tarif akhir 0%.
+  - **Status:** konstanta `API` di `pph.js` masih kosong, jadi data PPh tersimpan di peramban saja. Isi URL webhook setelah workflow dipublikasikan.
+  - **Data bersama** lewat workflow n8n **PPh BPPU API (dashboard)** (`/webhook/pph-bppu-api`): GET = semua record, POST `save` (dengan cek versi, nomor REQ dibuat server), `upload` (lampiran ke Google Drive folder Request PPH), `setup` (buat tab). Data disimpan per baris di tab **PPH BPPU DB** (spreadsheet Request PPH): kolom key, tipe, version, updatedAt, updatedBy, json + kolom ringkas untuk dibaca.
+  - Bila server tidak bisa dihubungi, data disimpan sementara di peramban (localStorage + IndexedDB) dan dikirim otomatis saat server aktif. Cadangan JSON dan impor dari file salinan TaxDepartment (.html) ada di *Pengaturan*.
 - **REPORT** – Neraca (Aktiva vs Pasiva) dan Laba Rugi sesuai template, data menyusul.
 - **SKTD** – panel link Purchasing Team (`CONFIG.SKTD_URL`), link menyusul.
 
