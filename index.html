@@ -547,11 +547,11 @@ tr.hd td{background:#f6eef5;font-weight:600;color:var(--plum)}tr.tot td{font-wei
   </aside>
   <main class="main">
     <div class="top">
-      <div class="brand"><div class="ic">▣</div><div><h1>Faktur Pajak Monitoring</h1><p>Pemantauan pembayaran &amp; faktur pajak</p></div></div>
+      <div class="brand"><div class="ic">▣</div><div><h1>Tax Invoice Monitoring</h1><p>Tax invoice &amp; payment tracking</p></div></div>
       <nav class="nav" id="nav">
         <button data-page="dashboard">Dashboard</button><button data-page="ppn">% PPN</button><button data-page="pph">PPh</button><button data-page="report">REPORT</button><button data-page="sktd">SKTD</button>
       </nav>
-      <div class="hello"><b id="greet">Selamat datang</b><span id="today"></span></div>
+      <div class="hello"><b id="greet">Welcome</b><span id="today"></span></div>
     </div>
     <div class="bar" id="syncBar" hidden>
       <span>ⓘ</span>
@@ -901,8 +901,8 @@ function renderChrome() {
   $('#syncBar').hidden = isPph || !(S.err || (S.meta && (S.meta.stale || (S.meta.errors || []).length)));
   if (isPph) { $('#syncInfo').innerHTML = 'Workflow PPh 3-tier (Pemohon → Team Tax → Head Tax) tersimpan di <b>Report Request PPH</b> (sheet Request PPH); dokumen &amp; Bupot diunggah ke folder Google Drive <b>Request PPH</b>. Data dibaca langsung dari sheet.'; $('#warns').innerHTML = ''; }
   const h = +new Date().toLocaleString('en-US',{timeZone:'Asia/Bangkok',hour:'numeric',hour12:false});
-  $('#greet').textContent = h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
-  $('#today').textContent = new Date().toLocaleDateString('id-ID',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('#greet').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  $('#today').textContent = new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const showF = S.page === 'dashboard';
   $('#filters').style.display = showF && S.page !== 'dashboard' ? '' : 'none'; if (showF) buildMasa();
 }
@@ -949,7 +949,7 @@ function renderDashboard() {
   const icon = { appr: '✓', draf: '✎', wait: '⏳', ditunda: '↷' };
   const card = (k, l, n, sub, c, tab) => `<button class="gst" data-go="ppn" data-sub="MASUKAN" data-gotab="${tab}"><span class="gic" style="--c:${c}">${icon[k]}</span><span class="gtx"><small>${l}</small><b>${n}</b></span><span class="gpl">${sub}</span></button>`;
   return `<section class="dv3">
-  <header class="dv3-hd"><div><h1><em>Faktur Pajak</em> Dashboard</h1><p>Pantau status faktur PPN Masukan dan proses Credited / Approve secara langsung.</p></div>
+  <header class="dv3-hd"><div><h1><em>Tax Invoice</em> Dashboard</h1><p>Track input VAT (PPN Masukan) invoices and their Credited / Approve progress in real time.</p></div>
     <div class="dv3-ctl"><select id="dMasa" class="dsel" aria-label="Masa pelaporan"><option value="all">Semua masa</option>${masaOptions().map(k => `<option value="${k}" ${k === S.masa ? 'selected' : ''}>Masa ${masaLabel(k)}</option>`).join('')}</select>
       <span class="soon" data-go="ppn" data-sub="KELUARAN">PPN Keluaran · menyusul</span><span class="soon" data-go="pph">PPh · menyusul</span></div></header>
   <div class="dv3-top">
