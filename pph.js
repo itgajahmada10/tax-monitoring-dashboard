@@ -272,7 +272,9 @@ function saveLocal() { try { localStorage.setItem(LSK.db, JSON.stringify(DB)); r
 function save() { const ok = saveLocal(); schedulePush(); return ok; }
 
 /* ---------- sinkron ke server (n8n "PPh BPPU API" -> tab "PPH BPPU DB" di Google Sheet) ---------- */
-const API = 'https://n8.waruna-group.co.id/webhook/pph-bppu-api';
+// Isi dengan 'https://n8.waruna-group.co.id/webhook/pph-bppu-api' setelah workflow n8n "PPh BPPU API (dashboard)" dipublikasikan.
+// Kosong = mode lokal: data PPh hanya tersimpan di peramban ini.
+const API = '';
 const SCOLS = ['entities', 'vendors', 'skb', 'kodejasa', 'tx', 'rev'];
 const SY = { mode: 'init', snap: {}, ver: {}, busy: false, again: false, err: '', at: '', lastPull: 0, t: null, retry: null };
 try { const s0 = JSON.parse(localStorage.getItem('pphtd.sync.v1')); if (s0) { SY.snap = s0.snap || {}; SY.ver = s0.ver || {}; } } catch (e) {}
@@ -292,6 +294,7 @@ async function api(method, body) {
 }
 const redrawSafe = () => { if (ROOT && ROOT.isConnected && !modalOpen() && !(ROOT.contains(document.activeElement) && document.activeElement.matches('input,textarea,select'))) draw(); else if (ROOT) { const i = q('#px-sync'); if (i) i.innerHTML = syncInfo(); } };
 async function pull() {
+  if (!API) { SY.mode = 'local'; return; }
   if (SY.busy) return; SY.lastPull = Date.now();
   try {
     const j = await api('GET'); if (!j.ok) throw new Error(j.error || 'gagal memuat data server');
@@ -339,6 +342,7 @@ async function push() {
 }
 function syncInfo() {
   const n = dirtyKeys().length;
+  if (!API) return 'Data PPh tersimpan di <b>peramban ini</b> (server belum disambungkan). Cadangkan lewat <b>Pengaturan → Ekspor cadangan</b>.';
   if (SY.mode === 'init') return 'Menghubungkan ke server PPh…';
   if (!online()) return `<b>Server PPh belum bisa dihubungi</b> (${H(SY.err)}). Data disimpan di peramban ini dan akan dikirim otomatis saat server aktif. <button class="btn sm" data-x="sync">Coba lagi</button>`;
   if (SY.err) return `<b style="color:var(--bad)">${n} perubahan belum tersimpan ke server</b> (${H(SY.err)}). <button class="btn sm" data-x="sync">Coba lagi</button>`;
