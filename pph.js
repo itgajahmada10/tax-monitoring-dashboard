@@ -268,12 +268,88 @@ function seedDb() {
   return db;
 }
 let DB = (() => { try { const s = JSON.parse(localStorage.getItem(LSK.db)); if (s && s.entities) return s; } catch (e) {} return seedDb(); })();
-function save() { try { localStorage.setItem(LSK.db, JSON.stringify(DB)); return true; } catch (e) { toastx('Gagal menyimpan ke peramban: ' + e.message, 'err'); return false; } }
+function saveLocal() { try { localStorage.setItem(LSK.db, JSON.stringify(DB)); return true; } catch (e) { toastx('Gagal menyimpan ke peramban: ' + e.message, 'err'); return false; } }
+function save() { const ok = saveLocal(); schedulePush(); return ok; }
+
+/* ---------- sinkron ke server (n8n "PPh BPPU API" -> tab "PPH BPPU DB" di Google Sheet) ---------- */
+const API = 'https://n8.waruna-group.co.id/webhook/pph-bppu-api';
+const SCOLS = ['entities', 'vendors', 'skb', 'kodejasa', 'tx', 'rev'];
+const SY = { mode: 'init', snap: {}, ver: {}, busy: false, again: false, err: '', at: '', lastPull: 0, t: null, retry: null };
+try { const s0 = JSON.parse(localStorage.getItem('pphtd.sync.v1')); if (s0) { SY.snap = s0.snap || {}; SY.ver = s0.ver || {}; } } catch (e) {}
+const saveSync = () => { try { localStorage.setItem('pphtd.sync.v1', JSON.stringify({ snap: SY.snap, ver: SY.ver })); } catch (e) {} };
+const online = () => SY.mode === 'online';
+function flat(db) { const o = {}; SCOLS.forEach(c => Object.entries(db[c] || {}).forEach(([id, v]) => { o[c + '/' + id] = v; })); return o; }
+const splitKey = k => { const i = k.indexOf('/'); return [k.slice(0, i), k.slice(i + 1)]; };
+const clean = d => { const { _assignNo, ...rest } = d || {}; return rest; };
+const dirtyKeys = () => { const F = flat(DB); return Object.keys(F).filter(k => JSON.stringify(clean(F[k])) !== SY.snap[k] || (F[k] && F[k]._assignNo)); };
+async function api(method, body) {
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 120000);
+  try {
+    const r = await fetch(API + (method === 'GET' ? '?t=' + Date.now() : ''), { method, signal: ctl.signal, cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+    const txt = await r.text(); let j; try { j = JSON.parse(txt); } catch (e) { throw new Error(r.ok ? 'respons server bukan JSON' : 'HTTP ' + r.status); }
+    return j;
+  } catch (e) { throw new Error(e.name === 'AbortError' ? 'waktu habis' : e.message); } finally { clearTimeout(tm); }
+}
+const redrawSafe = () => { if (ROOT && ROOT.isConnected && !modalOpen() && !(ROOT.contains(document.activeElement) && document.activeElement.matches('input,textarea,select'))) draw(); else if (ROOT) { const i = q('#px-sync'); if (i) i.innerHTML = syncInfo(); } };
+async function pull() {
+  if (SY.busy) return; SY.lastPull = Date.now();
+  try {
+    const j = await api('GET'); if (!j.ok) throw new Error(j.error || 'gagal memuat data server');
+    const recs = j.records || {}; const F = flat(DB); const dirty = dirtyKeys();
+    const nd = { v: 1, entities: {}, vendors: {}, skb: {}, kodejasa: {}, tx: {}, rev: {}, seq: DB.seq || {}, users: DB.users || {} };
+    const snap = {}, ver = {};
+    Object.entries(recs).forEach(([k, r]) => { const [c, id] = splitKey(k); if (!nd[c] || !r || !r.data) return; nd[c][id] = r.data; snap[k] = JSON.stringify(clean(r.data)); ver[k] = r.version; });
+    const empty = !Object.keys(recs).length; const first = !Object.keys(SY.ver).length;
+    // perubahan lokal yang belum terkirim tetap dipakai. Server kosong = unggah data awal dari peramban.
+    // Peramban yang baru pertama tersambung hanya membawa data buatannya sendiri (bukan data awal entitas/kode jasa).
+    const keepLocal = empty ? Object.keys(F) : first ? Object.keys(F).filter(k => !recs[k] && ['tx', 'rev', 'vendors', 'skb'].includes(splitKey(k)[0])) : dirty;
+    keepLocal.forEach(k => { const [c, id] = splitKey(k); if (nd[c]) nd[c][id] = F[k]; });
+    DB = nd; SY.snap = snap; SY.ver = ver; SY.mode = 'online'; SY.err = ''; SY.at = j.generated_at || '';
+    saveLocal(); saveSync(); redrawSafe();
+    if (dirtyKeys().length) push();
+  } catch (e) { SY.mode = 'offline'; SY.err = e.message; redrawSafe(); }
+}
+function schedulePush() { clearTimeout(SY.t); SY.t = setTimeout(push, 250); }
+async function push() {
+  if (!online()) return; if (SY.busy) { SY.again = true; return; }
+  const keys = dirtyKeys(); if (!keys.length) return;
+  SY.busy = true; SY.again = false; const F = flat(DB);
+  const ops = keys.slice(0, 300).map(k => { const d = F[k]; const op = { key: k, data: clean(d), baseVersion: SY.ver[k] ?? null }; if (d && d._assignNo) op.assignNo = d._assignNo; return op; });
+  const sent = {}; ops.forEach(o => { sent[o.key] = JSON.stringify(F[o.key]); });
+  try {
+    const j = await api('POST', { action: 'save', by: me(), ops });
+    if (j.ok) {
+      const nos = [];
+      (j.saved || []).forEach(sv => {
+        const [c, id] = splitKey(sv.key); const local = DB[c] && DB[c][id];
+        SY.snap[sv.key] = JSON.stringify(clean(sv.data)); SY.ver[sv.key] = sv.version;
+        if (local && local._assignNo) nos.push(sv.data.no);
+        if (!local || JSON.stringify(local) === sent[sv.key]) DB[c][id] = sv.data;
+        else { const keep = clean(local); if (local._assignNo) keep.no = sv.data.no; DB[c][id] = keep; }
+      });
+      SY.err = ''; saveLocal(); saveSync();
+      if (nos.length) toastx(`Tersimpan ke server · ${nos.join(', ')}`);
+    } else if (j.conflict) {
+      (j.conflicts || []).forEach(cf => { const [c, id] = splitKey(cf.key); if (cf.data) DB[c][id] = cf.data; else delete DB[c][id]; SY.snap[cf.key] = cf.data ? JSON.stringify(clean(cf.data)) : undefined; SY.ver[cf.key] = cf.version; });
+      saveLocal(); saveSync(); toastx('Data sudah diubah pengguna lain; tampilan diperbarui dengan data terbaru. Silakan ulangi tindakan Anda.', 'err');
+    } else throw new Error(j.error || 'server menolak');
+  } catch (e) { SY.err = e.message; clearTimeout(SY.retry); SY.retry = setTimeout(push, 30000); }
+  SY.busy = false; redrawSafe();
+  if (SY.again || (online() && !SY.err && dirtyKeys().length)) schedulePush();
+}
+function syncInfo() {
+  const n = dirtyKeys().length;
+  if (SY.mode === 'init') return 'Menghubungkan ke server PPh…';
+  if (!online()) return `<b>Server PPh belum bisa dihubungi</b> (${H(SY.err)}). Data disimpan di peramban ini dan akan dikirim otomatis saat server aktif. <button class="btn sm" data-x="sync">Coba lagi</button>`;
+  if (SY.err) return `<b style="color:var(--bad)">${n} perubahan belum tersimpan ke server</b> (${H(SY.err)}). <button class="btn sm" data-x="sync">Coba lagi</button>`;
+  if (n || SY.busy) return `Menyimpan ${n} perubahan ke server…`;
+  return `Tersinkron dengan Google Sheet <b>PPH BPPU DB</b> · dimuat ${H(SY.at || '-')} WIB · lampiran di Google Drive <b>Request PPH</b>. <button class="btn sm" data-x="sync">Muat ulang</button>`;
+}
 const U = Object.assign({ page: 'dashboard', ent: '', role: 'owner', user: '', m: '', y: String(new Date().getFullYear()), q: '', chip: {}, sub: {}, sort: {}, mine: false, dup: false, vendor: '', fj: '', fk: '', fs: '' },
   (() => { try { return JSON.parse(localStorage.getItem(LSK.ui)) || {}; } catch (e) { return {}; } })());
 U.sel = new Set();
 const saveUi = () => { try { const { sel, ...o } = U; localStorage.setItem(LSK.ui, JSON.stringify(o)); } catch (e) {} };
-const me = () => U.user || (window.S && window.S.user) || 'Tim Tax';
+const me = () => U.user || (typeof S !== 'undefined' && S.user) || 'Tim Tax';
 
 /* ---------- lampiran (IndexedDB) ---------- */
 const IDB = {
@@ -286,8 +362,24 @@ const IDB = {
   clear() { return this.run('readwrite', s => s.clear()); }
 };
 async function sha256(blob) { try { const b = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; } }
-async function storeFile(f) { const id = uid('as_'); await IDB.put(id, { name: f.name, type: f.type, size: f.size, blob: f }); return { assetId: id, name: f.name, type: f.type, size: f.size, sha: await sha256(f), at: nowIso(), by: me() }; }
+async function storeFile(f) {
+  if (online()) {
+    const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.onerror = () => rej(fr.error); fr.readAsDataURL(f); });
+    const type = f.type || (/\.pdf$/i.test(f.name) ? 'application/pdf' : /\.png$/i.test(f.name) ? 'image/png' : /\.webp$/i.test(f.name) ? 'image/webp' : 'image/jpeg');
+    const j = await api('POST', { action: 'upload', by: me(), name: f.name, type, b64, prefix: 'BPPU' });
+    if (!j.ok) throw new Error(j.error || 'upload gagal');
+    return { assetId: j.id, link: j.link, driveName: j.name, name: f.name, type, size: f.size, sha: await sha256(f), at: nowIso(), by: me() };
+  }
+  const id = uid('as_'); await IDB.put(id, { name: f.name, type: f.type, size: f.size, blob: f }); return { assetId: id, name: f.name, type: f.type, size: f.size, sha: await sha256(f), at: nowIso(), by: me() }; }
+function assetMeta(id) {
+  for (const t of Object.values(DB.tx)) { const a = (t.lampiran || []).concat(t.bupot ? [t.bupot] : []).find(x => x && x.assetId === id); if (a) return a; }
+  for (const k of Object.values(DB.skb)) if (k.file && k.file.assetId === id) return k.file;
+  for (const r of Object.values(DB.rev)) { const a = (r.attachAdd || []).find(x => x.assetId === id); if (a) return a; }
+  return null;
+}
 async function openFile(id, download) {
+  const m = assetMeta(id);
+  if (m && m.link) { window.open(download ? `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}` : m.link, '_blank', 'noopener'); return; }
   const r = await IDB.get(id).catch(() => null);
   if (!r) { toastx('File tidak ditemukan di peramban ini', 'err'); return; }
   const url = URL.createObjectURL(r.blob);
@@ -376,7 +468,7 @@ function draw() {
   let body = '';
   try { body = VIEWS[U.page](); } catch (err) { console.error(err); body = `<div class="px-card"><div class="px-bad">Terjadi kesalahan tampilan: ${H(err.message)}</div></div>`; }
   const fa = document.activeElement, fid = fa && ROOT.contains(fa) && fa.id, pos = fid && fa.selectionStart;
-  q('#px-app').innerHTML = side + `<div class="px-main">${head}${body}<div class="px-info">Data PPh tersimpan di <b>peramban ini</b> (belum tersinkron ke server). Cadangkan lewat <b>Pengaturan → Ekspor cadangan</b>.</div></div>`;
+  q('#px-app').innerHTML = side + `<div class="px-main">${head}${body}<div class="px-info" id="px-sync">${syncInfo()}</div></div>`;
   if (fid) { const n = q('#' + fid); if (n) { n.focus(); try { if (pos != null) n.setSelectionRange(pos, pos); } catch (e) {} } }
   saveUi();
 }
@@ -692,9 +784,10 @@ async function saveForm() {
     const data = { vendorId: F.vendorId, tglPotong: F.tgl, nomorDok: F.nomorDok.trim(), nomorDokNorm: normDok(F.nomorDok), dpp: parseNum(F.dpp), tarifAwal: parseNum(F.tarif), pic: F.pic.trim(), ket: F.ket.trim() };
     const dupConfirm = (F.dups || []).length ? { reason: F.dupReason.trim(), matches: F.dups.map(o => o.id) } : null;
     if (!F.tx) {
-      const id = uid('tx_'); const no = nextNo(F.entityId);
+      const id = uid('tx_'); const no = online() ? `REQ-${per(todayWib())}-…` : nextNo(F.entityId);
       DB.tx[id] = { entityId: F.entityId, no, ...data, periode: per(F.tgl), pphSementara: calcPph(data.dpp, data.tarifAwal), status: ST.KJ, kodeJasa: '', jenis: '', tarifAkhir: null, pph: null, skbId: null, skbNomor: null, lampiran: add, dupConfirm, createdAt: nowIso(), createdBy: me(), updatedAt: nowIso(), updatedBy: me(), version: 1, history: [hist('BUAT', null, ST.KJ, dupConfirm ? `Duplikat dikonfirmasi: ${dupConfirm.reason}` : '')] };
-      save(); toastx(`Permintaan ${no} tersimpan`); F.busy = false; close1();
+      if (online()) DB.tx[id]._assignNo = { entityId: F.entityId, periode: per(todayWib()) };
+      save(); toastx(online() ? 'Permintaan tersimpan, nomor dibuat oleh server…' : `Permintaan ${no} tersimpan di peramban`); F.busy = false; close1();
     } else {
       const t = F.tx; const before = {}, after = {};
       Object.keys(data).filter(k => k !== 'nomorDokNorm').forEach(k => { if (String(t[k] ?? '') !== String(data[k] ?? '')) { before[k] = t[k]; after[k] = data[k]; } });
@@ -969,7 +1062,17 @@ async function importTd(file) {
       } else if (col === 'rev') { DB.rev[id] = { ...v, requestedBy: who(v.requestedBy), reviewedBy: v.reviewedBy ? who(v.reviewedBy) : v.reviewedBy }; n.rev++; }
     });
     let nf2 = 0;
-    for (const [aid, d] of Object.entries(files)) { const meta = assetMap[aid] || {}; const blob = await dataUrlBlob(d); await IDB.put(aid, { name: meta.name || aid, type: blob.type, size: blob.size, blob }); nf2++; }
+    for (const [aid, d] of Object.entries(files)) {
+      const meta = assetMap[aid] || {}; const blob = await dataUrlBlob(d);
+      if (online()) {
+        try {
+          const up = await storeFile(new File([blob], meta.name || aid, { type: blob.type }));
+          Object.values(DB.tx).forEach(t => { t.lampiran = (t.lampiran || []).map(a => a.assetId === aid ? { ...a, assetId: up.assetId, link: up.link, driveName: up.driveName } : a); if (t.bupot && t.bupot.assetId === aid) t.bupot = { ...t.bupot, assetId: up.assetId, link: up.link }; });
+          Object.values(DB.rev).forEach(r => { r.attachAdd = (r.attachAdd || []).map(a => a.assetId === aid ? { ...a, assetId: up.assetId, link: up.link } : a); });
+        } catch (e) { toastx(`Lampiran ${meta.name || aid} gagal diunggah: ${e.message}`, 'err'); await IDB.put(aid, { name: meta.name || aid, type: blob.type, size: blob.size, blob }); }
+      } else await IDB.put(aid, { name: meta.name || aid, type: blob.type, size: blob.size, blob });
+      nf2++;
+    }
     save(); toastx(`Impor selesai: ${n.tx} transaksi, ${n.vendors} vendor, ${n.kode} kode jasa, ${n.rev} revisi, ${nf2} file`); draw();
   } catch (e) { toastx('Gagal impor: ' + e.message, 'err'); }
 }
@@ -1041,7 +1144,8 @@ function onClick(e) {
     case 'backup': backup(); break;
     case 'restore': q('#px-restore').click(); break;
     case 'importtd': q('#px-importtd').click(); break;
-    case 'wipe': ask('Hapus semua data PPh', 'Ketik HAPUS untuk konfirmasi', 'Hapus semua', async val => { if (val.trim().toUpperCase() !== 'HAPUS') { toastx('Konfirmasi tidak cocok', 'err'); return false; } DB = seedDb(); save(); await IDB.clear().catch(() => {}); toastx('Data PPh dihapus'); draw(); }, { input: true, danger: true }); break;
+    case 'sync': pull(); break;
+    case 'wipe': if (online()) { toastx('Data di server tidak bisa dihapus dari sini. Hapus baris di tab PPH BPPU DB bila memang perlu.', 'err'); break; } ask('Hapus semua data PPh', 'Ketik HAPUS untuk konfirmasi', 'Hapus semua', async val => { if (val.trim().toUpperCase() !== 'HAPUS') { toastx('Konfirmasi tidak cocok', 'err'); return false; } DB = seedDb(); save(); await IDB.clear().catch(() => {}); toastx('Data PPh dihapus'); draw(); }, { input: true, danger: true }); break;
   }
 }
 function onChange(e) {
@@ -1075,7 +1179,8 @@ document.addEventListener('focusin', e => { if (e.target && e.target.id === 'pf-
 /* ---------- integrasi dengan index.html ---------- */
 window.pph3Root = () => root();
 window.pph3Render = () => { if (!ROOT || modalOpen()) return; if (ROOT.contains(document.activeElement) && document.activeElement.matches('input,textarea,select')) return; draw(); };
-window.pphShow = () => {};
-window.pphLoadHist = () => draw();
+window.pphShow = () => { if (Date.now() - SY.lastPull > 20000) pull(); };
+window.pphLoadHist = () => pull();
+setInterval(() => { if (typeof S !== 'undefined' && S.page === 'pph' && !document.hidden && !modalOpen() && !SY.busy && !dirtyKeys().length) pull(); }, 60000);
 window.PPHTD = { get DB() { return DB; }, U, draw, save, importTd, backup };
 })();
