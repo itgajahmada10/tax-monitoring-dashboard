@@ -272,9 +272,8 @@ function saveLocal() { try { localStorage.setItem(LSK.db, JSON.stringify(DB)); r
 function save() { const ok = saveLocal(); schedulePush(); return ok; }
 
 /* ---------- sinkron ke server (n8n "PPh BPPU API" -> tab "PPH BPPU DB" di Google Sheet) ---------- */
-// Isi dengan 'https://n8.waruna-group.co.id/webhook/pph-bppu-api' setelah workflow n8n "PPh BPPU API (dashboard)" dipublikasikan.
-// Kosong = mode lokal: data PPh hanya tersimpan di peramban ini.
-const API = '';
+// Webhook workflow n8n "PPh BPPU API (dashboard)". Kosongkan ('') untuk kembali ke mode lokal (data hanya di peramban ini).
+const API = 'https://n8.waruna-group.co.id/webhook/pph-bppu-api';
 const SCOLS = ['entities', 'vendors', 'skb', 'kodejasa', 'tx', 'rev'];
 const SY = { mode: 'init', snap: {}, ver: {}, busy: false, again: false, err: '', at: '', lastPull: 0, t: null, retry: null };
 try { const s0 = JSON.parse(localStorage.getItem('pphtd.sync.v1')); if (s0) { SY.snap = s0.snap || {}; SY.ver = s0.ver || {}; } } catch (e) {}
@@ -297,7 +296,13 @@ async function pull() {
   if (!API) { SY.mode = 'local'; return; }
   if (SY.busy) return; SY.lastPull = Date.now();
   try {
-    const j = await api('GET'); if (!j.ok) throw new Error(j.error || 'gagal memuat data server');
+    let j = await api('GET');
+    // Tab "PPH BPPU DB" belum ada di Sheet: buat otomatis sekali (action setup), lalu muat ulang.
+    if (!j.ok && !SY.setupTried && /belum dibuat|parse range|bad request/i.test(j.error || '')) {
+      SY.setupTried = true; const s = await api('POST', { action: 'setup', by: me() });
+      if (s && s.ok) j = await api('GET');
+    }
+    if (!j.ok) throw new Error(j.error || 'gagal memuat data server');
     const recs = j.records || {}; const F = flat(DB); const dirty = dirtyKeys();
     const nd = { v: 1, entities: {}, vendors: {}, skb: {}, kodejasa: {}, tx: {}, rev: {}, seq: DB.seq || {}, users: DB.users || {} };
     const snap = {}, ver = {};
