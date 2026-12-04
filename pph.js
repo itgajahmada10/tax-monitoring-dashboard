@@ -1,6 +1,6 @@
 /* =====================================================================
    PPh · alur mengikuti aplikasi TaxDepartment
-   Permintaan BPPU -> Isi Jenis & Kode Jasa -> Validasi BPPU -> Draft SPT Masa -> Pengiriman BPPU
+   Draft SPT Masa (data dari Ascend, status TERVALIDASI) -> Pengiriman BPPU
    + Rekap Bulanan, Histori Vendor, Report Lintas Entitas, Master Data, Persetujuan Revisi, Pengaturan.
    Warna mengikuti tema dashboard (var --plum dst). Data disimpan di peramban (localStorage + IndexedDB
    untuk lampiran) sampai backend (n8n / Google Sheet) disambungkan.
@@ -46,12 +46,9 @@ const IC = {
 const svg = (k, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ''}</svg>`;
 
 const PAGES = [
-  { k: 'dashboard', l: 'Dashboard', ic: 'grid', d: 'Ringkasan alur kerja entitas aktif', r: ['owner', 'admin'] },
-  { k: 'permintaan', l: 'Permintaan BPPU', ic: 'filePlus', d: 'Catat data awal transaksi & lampiran', step: 1, r: ['owner', 'admin', 'user'] },
-  { k: 'kodejasa', l: 'Isi Jenis dan Kode Jasa', ic: 'tag', d: 'Lengkapi kode jasa & jenis PPh', step: 2, r: ['owner', 'admin'] },
-  { k: 'validasi', l: 'Validasi BPPU', ic: 'shield', d: 'Periksa dan validasi BPPU', step: 3, r: ['owner', 'admin'] },
-  { k: 'draft', l: 'Draft SPT Masa', ic: 'sheet', d: 'Bukti potong tervalidasi & No BPPU', step: 4, r: ['owner', 'admin'] },
-  { k: 'pengiriman', l: 'Pengiriman BPPU', ic: 'send', d: 'Kirim bukti potong yang siap', step: 5, r: ['owner', 'admin'] },
+  { k: 'dashboard', l: 'Dashboard', ic: 'grid', d: 'Ringkasan alur kerja entitas aktif', r: ['owner', 'admin', 'user'] },
+  { k: 'draft', l: 'Draft SPT Masa', ic: 'sheet', d: 'Bukti potong tervalidasi & No BPPU', step: 1, r: ['owner', 'admin'] },
+  { k: 'pengiriman', l: 'Pengiriman BPPU', ic: 'send', d: 'Kirim bukti potong yang siap', step: 2, r: ['owner', 'admin'] },
   { k: 'rekap', l: 'Rekap Bulanan', ic: 'cal', d: 'Rekap PPh bulanan entitas', r: ['owner', 'admin'] },
   { k: 'histori', l: 'Histori Vendor', ic: 'hist', d: 'Jejak transaksi per vendor', r: ['owner', 'admin'] },
   { k: 'report', l: 'Report Lintas Entitas', ic: 'chart', d: 'Rekap PPh per entitas', r: ['owner', 'admin'] },
@@ -462,16 +459,16 @@ function root() {
 const modalOpen = () => !!(ROOT && (q('#px-modal.on') || q('#px-modal2.on')));
 function draw() {
   if (!ROOT) return;
-  if (!can(U.page)) U.page = PAGES.find(p => can(p.k)).k;
+  if (!can(U.page)) U.page = (PAGES.find(p => can(p.k)) || PAGES[0]).k;
   curEnt();
   const P = PAGES.find(p => p.k === U.page);
   const e = ent(U.ent);
   const nRev = revs().filter(r => r.status === 'MENUNGGU').length;
-  const cnt = { kodejasa: entTx().filter(t => t.status === ST.KJ).length, validasi: entTx().filter(t => t.status === ST.MV).length, draft: entTx().filter(t => t.status === ST.TV && !t.noBppu).length, pengiriman: entTx().filter(t => t.status === ST.SK).length, revisi: nRev };
+  const cnt = { draft: entTx().filter(t => t.status === ST.TV && !t.noBppu).length, pengiriman: entTx().filter(t => t.status === ST.SK).length, revisi: nRev };
   const side = `<aside class="px-side"><div class="px-brand"><i>${svg('money', 16)}</i>PPh · BPPU</div>
     ${PAGES.filter(p => can(p.k)).map(p => `<button class="${p.k === U.page ? 'on' : ''}" data-x="page" data-v="${p.k}" title="${H(p.d)}">${svg(p.ic)}<span>${H(p.l)}</span>${cnt[p.k] ? `<em>${cnt[p.k]}</em>` : ''}</button>`).join('')}
     <div class="px-who"><i>${H(me().slice(0, 1).toUpperCase())}</i><div><b>${H(me())}</b>${ROLES[U.role]}</div></div></aside>`;
-  const head = `<div class="px-head"><div class="px-hic">${svg(P.ic, 24)}</div><div><h2>${H(P.l)}</h2><p>${['report', 'master', 'revisi', 'pengaturan'].includes(U.page) ? 'Semua entitas' : e ? H(e.nama) : 'Belum ada entitas'}${P.step ? ` · Langkah ${P.step} dari 5` : ''} · ${H(P.d)}</p></div>
+  const head = `<div class="px-head"><div class="px-hic">${svg(P.ic, 24)}</div><div><h2>${H(P.l)}</h2><p>${['report', 'master', 'revisi', 'pengaturan'].includes(U.page) ? 'Semua entitas' : e ? H(e.nama) : 'Belum ada entitas'}${P.step ? ` · Langkah ${P.step} dari 2` : ''} · ${H(P.d)}</p></div>
     <div class="px-role">Masuk sebagai <select data-x="role" aria-label="Peran">${Object.entries(ROLES).map(([k, l]) => `<option value="${k}" ${k === U.role ? 'selected' : ''}>${l} · ${H(me())}</option>`).join('')}</select></div></div>
     ${['report', 'master', 'revisi', 'pengaturan'].includes(U.page) ? '' : `<div class="px-ents">${allowedEnts().map(x => `<button class="px-ent ${x.id === U.ent ? 'on' : ''}" data-x="ent" data-v="${x.id}"><i>${H(entShort(x.id))}</i><span><b>${H(x.nama)}</b><small>${x.npwp ? fmtNpwp(x.npwp) : 'Tanpa NPWP'}</small></span></button>`).join('')}</div>`}`;
   let body = '';
@@ -547,56 +544,19 @@ VIEWS.dashboard = () => {
   const L = entTx(); const p = curPeriod(); const rep = L.filter(t => REPORTED.includes(t.status) && per(t.tglPotong) === p);
   const dups = L.filter(t => t.status !== ST.DB && dupOf(t).length).length;
   const stat = (go, ic, k, n, s) => `<button class="px-stat" data-x="page" data-v="${go}"><div class="k"><i>${svg(ic, 17)}</i>${k}</div><b>${n}</b><small>${s}</small></button>`;
-  return `<div class="px-g4">${stat('kodejasa', 'tag', 'Menunggu Kode Jasa', L.filter(t => t.status === ST.KJ).length, 'Langkah 2 · Isi Jenis dan Kode Jasa')}${stat('validasi', 'shield', 'Menunggu Validasi', L.filter(t => t.status === ST.MV).length, 'Langkah 3 · Validasi BPPU')}
-    ${stat('draft', 'sheet', 'Draft · Tanpa No BPPU', L.filter(t => t.status === ST.TV && !t.noBppu).length, 'Langkah 4 · Draft SPT Masa')}${stat('pengiriman', 'send', 'Siap Dikirim', L.filter(t => t.status === ST.SK).length, `Langkah 5 · ${L.filter(t => t.status === ST.TK).length} sudah terkirim`)}</div>
+  return `<div class="px-g3">${stat('draft', 'sheet', 'Draft · Tanpa No BPPU', L.filter(t => t.status === ST.TV && !t.noBppu).length, 'Langkah 1 · Draft SPT Masa')}${stat('pengiriman', 'send', 'Siap Dikirim', L.filter(t => t.status === ST.SK).length, `Langkah 2 · ${L.filter(t => t.status === ST.TK).length} sudah terkirim`)}${stat('draft', 'alert', 'Ditolak', L.filter(t => t.status === ST.DT).length, 'Ditolak di Draft SPT Masa')}</div>
     <div class="px-card"><div class="px-ct"><div><h3>PPh Dilaporkan · ${perLabel(p)}</h3><p class="px-sub">Transaksi Tervalidasi, Siap Dikirim, dan Terkirim berdasarkan tanggal pemotongan.</p></div>${monthTools('', { noAll: true }).replace('px-tools', 'px-tools" style="margin-top:0')}</div>${tiles(rep)}</div>
-    <div class="px-g3">${stat('permintaan', 'alert', 'Ditolak', L.filter(t => t.status === ST.DT).length, 'Perlu perbaikan lewat Request Revision')}${can('revisi') ? stat('revisi', 'pr', 'Revisi Menunggu', revs().filter(r => r.status === 'MENUNGGU' && r.entityId === U.ent).length, 'Persetujuan Revisi') : ''}${stat('permintaan', 'copy', 'Indikasi Duplikat', dups, 'Nomor dokumen / lampiran sama')}</div>`;
-};
-VIEWS.permintaan = () => {
-  const sub = U.sub.permintaan || 'list';
-  const head = `<div class="px-ct"><div><h3>Permintaan BPPU</h3><p class="px-sub">Catat data awal transaksi. Kode jasa dan jenis PPh diisi di modul berikutnya.</p></div><div class="px-btns"><button class="btn" data-x="export" data-v="permintaan">Ekspor Excel</button><button class="btn dark" data-x="new">+ Permintaan Baru</button></div></div>`;
-  const myRev = revs().filter(r => r.requestedBy === me() && r.entityId === U.ent);
-  const tabs = `<div class="px-tabs"><button class="${sub === 'list' ? 'on' : ''}" data-x="sub" data-k="permintaan" data-v="list">Daftar Permintaan</button><button class="${sub === 'rev' ? 'on' : ''}" data-x="sub" data-k="permintaan" data-v="rev">Revisi Saya (${myRev.filter(r => r.status === 'MENUNGGU').length} menunggu)</button></div>`;
-  if (sub === 'rev') return `<div class="px-card">${head}${tabs}${revList(myRev, false)}</div>`;
-  let L = entTx().filter(inPeriod).filter(matchQ);
-  if (U.mine) L = L.filter(t => t.createdBy === me());
-  const nd = L.filter(t => t.status !== ST.DB && dupOf(t).length).length;
-  if (U.dup) L = L.filter(t => t.status !== ST.DB && dupOf(t).length);
-  const c = s => L.filter(t => t.status === s).length;
-  const cur = U.chip.perm ?? 'ALL';
-  const rows = cur === 'ALL' ? L.filter(t => t.status !== ST.DB) : L.filter(t => t.status === cur);
-  return `<div class="px-card">${head}${tabs}${monthTools(`${searchBox('Cari No. permintaan / No dokumen / vendor / NPWP / PIC…')}<label><input type="checkbox" class="px-sel" data-x="mine" ${U.mine ? 'checked' : ''}> Dibuat oleh saya</label><label><input type="checkbox" class="px-sel" data-x="dup" ${U.dup ? 'checked' : ''}> Indikasi duplikat (${nd})</label>`)}
-    ${chips('perm', [['ALL', 'Semua Status', L.filter(t => t.status !== ST.DB).length], [ST.KJ, 'Menunggu Pengisian Kode Jasa', c(ST.KJ), STDOT[ST.KJ]], [ST.MV, 'Menunggu Validasi', c(ST.MV), STDOT[ST.MV]], [ST.TV, 'Tervalidasi / Draft', c(ST.TV), STDOT[ST.TV]], [ST.SK, 'Siap Dikirim', c(ST.SK), STDOT[ST.SK]], [ST.TK, 'Terkirim', c(ST.TK), STDOT[ST.TK]], [ST.DT, 'Ditolak', c(ST.DT), STDOT[ST.DT]], [ST.DB, 'Dibatalkan', c(ST.DB), STDOT[ST.DB]]], 'ALL')}
-    ${table('perm', ['no', 'tgl', 'vendor', 'ident', 'dok', 'dpp', 'tarifAwal', 'pphS', 'pic', 'ket', 'lamp', 'status'], rows, { sort: { k: 'no', d: -1 }, empty: 'Belum ada permintaan untuk filter ini.' })}</div>`;
-};
-VIEWS.kodejasa = () => {
-  let L = entTx().filter(t => [ST.KJ, ST.MV].includes(t.status)).filter(inPeriod).filter(matchQ);
-  if (U.fk) L = L.filter(t => normKode(t.kodeJasa) === U.fk);
-  const isRej = t => t.status === ST.KJ && lastAct(t).action === 'TOLAK_VALIDASI';
-  const F = { KOSONG: t => t.status === ST.KJ && !isRej(t), TOLAK: isRej, MV: t => t.status === ST.MV, INVALID: t => !kodeValid(t), SKB: t => !!t.skbId, ALL: () => true };
-  const cur = U.chip.kode ?? 'KOSONG';
-  const usedK = [...new Set(entTx().map(t => normKode(t.kodeJasa)).filter(Boolean))].sort();
-  return `<div class="px-card"><h3>Isi Jenis dan Kode Jasa</h3><p class="px-sub">Pilih kode jasa dari master. Jenis PPh terisi otomatis dan SKB diperiksa berdasarkan tanggal pemotongan. Perubahan kode yang sudah terisi melalui Request Revision (disetujui Super Admin).</p>
-    ${monthTools(`<select data-x="fk" aria-label="Kode"><option value="">Semua kode</option>${usedK.map(k => `<option value="${k}" ${U.fk === k ? 'selected' : ''}>${fmtKode(k)}</option>`).join('')}</select>${searchBox('Cari no., vendor, NPWP/NIK, PIC…')}`)}
-    ${chips('kode', [['KOSONG', 'Belum diisi', L.filter(F.KOSONG).length, STDOT[ST.KJ]], ['TOLAK', 'Ditolak di Validasi', L.filter(F.TOLAK).length, STDOT[ST.DT]], ['MV', 'Menunggu validasi', L.filter(F.MV).length, STDOT[ST.MV]], ['INVALID', 'Kode tidak valid', L.filter(F.INVALID).length, STDOT[ST.DT]], ['SKB', `SKB aktif · 0%`, L.filter(F.SKB).length, STDOT[ST.TV]], ['ALL', 'Semua', L.length]], 'KOSONG')}
-    <p class="px-sub" style="margin-top:10px">Klik baris transaksi untuk mengisi kode jasa.</p>
-    ${table('kode', ['no', 'vendor', 'ident', 'tgl', 'dok', 'dpp', 'tarifAwal', 'pic', 'ket', 'kode', 'jenis', 'tarif', 'pph', 'ind', 'status'], L.filter(F[cur] || F.ALL), { empty: 'Tidak ada transaksi untuk filter ini.' })}</div>`;
-};
-VIEWS.validasi = () => {
-  const L = entTx().filter(t => t.status === ST.MV && kodeValid(t)).filter(inPeriod).filter(matchQ);
-  const n = L.filter(t => U.sel.has(t.id)).length;
-  return `<div class="px-card"><h3>Validasi BPPU</h3><p class="px-sub">Transaksi Menunggu Validasi yang sudah memiliki kode jasa valid. Periode SPT mengikuti tanggal pemotongan.</p>
-    ${monthTools(`${searchBox('Cari no., vendor, NPWP/NIK, kode…')}<span class="px-sub" style="margin:0">${n} dipilih</span><button class="btn dark" data-x="valsel" ${n ? '' : 'disabled'}>Validasi terpilih</button>`)}
-    ${table('val', ['no', 'vendor', 'ident', 'tgl', 'dok', 'dpp', 'kode', 'jenis', 'tarif', 'pph', 'skb', 'lamp', 'pic'], L, { sel: true, sort: { k: 'tgl', d: 1 }, empty: 'Tidak ada transaksi yang menunggu validasi.' })}</div>`;
+    <div class="px-g3">${can('revisi') ? stat('revisi', 'pr', 'Revisi Menunggu', revs().filter(r => r.status === 'MENUNGGU' && r.entityId === U.ent).length, 'Persetujuan Revisi') : ''}${stat('draft', 'copy', 'Indikasi Duplikat', dups, 'Nomor dokumen / lampiran sama')}</div>`;
 };
 VIEWS.draft = () => {
   const L = entTx().filter(t => [ST.TV, ST.SK].includes(t.status)).filter(inPeriod).filter(matchQ);
+  const LD = entTx().filter(t => t.status === ST.DT).filter(inPeriod).filter(matchQ);
   const cur = U.chip.draft ?? 'ALL';
-  const rows = cur === 'BELUM' ? L.filter(t => !t.noBppu) : cur === 'SUDAH' ? L.filter(t => t.noBppu) : L;
-  return `<div class="px-card"><div class="px-ct"><div><h3>Draft SPT Masa</h3><p class="px-sub">Bukti potong tervalidasi untuk periode SPT (tanggal pemotongan). Isi No BPPU dari Coretax di detail transaksi; setelah tersimpan, transaksi tetap di sini dan disalin ke Pengiriman BPPU.</p></div><div class="px-btns"><button class="btn" data-x="export" data-v="draft">Ekspor Excel</button></div></div>
+  const rows = cur === 'DITOLAK' ? LD : cur === 'BELUM' ? L.filter(t => !t.noBppu) : cur === 'SUDAH' ? L.filter(t => t.noBppu) : L;
+  return `<div class="px-card"><div class="px-ct"><div><h3>Draft SPT Masa</h3><p class="px-sub">Bukti potong tervalidasi untuk periode SPT (tanggal pemotongan); data masuk dari aplikasi Ascend. Isi No BPPU dari Coretax di detail transaksi; setelah tersimpan, transaksi tetap di sini dan disalin ke Pengiriman BPPU. Transaksi yang ditolak ada di filter Ditolak.</p></div><div class="px-btns"><button class="btn" data-x="export" data-v="draft">Ekspor Excel</button></div></div>
     ${monthTools(searchBox('Cari no., vendor, No BPPU…'))}
-    ${chips('draft', [['ALL', 'Semua', L.length], ['BELUM', 'Belum ada No BPPU', L.filter(t => !t.noBppu).length, STDOT[ST.KJ]], ['SUDAH', 'Sudah ada No BPPU', L.filter(t => t.noBppu).length, STDOT[ST.TV]]], 'ALL')}
-    ${tiles(rows)}${table('draft', ['no', 'vendor', 'ident', 'tgl', 'dok', 'dpp', 'kode', 'jenis', 'tarif', 'pph', 'skb', 'bppu', 'status'], rows, { sort: { k: 'tgl', d: 1 }, empty: 'Belum ada transaksi tervalidasi untuk periode ini.' })}</div>`;
+    ${chips('draft', [['ALL', 'Semua', L.length], ['BELUM', 'Belum ada No BPPU', L.filter(t => !t.noBppu).length, STDOT[ST.KJ]], ['SUDAH', 'Sudah ada No BPPU', L.filter(t => t.noBppu).length, STDOT[ST.TV]], ['DITOLAK', 'Ditolak', LD.length, STDOT[ST.DT]]], 'ALL')}
+    ${tiles(cur === 'DITOLAK' ? [] : rows)}${table('draft', ['no', 'vendor', 'ident', 'tgl', 'dok', 'dpp', 'kode', 'jenis', 'tarif', 'pph', 'skb', 'bppu', 'status'], rows, { sort: { k: 'tgl', d: 1 }, empty: cur === 'DITOLAK' ? 'Tidak ada transaksi yang ditolak.' : 'Belum ada transaksi tervalidasi untuk periode ini.' })}</div>`;
 };
 VIEWS.pengiriman = () => {
   const L = entTx().filter(t => [ST.SK, ST.TK].includes(t.status)).filter(inPeriod).filter(matchQ);
@@ -855,55 +815,15 @@ function detailHtml(t) {
   const S0 = t.status; const A = [];
   const wf = U.role !== 'user';
   let note = '';
-  if ([ST.KJ, ST.DT].includes(S0) && !pr) A.push(`<button class="btn" data-x="rev" data-v="${t.id}">Request Revision</button>`);
-  if (S0 === ST.MV && !pr) A.push(`<button class="btn" data-x="rev" data-v="${t.id}">Request Revision</button>`);
-  if ([ST.TV, ST.SK, ST.TK].includes(S0)) note = 'Sudah tervalidasi: untuk merevisi data permintaan, transaksi perlu ditolak bertahap (Draft → Validasi → Isi Kode Jasa → Permintaan).';
-  if (S0 === ST.DT) A.push(`<button class="btn dark" data-x="resubmit" data-v="${t.id}">Ajukan ulang</button>`);
-  if ([ST.KJ, ST.DT].includes(S0)) A.push(`<button class="btn bad" data-x="cancel" data-v="${t.id}">Batalkan</button>`);
-  if (wf && S0 === ST.KJ) A.push(`<button class="btn bad" data-x="rejectto" data-v="${t.id}" data-to="PERMINTAAN">Tolak ke Permintaan BPPU</button><button class="btn dark" data-x="kodeopen" data-v="${t.id}">Isi Jenis dan Kode Jasa</button>`);
-  if (wf && S0 === ST.MV) A.push(`<button class="btn" data-x="kodeopen" data-v="${t.id}">Revisi kode jasa</button><button class="btn bad" data-x="rejectto" data-v="${t.id}" data-to="KODE">Tolak ke Isi Kode Jasa</button>${kodeValid(t) ? `<button class="btn dark" data-x="validate" data-v="${t.id}">Validasi</button>` : ''}`);
-  if (wf && S0 === ST.TV) A.push(`<button class="btn bad" data-x="rejectto" data-v="${t.id}" data-to="VALIDASI">Tolak ke Validasi BPPU</button><button class="btn dark" data-x="bppu" data-v="${t.id}">Isi No BPPU</button>`);
+  if (S0 === ST.DT) A.push(`<button class="btn dark" data-x="resubmit" data-v="${t.id}">Kembalikan ke Draft SPT Masa</button>`);
+  if ([ST.TV, ST.DT].includes(S0)) A.push(`<button class="btn bad" data-x="cancel" data-v="${t.id}">Batalkan</button>`);
+  if (wf && S0 === ST.TV) A.push(`<button class="btn bad" data-x="rejectto" data-v="${t.id}" data-to="DRAFT_TOLAK">Tolak</button><button class="btn dark" data-x="bppu" data-v="${t.id}">Isi No BPPU</button>`);
   if (wf && S0 === ST.SK) A.push(`<button class="btn" data-x="bppu" data-v="${t.id}">Ubah No BPPU</button><button class="btn bad" data-x="rejectto" data-v="${t.id}" data-to="DRAFT">Tolak ke Draft SPT Masa</button><button class="btn" data-x="bupot1" data-v="${t.id}">${t.bupot ? 'Ganti' : 'Unggah'} bukti potong</button><button class="btn dark" data-x="kirim1" data-v="${t.id}">Kirim</button><input type="file" id="px-bupot1" accept=".pdf,image/*" hidden>`);
   if (wf && S0 === ST.TK) A.push(`<button class="btn" data-x="unsend" data-v="${t.id}">Batalkan status terkirim</button>`);
   return `<div class="px-mh"><h3 class="mono">${H(t.no)}</h3><button class="px-x" data-x="close" aria-label="Tutup">×</button></div>
     <div class="px-mb"><div class="px-btns">${badge(S0)}${d.length ? pill('bad', `Indikasi duplikat (${d.length})`) : ''}${t.skbId ? pill('ok', 'SKB aktif') : ''}</div>
     <div class="px-tabs" style="display:flex">${tabs.map(([k, l]) => `<button class="${DTAB === k ? 'on' : ''}" data-x="dtab" data-v="${k}" data-id="${t.id}">${l}</button>`).join('')}</div><div style="margin-top:12px">${body}</div></div>
     <div class="px-mf">${note ? `<span class="grow">${note}</span>` : '<span class="grow"></span>'}${A.join('')}<button class="btn" data-x="close">Tutup</button></div>`;
-}
-
-/* --- isi kode jasa --- */
-let KF = null;
-function kodeHtml() {
-  const t = tx(KF.id); const h = KF.kode ? hitung(t, KF.kode) : null; const k = kodeOf(KF.kode);
-  const s = KF.q.toLowerCase();
-  const list = Object.values(DB.kodejasa).filter(x => x.aktif && (!s || x.kode.includes(s) || normKode(x.kode).includes(normKode(s) || '##') || x.uraian.toLowerCase().includes(s) || JL[x.jenis].toLowerCase().includes(s))).sort((a, b) => a.kode.localeCompare(b.kode)).slice(0, 60);
-  const isRev = t.status !== ST.KJ;
-  return `${mhead(`${isRev ? 'Revisi Kode Jasa' : 'Isi Jenis dan Kode Jasa'} · <span class="mono">${H(t.no)}</span>`)}<div class="px-mb">
-    <dl class="px-dl"><dt>Vendor</dt><dd>${H(vName(t))} · <span class="mono">${vIdent(vendor(t.vendorId))}</span></dd><dt>Tanggal pemotongan</dt><dd>${dLabel(t.tglPotong)}</dd><dt>DPP · tarif awal</dt><dd><span class="mono">${RP(t.dpp)}</span> · ${PCT(t.tarifAwal)}</dd><dt>Keterangan</dt><dd>${H(t.ket || '-')}</dd>${t.kodeJasa ? `<dt>Kode jasa saat ini</dt><dd class="mono">${H(t.kodeJasa)}</dd>` : ''}</dl>
-    <div class="px-form" style="margin-top:10px">
-    <div class="px-f full"><span>${isRev ? 'Kode jasa baru' : 'Kode jasa'}</span><input id="kf-q" placeholder="Cari kode (mis. 24-104-14) atau uraian…" value="${H(KF.q)}" autocomplete="off">
-      <div class="px-tw" style="max-height:220px;margin-top:6px"><table class="px-t"><tbody>${list.map(x => `<tr data-kode="${normKode(x.kode)}" style="cursor:pointer" ${normKode(x.kode) === normKode(KF.kode) ? 'class="tot"' : ''}><td class="mono">${H(x.kode)}</td><td>${jen(x.jenis)}</td><td style="white-space:normal">${H(x.uraian)}</td></tr>`).join('') || '<tr><td class="px-empty">Kode tidak ditemukan.</td></tr>'}</tbody></table></div></div>
-    <label class="px-f"><span>Jenis PPh (otomatis dari master)</span><input disabled value="${h && h.ok ? JL[h.jenis] : '-'}"></label>
-    <label class="px-f"><span>Tarif akhir · PPh</span><input disabled value="${h && h.ok ? `${PCT(h.tarifAkhir)} · ${RP(h.pph)}${h.skbId ? ' (SKB aktif)' : ''}` : '-'}"><small>${h && h.ok ? (h.skbId ? `SKB ${H(h.skbNomor)} aktif → 0%` : 'Tarif awal permintaan') : ''}</small></label>
-    ${k ? `<div class="px-f full"><small>${H(k.kode)} · ${H(k.uraian)}</small></div>` : ''}${h && !h.ok ? `<div class="px-f full"><div class="px-bad">${H(h.reason)}</div></div>` : ''}
-    ${isRev ? `<label class="px-f full"><span>Alasan revisi (wajib)</span><textarea id="kf-reason">${H(KF.reason)}</textarea></label>${[ST.TV, ST.SK].includes(t.status) ? '<div class="px-f full"><div class="px-warn">Transaksi ini sudah tervalidasi. Jika revisi disetujui, transaksi otomatis kembali ke Menunggu Validasi dan keluar dari Draft SPT Masa.</div></div>' : ''}` : ''}
-    </div></div><div class="px-mf"><span class="grow">${isRev && U.role !== 'owner' ? 'Revisi kode jasa perlu persetujuan Super Admin.' : ''}</span><button class="btn" data-x="kfback" data-v="${t.id}">Kembali</button><button class="btn dark" data-x="kfsave" ${h && h.ok ? '' : 'disabled'}>${isRev ? 'Ajukan revisi' : 'Simpan kode jasa'}</button></div>`;
-}
-function openKode(id) { const t = tx(id); KF = { id, q: '', kode: t.kodeJasa ? normKode(t.kodeJasa) : '', reason: '' }; open1(kodeHtml()); }
-function redrawKode() { const a = document.activeElement; const id = a && a.id; const pos = a && a.selectionStart; q('#px-mbox').innerHTML = kodeHtml(); if (id) { const n = q('#' + id); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } } }
-function saveKode() {
-  const t = tx(KF.id); const h = hitung(t, KF.kode); if (!h.ok) return;
-  if (t.status === ST.KJ) {
-    mut(t.id, { kodeJasa: h.kode, jenis: h.jenis, tarifAkhir: h.tarifAkhir, pph: h.pph, skbId: h.skbId, skbNomor: h.skbNomor, status: ST.MV, rejectReason: '' }, 'ISI_KODE_JASA', `${h.kode} → ${JL[h.jenis]}${h.skbId ? ' (SKB)' : ''}`);
-    save(); toastx(`Kode jasa ${h.kode} tersimpan · ${JL[h.jenis]}`); KF = null; close1(); return;
-  }
-  const reason = (q('#kf-reason') || {}).value || KF.reason; if (!reason.trim()) { toastx('Alasan revisi wajib diisi', 'err'); return; }
-  if (normKode(h.kode) === normKode(t.kodeJasa)) { toastx('Kode jasa sama dengan saat ini', 'err'); return; }
-  const rid = uid('rv_'); const direct = U.role === 'owner';
-  DB.rev[rid] = { txId: t.id, txNo: t.no, entityId: t.entityId, type: 'KODE_JASA', before: { kodeJasa: t.kodeJasa }, after: { kodeJasa: h.kode }, attachAdd: [], attachRemove: [], reason: reason.trim(), direct, baseVersion: t.version, requestedAt: nowIso(), requestedBy: me(), status: 'MENUNGGU' };
-  mut(t.id, {}, 'AJUKAN_REVISI', `Kode jasa: ${reason.trim()}`);
-  if (direct) applyRev(rid, true, 'Diterapkan langsung oleh Super Admin');
-  save(); toastx(direct ? 'Revisi kode jasa diterapkan' : 'Revisi kode jasa diajukan'); KF = null; close1();
 }
 
 /* --- master forms --- */
@@ -974,18 +894,12 @@ function entSave(id) {
 
 /* --- aksi alur --- */
 const REJ = {
-  PERMINTAAN: { from: [ST.KJ], to: ST.DT, act: 'TOLAK_KODE_JASA', t: 'Tolak ke Permintaan BPPU', clear: {} },
-  KODE: { from: [ST.MV], to: ST.KJ, act: 'TOLAK_VALIDASI', t: 'Tolak ke Isi Kode Jasa', clear: {} },
-  VALIDASI: { from: [ST.TV], to: ST.MV, act: 'TOLAK_DRAFT', t: 'Tolak ke Validasi BPPU', clear: { validatedAt: null, validatedBy: null } },
+  DRAFT_TOLAK: { from: [ST.TV], to: ST.DT, act: 'TOLAK_DRAFT', t: 'Tolak Draft SPT Masa', clear: { validatedAt: null, validatedBy: null } },
   DRAFT: { from: [ST.SK], to: ST.TV, act: 'TOLAK_PENGIRIMAN', t: 'Tolak ke Draft SPT Masa', clear: { noBppu: '', noBppuNorm: '' } }
 };
 function rejectTo(id, k) {
   const R = REJ[k]; const t = tx(id); if (!t || !R.from.includes(t.status)) return;
   ask(R.t, 'Alasan penolakan', R.t, note => { mut(id, { ...R.clear, status: R.to, rejectReason: note }, R.act, note); save(); toastx(`${t.no} dikembalikan · ${STL[R.to]}`); openTx(id); }, { danger: true });
-}
-function validate(ids) {
-  let n = 0; ids.forEach(id => { const t = tx(id); if (t && t.status === ST.MV && kodeValid(t)) { mut(id, { status: ST.TV, validatedAt: nowIso(), validatedBy: me(), rejectReason: '' }, 'VALIDASI', ''); n++; } });
-  U.sel.clear(); save(); toastx(`${n} transaksi tervalidasi`);
 }
 function bppuForm(id) {
   const t = tx(id);
@@ -1023,7 +937,6 @@ async function exportRows(name, head, rows) {
 function txRow(t) { const v = vendor(t.vendorId) || {}; return [t.no, (DB.entities[t.entityId] || {}).nama, t.tglPotong, perLabel(per(t.tglPotong)), v.nama, digits(v.npwp) || digits(v.nik), t.nomorDok, t.dpp, t.tarifAwal, t.pphSementara, t.pic, t.ket, t.kodeJasa, JL[t.jenis] || '', t.tarifAkhir, t.pph, t.skbNomor || '', t.noBppu || '', STL[t.status], lampiran(t).length, t.bupot ? t.bupot.name : '', t.sentAt || '']; }
 const TXH = ['No. Permintaan', 'Entitas', 'Tgl Pemotongan', 'Periode SPT', 'Vendor', 'NPWP/NIK', 'No Dokumen', 'DPP', 'Tarif Awal (%)', 'PPh Sementara', 'PIC/Divisi', 'Keterangan', 'Kode Jasa', 'Jenis PPh', 'Tarif Akhir (%)', 'Nilai PPh', 'SKB', 'No BPPU', 'Status', 'Jumlah Lampiran', 'Bukti Potong', 'Waktu Kirim'];
 function doExport(k) {
-  if (k === 'permintaan') return exportRows('Permintaan', TXH, entTx().filter(inPeriod).filter(matchQ).map(txRow));
   if (k === 'draft') return exportRows('Draft SPT Masa', TXH, entTx().filter(t => [ST.TV, ST.SK].includes(t.status)).filter(inPeriod).map(txRow));
   if (k === 'pengiriman') return exportRows('Pengiriman BPPU', TXH, entTx().filter(t => [ST.SK, ST.TK].includes(t.status)).filter(inPeriod).map(txRow));
   if (k === 'histori') return exportRows('Histori Vendor', TXH, entTx().filter(t => t.vendorId === U.vendor).filter(inPeriod).map(txRow));
@@ -1096,7 +1009,6 @@ function vendorSuggest(qs) {
 function onClick(e) {
   const t = e.target;
   if (t.id === 'px-modal') { close1(); return; } if (t.id === 'px-modal2') { close2(); return; }
-  const kr = t.closest('tr[data-kode]'); if (kr && KF) { KF.kode = kr.dataset.kode; KF.reason = (q('#kf-reason') || {}).value ?? KF.reason; redrawKode(); return; }
   const b = t.closest('[data-x]');
   if (!b) { const tr = t.closest('tr[data-open]'); if (tr && !t.closest('input,button,a')) openTx(tr.dataset.open); if (!t.closest('.px-ac')) { const l = q('#pf-vl'); if (l) l.classList.remove('on'); } return; }
   const x = b.dataset.x, v = b.dataset.v;
@@ -1108,8 +1020,7 @@ function onClick(e) {
     case 'chip': U.chip[b.dataset.k] = v; U.sel.clear(); draw(); break;
     case 'sub': U.sub[b.dataset.k] = v; U.q = ''; draw(); break;
     case 'sort': { const k = b.dataset.k; const c = U.sort[k]; U.sort[k] = { k: v, d: c && c.k === v ? -c.d : 1 }; draw(); break; }
-    case 'new': openForm(); break;
-    case 'close': if (KF && !FORM) KF = null; close1(); break;
+    case 'close': close1(); break;
     case 'close2': close2(); break;
     case 'askok': { const n = q('#px-ask'); const val = n ? n.value : ''; if (b.dataset.req === '1' && !val.trim()) { n.focus(); n.closest('.px-f').classList.add('err'); return; } const cb = ASK; close2(); if (cb) { const r = cb(val); if (r !== false) draw(); } break; }
     case 'pick': { const f = q('#pf-files'); if (f) f.click(); break; }
@@ -1130,15 +1041,9 @@ function onClick(e) {
     case 'filedl': openFile(v, true); break;
     case 'open': openTx(v); break;
     case 'dtab': DTAB = v; redrawTx(b.dataset.id); break;
-    case 'rev': openForm(v); break;
-    case 'resubmit': { const o = tx(v); mut(v, { status: ST.KJ, rejectReason: '', kodeJasa: '', jenis: '', tarifAkhir: null, pph: null, skbId: null, skbNomor: null }, 'AJUKAN_ULANG', ''); save(); toastx(`${o.no} diajukan ulang`); openTx(v); break; }
-    case 'cancel': ask('Batalkan permintaan', 'Alasan pembatalan', 'Batalkan permintaan', note => { mut(v, { status: ST.DB }, 'BATAL', note); save(); toastx('Permintaan dibatalkan'); close1(); }, { danger: true }); break;
+    case 'resubmit': { const o = tx(v); mut(v, { status: ST.TV, rejectReason: '' }, 'KEMBALI_KE_DRAFT', ''); save(); toastx(`${o.no} dikembalikan ke Draft SPT Masa`); openTx(v); break; }
+    case 'cancel': ask('Batalkan transaksi', 'Alasan pembatalan', 'Batalkan transaksi', note => { mut(v, { status: ST.DB }, 'BATAL', note); save(); toastx('Transaksi dibatalkan'); close1(); }, { danger: true }); break;
     case 'rejectto': rejectTo(v, b.dataset.to); break;
-    case 'kodeopen': openKode(v); break;
-    case 'kfback': KF = null; openTx(v); break;
-    case 'kfsave': saveKode(); break;
-    case 'validate': validate([v]); openTx(v); break;
-    case 'valsel': validate([...U.sel]); draw(); break;
     case 'bppu': bppuForm(v); break;
     case 'bupot1': { const f = q('#px-bupot1'); f.dataset.id = v; f.click(); break; }
     case 'kirim1': kirim([v]); redrawTx(v); break;
@@ -1181,7 +1086,6 @@ function onInput(e) {
   if (t.id === 'pf-dpp') { const d = digits(t.value); const nv = d ? nf.format(+d) : ''; if (nv !== t.value) { t.value = nv; t.setSelectionRange(nv.length, nv.length); } }
   if (['pf-dpp', 'pf-tarif'].includes(t.id) && FORM) { readForm(); const n = q('#pf-pphs'); const p = calcPph(parseNum(FORM.dpp), parseNum(FORM.tarif)); if (n) n.value = p ? RP(p) : '-'; return; }
   if (t.id === 'pf-dok' && FORM) { readForm(); clearTimeout(qT); qT = setTimeout(redrawForm, 400); return; }
-  if (t.id === 'kf-q' && KF) { KF.q = t.value; KF.reason = (q('#kf-reason') || {}).value ?? KF.reason; redrawKode(); return; }
 }
 document.addEventListener('focusin', e => { if (e.target && e.target.id === 'pf-vq' && ROOT && ROOT.contains(e.target)) vendorSuggest(FORM && FORM.vendorId ? '' : e.target.value); });
 
