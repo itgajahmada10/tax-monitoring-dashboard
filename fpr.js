@@ -1,0 +1,211 @@
+/* =====================================================================
+   FP Ascend · review No PO / No PI / No Faktur Pajak sebelum ditulis ke database live Ascend.
+   Sumber: file HTML audit di Google Drive (folder audit) + AP_Purchases di database live.
+   API: workflow n8n "FP Review API (dashboard)", dipanggil lewat proxy Coolify (CONFIG.FP_REVIEW_API),
+   proxy yang menambahkan header token. Token tidak ada di file ini.
+   GET  ?from=YYYY-MM-DD&to=YYYY-MM-DD  -> baris review
+   POST {action:'apply', items:[{pi, fp}]} -> tulis FPNo/FPDate/TaxInvoiceType (hanya bila WRITE_ENABLED di n8n)
+   ===================================================================== */
+(function () {
+  const API = () => (window.CONFIG && CONFIG.FP_REVIEW_API) || '/api/fp-review';
+  const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const say = (m, k) => { if (typeof toast === 'function') toast(m, k); else console.log(m); };
+  const wibMonth = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
+  const F = { month: wibMonth(), data: null, loading: false, err: '', sel: new Set(), pick: {}, filt: 'SIAP', pt: 'ALL', q: '', results: {}, sending: false, tries: 0, root: null };
+
+  const DB_ST = {
+    KOSONG: ['Siap tulis', 'ok', 'FP di Ascend masih kosong, PO cocok'],
+    SUDAH_SAMA: ['Sudah sama', 'mute', 'FP di Ascend sudah sama dengan HTML'],
+    FP_TERISI_BEDA: ['FP beda', 'bad', 'FP di Ascend sudah terisi nomor lain'],
+    PO_TIDAK_COCOK: ['PO beda', 'bad', 'No PO di Ascend tidak sama dengan HTML'],
+    NOT_FOUND: ['PI tidak ada', 'bad', 'No PI tidak ditemukan di AP_Purchases'],
+    PI_DOBEL: ['PI dobel', 'bad', 'No PI muncul lebih dari 1 kali di AP_Purchases'],
+    DB_BELUM_DIIZINKAN: ['DB belum diizinkan', 'warn', 'Akun SQL n8n belum punya akses ke database PT ini'],
+    ERROR_DB: ['Error DB', 'bad', 'Query ke database live gagal'],
+    BELUM_DICEK: ['Belum dicek', 'warn', 'Belum ada hasil dari database']
+  };
+  const HTML_ST = { OK: ['OK', 'ok'], PERLU_CEK: ['Perlu cek', 'warn'], NO_FP: ['Tanpa FP', 'mute'] };
+  const FILTERS = [
+    ['SIAP', 'Siap tulis', r => r.db_status === 'KOSONG' && fpOf(r)],
+    ['CEK', 'Perlu cek (HTML)', r => r.html_status === 'PERLU_CEK'],
+    ['SAMA', 'Sudah sama', r => r.db_status === 'SUDAH_SAMA'],
+    ['BEDA', 'FP / PO beda', r => ['FP_TERISI_BEDA', 'PO_TIDAK_COCOK', 'PI_DOBEL', 'NOT_FOUND'].includes(r.db_status)],
+    ['NOFP', 'Tanpa FP', r => r.html_status === 'NO_FP'],
+    ['IZIN', 'DB belum diizinkan', r => r.db_status === 'DB_BELUM_DIIZINKAN'],
+    ['ALL', 'Semua', () => true]
+  ];
+
+  const key = r => r.pt + '|' + r.pi;
+  function fpOf(r) { return F.pick[key(r)] || r.fp || ''; }
+  function dateOf(r) { const f = fpOf(r); return f === r.fp ? (r.fp_date || '') : ((F.data && F.data.cand_dates || {})[f] || ''); }
+  function canSend(r) { return r.pi && r.db_status === 'KOSONG' && /^\d{17}$/.test(fpOf(r)) && !!dateOf(r) && !F.results[key(r)]; }
+  function rows() { return (F.data && F.data.rows) || []; }
+  function view() {
+    const f = (FILTERS.find(x => x[0] === F.filt) || FILTERS[FILTERS.length - 1])[2];
+    const q = F.q.trim().toUpperCase();
+    return rows().filter(r => (F.pt === 'ALL' || r.pt === F.pt) && f(r) &&
+      (!q || [r.pi, r.po, r.db_po, r.fp, fpOf(r), (r.files || []).join(' ')].join(' ').toUpperCase().includes(q)))
+      .sort((a, b) => (a.pt + a.po + a.pi).localeCompare(b.pt + b.po + b.pi));
+  }
+  function range() {
+    const [y, m] = F.month.split('-').map(Number);
+    const to = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
+    return { from: `${F.month}-01`, to };
+  }
+
+  async function load(force) {
+    if (F.loading) return;
+    F.loading = true; F.err = ''; if (force) F.tries = 0; paint();
+    try {
+      const { from, to } = range();
+      const res = await fetch(`${API()}?from=${from}&to=${to}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      const txt = await res.text();
+      let j; try { j = JSON.parse(txt); } catch (x) { throw new Error(`Respon bukan JSON (HTTP ${res.status})`); }
+      if (!res.ok || !j.ok) throw new Error(j.error || `HTTP ${res.status}`);
+      F.data = j;
+      // buang pilihan yang tidak ada lagi
+      const keys = new Set(rows().map(key)); [...F.sel].forEach(k => { if (!keys.has(k)) F.sel.delete(k); });
+      if (j.pending > 0 && F.tries < 10) { F.tries++; F.loading = false; paint(); setTimeout(() => load(false), 1500); return; }
+    } catch (x) { F.err = String(x.message || x); }
+    F.loading = false; paint();
+  }
+
+  async function send() {
+    const pick = rows().filter(r => F.sel.has(key(r)) && canSend(r));
+    if (!pick.length) { say('Belum ada baris yang dicentang.', 'err'); return; }
+    if (!F.data.write_enabled) { say('Tulis ke database live belum diaktifkan di n8n (WRITE_ENABLED=false).', 'err'); return; }
+    const sample = pick.slice(0, 5).map(r => `${r.pi} -> ${fpOf(r)}`).join('\n');
+    if (!confirm(`Tulis ${pick.length} No FP ke database live Ascend?\n\n${sample}${pick.length > 5 ? '\n…' : ''}\n\nFPNo, FPDate dan TaxInvoiceType akan diisi, dan tiap perubahan dicatat di CO_ChangesLog.`)) return;
+    F.sending = true; paint();
+    try {
+      const body = { action: 'apply', user: (window.S && S.user) || 'Tim Tax', items: pick.map(r => ({ pi: r.pi, fp: fpOf(r) })) };
+      const res = await fetch(API(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const txt = await res.text();
+      let j; try { j = JSON.parse(txt); } catch (x) { throw new Error(`Respon bukan JSON (HTTP ${res.status})`); }
+      if (!res.ok || j.ok === false && !j.results) throw new Error(j.error || `HTTP ${res.status}`);
+      for (const x of j.results || []) { const r = rows().find(y => y.pi === x.pi); if (r) F.results[key(r)] = x; }
+      F.sel.clear();
+      say(`${j.updated || 0} dari ${pick.length} baris ditulis ke Ascend.` + ((j.errors || []).length ? ' Ada error, cek kolom hasil.' : ''), j.updated ? 'ok' : 'err');
+    } catch (x) { say('Gagal kirim: ' + (x.message || x), 'err'); }
+    F.sending = false; paint();
+  }
+
+  function badge(map, k, title) { const v = map[k] || [k || '-', 'mute']; return `<span class="fr-b ${v[1]}" title="${e(title || v[2] || '')}">${e(v[0])}</span>`; }
+  function fileLinks(r) {
+    return (r.fileIds || []).map((id, i) => `<a href="https://drive.google.com/file/d/${encodeURIComponent(id)}/view" target="_blank" rel="noopener" title="${e((r.files || [])[i] || '')}">HTML${(r.fileIds.length > 1) ? ' ' + (i + 1) : ''} ↗</a>`).join(' ');
+  }
+  function fpCell(r) {
+    const c = r.candidates || [];
+    if (r.html_status === 'PERLU_CEK' && c.length > 1 && r.db_status === 'KOSONG') {
+      const cur = fpOf(r);
+      return `<select class="fr-pick" data-fk="${e(key(r))}"><option value="">Pilih FP…</option>${c.map(f => `<option value="${e(f)}" ${f === cur ? 'selected' : ''}>${e(f)}</option>`).join('')}</select>`;
+    }
+    return `<b class="mono">${e(fpOf(r) || '-')}</b>`;
+  }
+  function poCell(r) {
+    const db = String(r.db_po || '');
+    const hit = (r.po_all || []).some(q => db.includes(q));
+    return `<td class="mono">${e((r.po_all || []).join(', ') || '-')}</td><td class="mono ${db && !hit ? 'fr-red' : ''}">${e(db || '-')}</td>`;
+  }
+
+  function stats() {
+    const R = rows(); const c = {};
+    for (const [k, , f] of FILTERS) c[k] = R.filter(f).length;
+    return c;
+  }
+
+  function paint() {
+    if (!F.root) return;
+    const d = F.data, V = view(), c = stats();
+    const pts = [...new Set(rows().map(r => r.pt))].sort();
+    const selN = rows().filter(r => F.sel.has(key(r)) && canSend(r)).length;
+    const sendable = V.filter(canSend);
+    const allOn = sendable.length && sendable.every(r => F.sel.has(key(r)));
+    const dbs = d ? Object.entries(d.dbs || {}).map(([p, db]) => `${p}=${db}`).join(', ') : '';
+    const info = !d ? (F.loading ? 'Memuat data dari Drive dan database live…' : F.err ? '' : 'Belum dimuat.')
+      : `${d.files} file HTML · ${rows().length} PI · dimuat ${e(new Date(d.generated_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }))}` +
+        (d.pending ? ` · <b class="fr-warn">${d.pending} file masih diproses, memuat lagi…</b>` : '') +
+        ` · database dicek: <b>${e(dbs || '-')}</b>`;
+    F.root.innerHTML = `
+<div class="card fr-card">
+  <div class="head2" style="padding:14px 16px 6px"><h3>FP Ascend · Review No FP dari HTML audit</h3>
+    <label class="small">Periode file <input type="month" id="fr-month" value="${e(F.month)}"></label>
+    <button class="btn dark" data-fr="reload" ${F.loading ? 'disabled' : ''}>${F.loading ? 'Memuat…' : '↻ Muat'}</button>
+  </div>
+  <div class="fr-info">${info}${F.err ? `<div class="warnbar bad">Gagal memuat: ${e(F.err)}</div>` : ''}
+    ${d && !d.write_enabled ? `<div class="warnbar">Mode baca saja: tulis ke database live masih dikunci di n8n (WRITE_ENABLED=false). Baris bisa direview, tombol kirim belum aktif.</div>` : ''}
+    ${d && (d.db_errors || []).length ? `<div class="warnbar bad">Error database: ${e(d.db_errors.join('; '))}</div>` : ''}
+  </div>
+  <div class="fr-tools">
+    ${FILTERS.map(([k, l]) => `<button class="tab ${F.filt === k ? 'on' : ''}" data-frf="${k}">${l} <span>${c[k] || 0}</span></button>`).join('')}
+    <select id="fr-pt"><option value="ALL">Semua PT</option>${pts.map(p => `<option ${p === F.pt ? 'selected' : ''}>${e(p)}</option>`).join('')}</select>
+    <input type="search" id="fr-q" placeholder="Cari PI / PO / FP / file" value="${e(F.q)}">
+  </div>
+  <div class="selbar">
+    <b>${selN}</b> baris dicentang
+    <button class="btn dark" data-fr="send" ${!selN || F.sending || !(d && d.write_enabled) ? 'disabled' : ''}>${F.sending ? 'Mengirim…' : 'Kirim ke Ascend'}</button>
+    <button class="btn" data-fr="clr" ${selN ? '' : 'disabled'}>Kosongkan</button>
+    <span class="small" style="margin-left:auto">Yang bisa dicentang: status DB <b>Siap tulis</b> dan No FP + tanggal FP jelas. Baris <b>Perlu cek</b> dibuka dulu file HTML-nya.</span>
+  </div>
+  <div class="tablewrap" style="padding:0 14px 14px">
+  <table class="fr-t"><thead><tr>
+    <th><input type="checkbox" id="fr-all" ${allOn ? 'checked' : ''} ${sendable.length ? '' : 'disabled'} title="Centang semua yang siap tulis di tampilan ini"></th>
+    <th>PT</th><th>No PO (HTML)</th><th>No PO (DB live)</th><th>No PI</th><th>No FP (HTML)</th><th>Tgl FP</th><th>FP di DB live</th><th>HTML</th><th>DB live</th><th>Catatan</th><th>File</th><th>Hasil</th>
+  </tr></thead><tbody>
+  ${V.length ? V.slice(0, 600).map(r => {
+    const k = key(r), ok = canSend(r), res = F.results[k];
+    return `<tr class="${F.sel.has(k) ? 'sel' : ''}">
+      <td><input type="checkbox" data-frk="${e(k)}" ${F.sel.has(k) ? 'checked' : ''} ${ok ? '' : 'disabled'}></td>
+      <td>${e(r.pt)}</td>${poCell(r)}<td class="mono">${e(r.pi || '-')}</td><td>${fpCell(r)}</td>
+      <td>${e(dateOf(r) || '-')}</td>
+      <td class="mono">${e(r.db_fp || '')}${r.db_fp_date ? `<br><small>${e(r.db_fp_date)}</small>` : ''}</td>
+      <td>${badge(HTML_ST, r.html_status, r.note)}</td><td>${badge(DB_ST, r.db_status)}</td>
+      <td class="wrapc small">${e(r.note || '')}</td>
+      <td>${fileLinks(r)}</td>
+      <td>${res ? `<span class="fr-b ${res.status === 'UPDATED' ? 'ok' : 'bad'}" title="${e(res.reason || '')}">${e(res.status)}</span>` : ''}</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="13" class="empty">${F.loading ? 'Memuat…' : 'Tidak ada baris untuk filter ini.'}</td></tr>`}
+  </tbody></table>${V.length > 600 ? `<p class="small">Menampilkan 600 dari ${V.length} baris. Pakai filter / cari.</p>` : ''}</div>
+</div>`;
+  }
+
+  function onClick(ev) {
+    const t = ev.target;
+    const b = t.closest('[data-fr]');
+    if (b) { const a = b.dataset.fr; if (a === 'reload') load(true); else if (a === 'send') send(); else if (a === 'clr') { F.sel.clear(); paint(); } return; }
+    const f = t.closest('[data-frf]'); if (f) { F.filt = f.dataset.frf; paint(); }
+  }
+  function onChange(ev) {
+    const t = ev.target;
+    if (t.id === 'fr-month') { if (/^\d{4}-\d{2}$/.test(t.value)) { F.month = t.value; F.data = null; F.sel.clear(); F.pick = {}; F.results = {}; load(true); } return; }
+    if (t.id === 'fr-pt') { F.pt = t.value; paint(); return; }
+    if (t.id === 'fr-all') { view().filter(canSend).forEach(r => t.checked ? F.sel.add(key(r)) : F.sel.delete(key(r))); paint(); return; }
+    if (t.dataset.frk) { t.checked ? F.sel.add(t.dataset.frk) : F.sel.delete(t.dataset.frk); paint(); return; }
+    if (t.dataset.fk) { if (t.value) F.pick[t.dataset.fk] = t.value; else { delete F.pick[t.dataset.fk]; F.sel.delete(t.dataset.fk); } paint(); }
+  }
+  function onInput(ev) {
+    if (ev.target.id !== 'fr-q') return;
+    F.q = ev.target.value; const pos = ev.target.selectionStart; paint();
+    const n = F.root.querySelector('#fr-q'); n.focus(); n.setSelectionRange(pos, pos);
+  }
+
+  const CSS = `.fr-card .small{font-size:10.5px;color:var(--muted)}
+.fr-info{padding:0 16px 8px;font-size:11.5px;color:var(--plum2)}.fr-info .warnbar{margin:8px 0 0}
+.fr-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:0 14px 10px}.fr-tools input[type=search]{min-width:220px;margin-left:auto}
+.fr-t .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px}.fr-t td a{color:var(--plum);font-weight:600;text-decoration:none;white-space:nowrap}
+.fr-b{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.fr-b.ok{background:#dff3e7;color:var(--ok)}.fr-b.warn{background:#fff3d1;color:var(--warn)}.fr-b.bad{background:#fde3df;color:var(--bad)}.fr-b.mute{background:#eee8ee;color:var(--muted)}
+.fr-red{color:var(--bad);font-weight:600}.fr-warn{color:var(--warn)}.fr-pick{max-width:190px;font-family:ui-monospace,Menlo,Consolas,monospace}
+input[type=month]{font:inherit;font-size:11.5px;color:var(--plum);border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 8px}`;
+
+  window.fprRoot = function () {
+    if (!F.root) {
+      const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+      F.root = document.createElement('div'); F.root.className = 'fr';
+      F.root.addEventListener('click', onClick); F.root.addEventListener('change', onChange); F.root.addEventListener('input', onInput);
+    }
+    return F.root;
+  };
+  window.fprShow = function () { paint(); if (!F.data && !F.loading && !F.err) load(true); };
+  window.FPR = F;
+})();
