@@ -11,7 +11,7 @@
   const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const say = (m, k) => { if (typeof toast === 'function') toast(m, k); else console.log(m); };
   const wibMonth = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
-  const F = { month: wibMonth(), data: null, loading: false, err: '', sel: new Set(), pick: {}, filt: 'SIAP', pt: 'ALL', q: '', results: {}, sending: false, tries: 0, lastPending: -1, root: null };
+  const F = { m1: wibMonth(), m2: wibMonth(), data: null, loading: false, err: '', sel: new Set(), pick: {}, filt: 'SIAP', pt: 'ALL', q: '', results: {}, sending: false, tries: 0, lastPending: -1, root: null };
 
   const DB_ST = {
     KOSONG: ['Siap tulis', 'ok', 'FP di Ascend masih kosong, PO cocok'],
@@ -48,9 +48,9 @@
       .sort((a, b) => (a.pt + a.po + a.pi).localeCompare(b.pt + b.po + b.pi));
   }
   function range() {
-    const [y, m] = F.month.split('-').map(Number);
+    const [y, m] = F.m2.split('-').map(Number);
     const to = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
-    return { from: `${F.month}-01`, to };
+    return { from: `${F.m1}-01`, to };
   }
 
   async function load(force) {
@@ -132,7 +132,8 @@
     F.root.innerHTML = `
 <div class="card fr-card">
   <div class="head2" style="padding:14px 16px 6px"><h3>FP Ascend · Review No FP dari HTML audit</h3>
-    <label class="small">Periode file <input type="month" id="fr-month" value="${e(F.month)}"></label>
+    <label class="small">File diupload dari <input type="month" id="fr-m1" value="${e(F.m1)}"></label>
+    <label class="small">sampai <input type="month" id="fr-m2" value="${e(F.m2)}"></label>
     <button class="btn" data-fr="csv" ${rows().length ? '' : 'disabled'}>Unduh CSV</button>
     <button class="btn dark" data-fr="reload" ${F.loading ? 'disabled' : ''}>${F.loading ? 'Memuat…' : '↻ Muat'}</button>
   </div>
@@ -178,7 +179,7 @@
     const L = [H].concat(rows().map(r => [r.pt, (r.po_all || []).join(' | '), r.db_po || '', r.pi, fpOf(r), dateOf(r), r.db_fp || '', r.html_status, r.db_status, r.note || '', (r.candidates || []).join(' | '), (r.files || []).join(' | ')]));
     const txt = L.map(l => l.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], { type: 'text/csv' }));
-    a.download = `fp-ascend-${F.month}.csv`; a.click();
+    a.download = `fp-ascend-${F.m1}_${F.m2}.csv`; a.click();
   }
   function onClick(ev) {
     const t = ev.target;
@@ -188,7 +189,13 @@
   }
   function onChange(ev) {
     const t = ev.target;
-    if (t.id === 'fr-month') { if (/^\d{4}-\d{2}$/.test(t.value)) { F.month = t.value; F.data = null; F.sel.clear(); F.pick = {}; F.results = {}; load(true); } return; }
+    if (t.id === 'fr-m1' || t.id === 'fr-m2') {
+      if (!/^\d{4}-\d{2}$/.test(t.value)) return;
+      if (t.id === 'fr-m1') F.m1 = t.value; else F.m2 = t.value;
+      if (F.m1 > F.m2) { if (t.id === 'fr-m1') F.m2 = F.m1; else F.m1 = F.m2; }
+      F.data = null; F.sel.clear(); F.pick = {}; F.results = {}; paint();
+      return;
+    }
     if (t.id === 'fr-pt') { F.pt = t.value; paint(); return; }
     if (t.id === 'fr-all') { view().filter(canSend).forEach(r => t.checked ? F.sel.add(key(r)) : F.sel.delete(key(r))); paint(); return; }
     if (t.dataset.frk) { t.checked ? F.sel.add(t.dataset.frk) : F.sel.delete(t.dataset.frk); paint(); return; }
