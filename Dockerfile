@@ -2,5 +2,7 @@
 FROM nginx:1.27-alpine
 ENV N8N_BASE=https://n8.waruna-group.co.id
 COPY deploy/default.conf.template /etc/nginx/templates/default.conf.template
+COPY deploy/10-fp-token-info.sh /docker-entrypoint.d/10-fp-token-info.sh
+RUN chmod 755 /docker-entrypoint.d/10-fp-token-info.sh
 COPY index.html pph.js pph.css fpr.js /usr/share/nginx/html/
 EXPOSE 80

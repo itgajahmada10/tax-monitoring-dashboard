@@ -11,6 +11,13 @@ server {
     add_header Cache-Control "no-cache";
   }
 
+  # Cek token tanpa membukanya: panjang + 2 karakter awal/akhir (dibuat saat container start).
+  location = /api/fp-review-check {
+    default_type application/json;
+    add_header Cache-Control "no-store";
+    alias /tmp/fp-token-info.json;
+  }
+
   # Proxy ke workflow n8n "FP Review API (dashboard)". Token ditambahkan di sini, tidak pernah sampai ke browser.
   location = /api/fp-review {
     limit_except GET POST { deny all; }

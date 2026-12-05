@@ -62,3 +62,6 @@ Alur: halaman **FP Ascend** → `/api/fp-review` (proxy nginx di Coolify, menamb
 5. Untuk menulis: ubah `WRITE_ENABLED: true` di node Router. Untuk PT selain MJS: tambah di `DBS` (mis. `TTP: 'AS_TTP'`) setelah user SQL `beehive` diberi akses ke database tersebut.
 
 Catatan: siapa pun yang bisa membuka dasbor bisa memakai tombol *Kirim ke Ascend* (dasbor belum ada login). Batasi akses lewat jaringan lokal / basic auth Coolify bila perlu.
+
+### Cek token (bila dapat 403 "Authorization data is wrong!")
+Buka `/api/fp-review-check` di dasbor: menampilkan panjang token di container, 2 karakter awal/akhir, dan apakah ada spasi/kutip/`$`/baris baru. Bandingkan dengan Value credential `FP Review Token` di n8n. Token tidak pernah ditampilkan utuh. Setelah mengubah env di Coolify, Redeploy.
