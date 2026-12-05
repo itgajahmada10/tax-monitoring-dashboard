@@ -544,12 +544,13 @@ tr.hd td{background:#f6eef5;font-weight:600;color:var(--plum)}tr.tot td{font-wei
     <button data-page="pph" title="PPh">⌂</button>
     <button data-page="report" title="REPORT">▤</button>
     <button data-page="sktd" title="SKTD">▧</button>
+    <button data-page="fpr" title="FP Ascend">✓</button>
   </aside>
   <main class="main">
     <div class="top">
       <div class="brand"><div class="ic">▣</div><div><h1>Tax Invoice Monitoring</h1><p>Tax invoice &amp; payment tracking</p></div></div>
       <nav class="nav" id="nav">
-        <button data-page="dashboard">Dashboard</button><button data-page="ppn">% PPN</button><button data-page="pph">PPh</button><button data-page="report">REPORT</button><button data-page="sktd">SKTD</button>
+        <button data-page="dashboard">Dashboard</button><button data-page="ppn">% PPN</button><button data-page="pph">PPh</button><button data-page="report">REPORT</button><button data-page="sktd">SKTD</button><button data-page="fpr">FP Ascend</button>
       </nav>
       <div class="hello"><b id="greet">Welcome</b><span id="today"></span></div>
     </div>
@@ -584,6 +585,9 @@ const CONFIG = {
   // Link sistem lain. Isi saat URL tersedia; kosong = tampil "link menyusul".
   CLARA_URL: '',   // PPN KELUARAN (sistem tim Clara)
   SKTD_URL: '',    // SKTD (halaman Purchasing Team: Savina, Oli & Cat)
+  // Review No FP dari HTML audit -> database live Ascend (workflow n8n "FP Review API (dashboard)").
+  // Lewat proxy nginx di Coolify yang menambahkan header token (env FP_REVIEW_TOKEN). Token tidak disimpan di repo.
+  FP_REVIEW_API: '/api/fp-review',
   AUTO_MS: 5 * 60 * 1000,   // muat ulang CSV + status tiap 5 menit
   STATE_MS: 60 * 1000       // muat ulang status aksi tiap 1 menit (cache server 60 dtk)
 };
@@ -898,7 +902,8 @@ function renderChrome() {
     '';
   const isPph = S.page === 'pph';
   // bar info sumber data disembunyikan; hanya muncul bila data gagal dimuat / cache lama / sebagian tab gagal
-  $('#syncBar').hidden = isPph || !(S.err || (S.meta && (S.meta.stale || (S.meta.errors || []).length)));
+  if (S.page === 'fpr') $('#warns').innerHTML = '';
+  $('#syncBar').hidden = isPph || S.page === 'fpr' || !(S.err || (S.meta && (S.meta.stale || (S.meta.errors || []).length)));
   if (isPph) { $('#syncInfo').innerHTML = 'Workflow PPh 3-tier (Pemohon → Team Tax → Head Tax) tersimpan di <b>Report Request PPH</b> (sheet Request PPH); dokumen &amp; Bupot diunggah ke folder Google Drive <b>Request PPH</b>. Data dibaca langsung dari sheet.'; $('#warns').innerHTML = ''; }
   const h = +new Date().toLocaleString('en-US',{timeZone:'Asia/Bangkok',hour:'numeric',hour12:false});
   $('#greet').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
@@ -1713,7 +1718,8 @@ function renderReport() {
 function render() {
   renderChrome();
   const v = $('#view');
-  if (S.page === 'pph') { const nd = pph3Root(); if (v.firstChild !== nd || v.childNodes.length !== 1) { v.innerHTML = ''; v.appendChild(nd); } pph3Render(); pphShow(); }
+  if (S.page === 'fpr') { const nd = fprRoot(); if (v.firstChild !== nd || v.childNodes.length !== 1) { v.innerHTML = ''; v.appendChild(nd); } fprShow(); }
+  else if (S.page === 'pph') { const nd = pph3Root(); if (v.firstChild !== nd || v.childNodes.length !== 1) { v.innerHTML = ''; v.appendChild(nd); } pph3Render(); pphShow(); }
   else v.innerHTML = S.page === 'dashboard' ? renderDashboard() : S.page === 'ppn' ? renderPPN() : S.page === 'report' ? renderReport()
     : `<div class="card"><div class="head2"><h3>SKTD</h3></div></div>` + embedPanel('SKTD', CONFIG.SKTD_URL, 'Purchasing Team (Savina — Oli &amp; Cat)');
   const q = $('#q'); if (q) q.oninput = e => { S.q = e.target.value; const pos = e.target.selectionStart; render(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
@@ -1782,5 +1788,6 @@ load(false).then(() => { setInterval(() => { if (!document.hidden) load(false); 
 </script>
 <!-- Modul PPh (alur TaxDepartment): menggantikan tampilan PPh lama -->
 <script src="pph.js?v=3"></script>
+<script src="fpr.js?v=1"></script>
 </body>
 </html>

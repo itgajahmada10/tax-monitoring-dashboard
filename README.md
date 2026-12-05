@@ -22,6 +22,7 @@ Dasbor statis (satu file `index.html`) untuk memantau faktur pajak. Tanpa build,
   - Bila server tidak bisa dihubungi, data disimpan sementara di peramban (localStorage + IndexedDB) dan dikirim otomatis saat server aktif. Cadangan JSON dan impor dari file salinan TaxDepartment (.html) ada di *Pengaturan*.
 - **REPORT** – Neraca (Aktiva vs Pasiva) dan Laba Rugi sesuai template, data menyusul.
 - **SKTD** – panel link Purchasing Team (`CONFIG.SKTD_URL`), link menyusul.
+- **FP Ascend** – modul `fpr.js`. Review No PO / No PI / No Faktur Pajak dari file HTML audit (folder Drive audit) dibanding `AP_Purchases` di database live Ascend, lalu baris yang dicentang ditulis ke Ascend. Lihat bagian *FP Ascend* di bawah.
 
 ## Sumber data
 - Faktur: CSV publikasi Google Sheet (bisa tertinggal ±5 menit). Muat ulang otomatis tiap 5 menit, cache localStorage. Bar info sumber data (dengan tombol *Muat ulang*) hanya muncul bila data gagal dimuat atau memakai cache lama.
@@ -45,3 +46,19 @@ Edit objek `CONFIG` di `index.html`: `CLARA_URL`, `SKTD_URL`, `ACTION_API`, `CSV
 - **Print/Unduh** hanya membuka PDF; tidak mencatat apa pun.
 - Dashboard & REKAPAN hanya menghitung faktur Credited (Draf + Approved). Tab lama **FP Action** tidak dipakai/dibaca lagi.
 - API GET membaca FP Draf + FP Approved saja (cache 60 dtk, dibuang saat POST). Tidak pernah HTTP 502 (selalu 200 `{ok:false,errors}` atau 400, CORS *).
+
+## FP Ascend (review No FP ke database live)
+Alur: halaman **FP Ascend** → `/api/fp-review` (proxy nginx di Coolify, menambah header token) → workflow n8n **FP Review API (dashboard)** (`/webhook/fp-review-api`).
+
+- **GET** `?from=YYYY-MM-DD&to=YYYY-MM-DD`: n8n membaca file HTML audit di Drive (dibuat pada periode itu), mengambil No PI (baris *Stock In*), No PO dan No FP + tanggal FP, lalu mencocokkan No PI dengan `AP_Purchases.PurchaseNumber` (SELECT saja). File yang sudah diparse disimpan di cache workflow; GET pertama satu bulan bisa lama, halaman memuat ulang sendiri selama `pending > 0`.
+- **POST** `{action:'apply', items:[{pi, fp}]}`: n8n memvalidasi ulang tiap pasangan dari HTML (tanggal FP dan PO diambil dari HTML, bukan dari browser), lalu dalam satu transaksi per database: `UPDATE FPNo, FPDate, TaxInvoiceType (= 3 digit awal FP)` hanya bila FPNo masih kosong / `-`, PO cocok dan PurchaseNumber unik, plus 1 baris `CO_ChangesLog` per perubahan (`PerformedBy='Beehive'`, `Action='UPDATE_FP'`). Maks 50 baris per kirim.
+- Status DB per baris: *Siap tulis* (KOSONG), *Sudah sama*, *FP beda*, *PO beda*, *PI tidak ada*, *PI dobel*, *DB belum diizinkan*. Hanya *Siap tulis* yang bisa dicentang. Baris *Perlu cek* (HTML ambigu) bisa dipilih FP-nya dari dropdown setelah file HTML dibuka.
+
+### Setup (sekali)
+1. **n8n**: buat credential *Header Auth* bernama `FP Review Token`, Name = `X-FP-Token`, Value = token acak panjang (huruf + angka saja). Pasang di node **Webhook GET** dan **Webhook POST** (saat dibuat, n8n memasang credential lain secara otomatis, harus diganti).
+2. **n8n**: node **Cek PI di DB live (SELECT)** dan **Tulis FP ke DB live** pakai credential *Microsoft SQL account Live*; node Drive pakai akun Google Drive yang bisa membaca folder audit.
+3. **n8n**: aktifkan workflow. `WRITE_ENABLED` di node **Router** tetap `false` sampai hasil GET sudah dicek; selama itu halaman hanya baca.
+4. **Coolify**: Build Pack = *Dockerfile*. Environment variable: `FP_REVIEW_TOKEN` = value yang sama dengan langkah 1 (tandai *secret*), `N8N_BASE` = `https://n8.waruna-group.co.id` (default di Dockerfile). Token **tidak** disimpan di repo.
+5. Untuk menulis: ubah `WRITE_ENABLED: true` di node Router. Untuk PT selain MJS: tambah di `DBS` (mis. `TTP: 'AS_TTP'`) setelah user SQL `beehive` diberi akses ke database tersebut.
+
+Catatan: siapa pun yang bisa membuka dasbor bisa memakai tombol *Kirim ke Ascend* (dasbor belum ada login). Batasi akses lewat jaringan lokal / basic auth Coolify bila perlu.

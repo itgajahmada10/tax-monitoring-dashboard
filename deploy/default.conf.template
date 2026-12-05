@@ -1,0 +1,28 @@
+# Dipakai image nginx resmi: ${VAR} diisi dari environment Coolify saat container start (envsubst).
+# Variabel nginx seperti $host tidak disentuh karena bukan environment variable.
+server {
+  listen 80;
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  location / {
+    try_files $uri $uri/ /index.html;
+    add_header Cache-Control "no-cache";
+  }
+
+  # Proxy ke workflow n8n "FP Review API (dashboard)". Token ditambahkan di sini, tidak pernah sampai ke browser.
+  location = /api/fp-review {
+    limit_except GET POST { deny all; }
+    client_max_body_size 64k;
+    proxy_pass ${N8N_BASE}/webhook/fp-review-api;
+    proxy_ssl_server_name on;
+    proxy_set_header X-FP-Token "${FP_REVIEW_TOKEN}";
+    proxy_set_header Cookie "";
+    proxy_set_header Authorization "";
+    proxy_hide_header Access-Control-Allow-Origin;
+    # GET pertama satu bulan bisa lama (unduh ratusan file HTML dari Drive)
+    proxy_read_timeout 300s;
+    proxy_send_timeout 60s;
+  }
+}
