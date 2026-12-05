@@ -131,7 +131,7 @@
     const sendable = V.filter(canSend);
     const allOn = sendable.length && sendable.every(r => F.sel.has(key(r)));
     const dbs = d ? Object.entries(d.dbs || {}).map(([p, db]) => `${p}=${db}`).join(', ') : '';
-    const info = !d ? (F.loading ? 'Memuat data dari Drive dan database live…' : F.err ? '' : 'Belum dimuat.')
+    const info = !d ? (F.loading ? 'Memuat data dari Drive dan database live…' : F.err ? '' : 'Pilih periode file di kanan atas, lalu klik <b>Muat</b>.')
       : `${d.files} file HTML · ${rows().length} PI · dimuat ${e(new Date(d.generated_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }))}` +
         (d.pending ? (F.loading ? ` · <b class="fr-warn">${d.pending} file belum diproses, memuat putaran ${F.tries + 1}…</b>` : ` · <b class="fr-warn">${d.pending} file belum diproses, angka belum lengkap.</b> <button class="btn sm" data-fr="more">Lanjutkan muat</button>`) : '') +
         ` · database dicek: <b>${e(dbs || '-')}</b>`;
@@ -230,6 +230,6 @@ input[type=month]{font:inherit;font-size:11.5px;color:var(--plum);border:1px sol
     }
     return F.root;
   };
-  window.fprShow = function () { paint(); if (!F.data && !F.loading && !F.err) load(true); };
+  window.fprShow = function () { paint(); };  // tidak memuat otomatis: pilih periode dulu, lalu klik Muat
   window.FPR = F;
 })();
