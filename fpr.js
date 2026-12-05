@@ -11,7 +11,7 @@
   const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const say = (m, k) => { if (typeof toast === 'function') toast(m, k); else console.log(m); };
   const wibMonth = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
-  const F = { m1: wibMonth(), m2: wibMonth(), data: null, loading: false, err: '', sel: new Set(), pick: {}, filt: 'SIAP', pt: 'ALL', q: '', results: {}, sending: false, tries: 0, lastPending: -1, root: null };
+  const F = { m1: wibMonth(), m2: wibMonth(), data: null, loading: false, err: '', sel: new Set(), pick: {}, filt: 'SIAP', pt: 'ALL', q: '', results: {}, sending: false, tries: 0, lastPending: -1, timeouts: 0, wait: '', root: null };
 
   const DB_ST = {
     KOSONG: ['Siap tulis', 'ok', 'FP di Ascend masih kosong, PO cocok'],
@@ -55,14 +55,20 @@
 
   async function load(force) {
     if (F.loading) return;
-    F.loading = true; F.err = ''; if (force) { F.tries = 0; F.lastPending = -1; } paint();
+    F.loading = true; F.err = ''; F.wait = ''; if (force) { F.tries = 0; F.lastPending = -1; F.timeouts = 0; } paint();
     try {
       const { from, to } = range();
       const res = await fetch(`${API()}?from=${from}&to=${to}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      // 524/504/502 = batas waktu proxy (Cloudflare ~100 dtk). n8n tetap jalan di belakang dan menyimpan cache,
+      // jadi tunggu sebentar lalu coba lagi (maks 8 kali berturut-turut).
+      if ([502, 504, 524].includes(res.status) && F.timeouts < 8) {
+        F.timeouts++; F.loading = false; F.wait = `Server butuh waktu lama (HTTP ${res.status}), coba lagi otomatis dalam 60 detik (${F.timeouts}/8)…`; paint();
+        setTimeout(() => load(false), 60000); return;
+      }
       const txt = await res.text();
       let j; try { j = JSON.parse(txt); } catch (x) { throw new Error(`HTTP ${res.status}: ${txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)}`); }
       if (!res.ok || !j.ok) throw new Error(j.error || `HTTP ${res.status}`);
-      F.data = j;
+      F.data = j; F.timeouts = 0;
       // buang pilihan yang tidak ada lagi
       const keys = new Set(rows().map(key)); [...F.sel].forEach(k => { if (!keys.has(k)) F.sel.delete(k); });
       // lanjut otomatis selama jumlah file yang belum diproses masih turun
@@ -137,7 +143,7 @@
     <button class="btn" data-fr="csv" ${rows().length ? '' : 'disabled'}>Unduh CSV</button>
     <button class="btn dark" data-fr="reload" ${F.loading ? 'disabled' : ''}>${F.loading ? 'Memuat…' : '↻ Muat'}</button>
   </div>
-  <div class="fr-info">${info}${F.err ? `<div class="warnbar bad">Gagal memuat: ${e(F.err)}</div>` : ''}
+  <div class="fr-info">${info}${F.wait ? `<div class="warnbar">${e(F.wait)}</div>` : ''}${F.err ? `<div class="warnbar bad">Gagal memuat: ${e(F.err)}</div>` : ''}
     ${d && !d.write_enabled ? `<div class="warnbar">Mode baca saja: tulis ke database live masih dikunci di n8n (WRITE_ENABLED=false). Baris bisa direview, tombol kirim belum aktif.</div>` : ''}
     ${d && (d.db_errors || []).length ? `<div class="warnbar bad">Error database: ${e(d.db_errors.join('; '))}</div>` : ''}
   </div>
