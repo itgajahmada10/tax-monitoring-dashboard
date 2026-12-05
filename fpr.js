@@ -11,7 +11,7 @@
   const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const say = (m, k) => { if (typeof toast === 'function') toast(m, k); else console.log(m); };
   const wibMonth = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
-  const F = { month: wibMonth(), data: null, loading: false, err: '', sel: new Set(), pick: {}, filt: 'SIAP', pt: 'ALL', q: '', results: {}, sending: false, tries: 0, root: null };
+  const F = { month: wibMonth(), data: null, loading: false, err: '', sel: new Set(), pick: {}, filt: 'SIAP', pt: 'ALL', q: '', results: {}, sending: false, tries: 0, lastPending: -1, root: null };
 
   const DB_ST = {
     KOSONG: ['Siap tulis', 'ok', 'FP di Ascend masih kosong, PO cocok'],
@@ -55,7 +55,7 @@
 
   async function load(force) {
     if (F.loading) return;
-    F.loading = true; F.err = ''; if (force) F.tries = 0; paint();
+    F.loading = true; F.err = ''; if (force) { F.tries = 0; F.lastPending = -1; } paint();
     try {
       const { from, to } = range();
       const res = await fetch(`${API()}?from=${from}&to=${to}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
@@ -65,7 +65,10 @@
       F.data = j;
       // buang pilihan yang tidak ada lagi
       const keys = new Set(rows().map(key)); [...F.sel].forEach(k => { if (!keys.has(k)) F.sel.delete(k); });
-      if (j.pending > 0 && F.tries < 10) { F.tries++; F.loading = false; paint(); setTimeout(() => load(false), 1500); return; }
+      // lanjut otomatis selama jumlah file yang belum diproses masih turun
+      const progressed = F.lastPending < 0 || j.pending < F.lastPending;
+      F.lastPending = j.pending;
+      if (j.pending > 0 && progressed && F.tries < 60) { F.tries++; F.loading = false; paint(); setTimeout(() => load(false), 1500); return; }
     } catch (x) { F.err = String(x.message || x); }
     F.loading = false; paint();
   }
@@ -124,12 +127,13 @@
     const dbs = d ? Object.entries(d.dbs || {}).map(([p, db]) => `${p}=${db}`).join(', ') : '';
     const info = !d ? (F.loading ? 'Memuat data dari Drive dan database live…' : F.err ? '' : 'Belum dimuat.')
       : `${d.files} file HTML · ${rows().length} PI · dimuat ${e(new Date(d.generated_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }))}` +
-        (d.pending ? ` · <b class="fr-warn">${d.pending} file masih diproses, memuat lagi…</b>` : '') +
+        (d.pending ? (F.loading ? ` · <b class="fr-warn">${d.pending} file belum diproses, memuat putaran ${F.tries + 1}…</b>` : ` · <b class="fr-warn">${d.pending} file belum diproses, angka belum lengkap.</b> <button class="btn sm" data-fr="more">Lanjutkan muat</button>`) : '') +
         ` · database dicek: <b>${e(dbs || '-')}</b>`;
     F.root.innerHTML = `
 <div class="card fr-card">
   <div class="head2" style="padding:14px 16px 6px"><h3>FP Ascend · Review No FP dari HTML audit</h3>
     <label class="small">Periode file <input type="month" id="fr-month" value="${e(F.month)}"></label>
+    <button class="btn" data-fr="csv" ${rows().length ? '' : 'disabled'}>Unduh CSV</button>
     <button class="btn dark" data-fr="reload" ${F.loading ? 'disabled' : ''}>${F.loading ? 'Memuat…' : '↻ Muat'}</button>
   </div>
   <div class="fr-info">${info}${F.err ? `<div class="warnbar bad">Gagal memuat: ${e(F.err)}</div>` : ''}
@@ -169,10 +173,17 @@
 </div>`;
   }
 
+  function csv() {
+    const H = ['PT', 'No PO (HTML)', 'No PO (DB live)', 'No PI', 'No FP (HTML)', 'Tgl FP', 'FP di DB live', 'Status HTML', 'Status DB', 'Catatan', 'Kandidat FP', 'File'];
+    const L = [H].concat(rows().map(r => [r.pt, (r.po_all || []).join(' | '), r.db_po || '', r.pi, fpOf(r), dateOf(r), r.db_fp || '', r.html_status, r.db_status, r.note || '', (r.candidates || []).join(' | '), (r.files || []).join(' | ')]));
+    const txt = L.map(l => l.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], { type: 'text/csv' }));
+    a.download = `fp-ascend-${F.month}.csv`; a.click();
+  }
   function onClick(ev) {
     const t = ev.target;
     const b = t.closest('[data-fr]');
-    if (b) { const a = b.dataset.fr; if (a === 'reload') load(true); else if (a === 'send') send(); else if (a === 'clr') { F.sel.clear(); paint(); } return; }
+    if (b) { const a = b.dataset.fr; if (a === 'reload' || a === 'more') load(true); else if (a === 'csv') csv(); else if (a === 'send') send(); else if (a === 'clr') { F.sel.clear(); paint(); } return; }
     const f = t.closest('[data-frf]'); if (f) { F.filt = f.dataset.frf; paint(); }
   }
   function onChange(ev) {
