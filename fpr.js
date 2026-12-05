@@ -72,9 +72,9 @@
       // buang pilihan yang tidak ada lagi
       const keys = new Set(rows().map(key)); [...F.sel].forEach(k => { if (!keys.has(k)) F.sel.delete(k); });
       // lanjut otomatis selama jumlah file yang belum diproses masih turun
-      const progressed = F.lastPending < 0 || j.pending < F.lastPending;
       F.lastPending = j.pending;
-      if (j.pending > 0 && progressed && F.tries < 60) { F.tries++; F.loading = false; paint(); setTimeout(() => load(false), 1500); return; }
+      // file baru diunduh & dibaca oleh n8n di latar belakang (Jadwal), halaman cukup memuat ulang tiap 60 detik
+      if (j.pending > 0 && F.tries < 120) { F.tries++; F.loading = false; F.wait = `${j.pending} file masih diproses n8n di latar belakang. Data dimuat ulang otomatis tiap 60 detik, halaman boleh ditinggal.`; paint(); setTimeout(() => load(false), 60000); return; }
     } catch (x) { F.err = String(x.message || x); }
     F.loading = false; paint();
   }
