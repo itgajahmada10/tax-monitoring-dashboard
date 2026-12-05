@@ -60,7 +60,7 @@
       const { from, to } = range();
       const res = await fetch(`${API()}?from=${from}&to=${to}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
       const txt = await res.text();
-      let j; try { j = JSON.parse(txt); } catch (x) { throw new Error(`Respon bukan JSON (HTTP ${res.status})`); }
+      let j; try { j = JSON.parse(txt); } catch (x) { throw new Error(`HTTP ${res.status}: ${txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)}`); }
       if (!res.ok || !j.ok) throw new Error(j.error || `HTTP ${res.status}`);
       F.data = j;
       // buang pilihan yang tidak ada lagi
@@ -81,7 +81,7 @@
       const body = { action: 'apply', user: (window.S && S.user) || 'Tim Tax', items: pick.map(r => ({ pi: r.pi, fp: fpOf(r) })) };
       const res = await fetch(API(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const txt = await res.text();
-      let j; try { j = JSON.parse(txt); } catch (x) { throw new Error(`Respon bukan JSON (HTTP ${res.status})`); }
+      let j; try { j = JSON.parse(txt); } catch (x) { throw new Error(`HTTP ${res.status}: ${txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)}`); }
       if (!res.ok || j.ok === false && !j.results) throw new Error(j.error || `HTTP ${res.status}`);
       for (const x of j.results || []) { const r = rows().find(y => y.pi === x.pi); if (r) F.results[key(r)] = x; }
       F.sel.clear();
