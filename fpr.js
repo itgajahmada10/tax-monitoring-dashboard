@@ -11,7 +11,10 @@
   const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const say = (m, k) => { if (typeof toast === 'function') toast(m, k); else console.log(m); };
   const wibMonth = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
-  const F = { m1: wibMonth(), m2: wibMonth(), data: null, loading: false, err: '', sel: new Set(), pick: {}, filt: 'SIAP', pt: 'ALL', q: '', results: {}, sending: false, tries: 0, lastPending: -1, timeouts: 0, wait: '', root: null };
+  // Periode terakhir yang dimuat disimpan di browser, supaya saat tab dibuka lagi langsung memuat periode itu.
+  const SAVE_KEY = 'fpr.period';
+  const saved = (() => { try { const v = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return v && /^\d{4}-\d{2}$/.test(v.m1) && /^\d{4}-\d{2}$/.test(v.m2) ? v : null; } catch (x) { return null; } })();
+  const F = { m1: saved ? saved.m1 : wibMonth(), m2: saved ? saved.m2 : wibMonth(), data: null, loading: false, err: '', sel: new Set(), pick: {}, filt: 'SIAP', pt: 'ALL', q: '', results: {}, sending: false, tries: 0, lastPending: -1, timeouts: 0, wait: '', root: null };
 
   const DB_ST = {
     KOSONG: ['Siap tulis', 'ok', 'FP di Ascend masih kosong, PO cocok'],
@@ -66,15 +69,17 @@
         setTimeout(() => load(false), 60000); return;
       }
       const txt = await res.text();
+      if (!txt.trim()) throw new Error(`n8n tidak mengirim jawaban (HTTP ${res.status}). Biasanya workflow error di tengah jalan, misalnya login Google Drive di n8n putus. Cek eksekusi Error terbaru di n8n.`);
       let j; try { j = JSON.parse(txt); } catch (x) { throw new Error(`HTTP ${res.status}: ${txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)}`); }
       if (!res.ok || !j.ok) throw new Error(j.error || `HTTP ${res.status}`);
       F.data = j; F.timeouts = 0;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify({ m1: F.m1, m2: F.m2 })); } catch (x) { /* abaikan */ }
       // buang pilihan yang tidak ada lagi
       const keys = new Set(rows().map(key)); [...F.sel].forEach(k => { if (!keys.has(k)) F.sel.delete(k); });
       // lanjut otomatis selama jumlah file yang belum diproses masih turun
       F.lastPending = j.pending;
       // file baru diunduh & dibaca oleh n8n di latar belakang (Jadwal), halaman cukup memuat ulang tiap 60 detik
-      if (j.pending > 0 && F.tries < 120) { F.tries++; F.loading = false; F.wait = `${j.pending} file masih diproses n8n di latar belakang. Data dimuat ulang otomatis tiap 60 detik, halaman boleh ditinggal.`; paint(); setTimeout(() => load(false), 60000); return; }
+      if (j.pending > 0 && F.tries < 160) { F.tries++; F.loading = false; F.wait = `${j.pending} file masih diproses n8n di latar belakang. Proses tetap jalan walau halaman ditutup; data di sini dimuat ulang otomatis tiap 3 menit.`; paint(); setTimeout(() => load(false), 180000); return; }
     } catch (x) { F.err = String(x.message || x); }
     F.loading = false; paint();
   }
@@ -230,6 +235,7 @@ input[type=month]{font:inherit;font-size:11.5px;color:var(--plum);border:1px sol
     }
     return F.root;
   };
-  window.fprShow = function () { paint(); };  // tidak memuat otomatis: pilih periode dulu, lalu klik Muat
+  // Belum pernah memuat: tunggu user pilih periode lalu klik Muat. Sudah pernah: langsung muat periode terakhir.
+  window.fprShow = function () { if (saved && !F.data && !F.loading && !F.err) load(true); else paint(); };
   window.FPR = F;
 })();
