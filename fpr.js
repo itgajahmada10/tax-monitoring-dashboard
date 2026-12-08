@@ -92,14 +92,24 @@
     if (!confirm(`Tulis ${pick.length} No FP ke database live Ascend?\n\n${sample}${pick.length > 5 ? '\n…' : ''}\n\nFPNo, FPDate dan TaxInvoiceType akan diisi, dan tiap perubahan dicatat di CO_ChangesLog.`)) return;
     F.sending = true; paint();
     try {
-      const body = { action: 'apply', user: (window.S && S.user) || 'Tim Tax', items: pick.map(r => ({ pi: r.pi, fp: fpOf(r) })) };
-      const res = await fetch(API(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const txt = await res.text();
-      let j; try { j = JSON.parse(txt); } catch (x) { throw new Error(`HTTP ${res.status}: ${txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)}`); }
-      if (!res.ok || j.ok === false && !j.results) throw new Error(j.error || `HTTP ${res.status}`);
-      for (const x of j.results || []) { const r = rows().find(y => y.pi === x.pi); if (r) F.results[key(r)] = x; }
+      // Kirim per 50 baris (batas n8n MAX_APPLY dan batas ukuran request di proxy). Tiap kiriman satu transaksi sendiri.
+      const N = 50, user = (window.S && S.user) || 'Tim Tax';
+      let updated = 0, done = 0, hadErr = false;
+      for (let i = 0; i < pick.length; i += N) {
+        const part = pick.slice(i, i + N);
+        say(`Mengirim ${Math.min(i + N, pick.length)} dari ${pick.length} baris…`, 'ok');
+        const body = { action: 'apply', user, items: part.map(r => ({ pi: r.pi, fp: fpOf(r) })) };
+        const res = await fetch(API(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const txt = await res.text();
+        let j; try { j = JSON.parse(txt); } catch (x) { throw new Error(`HTTP ${res.status}: ${txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)}` + (done ? ` (${updated} baris sebelumnya sudah tertulis)` : '')); }
+        if (!res.ok || j.ok === false && !j.results) throw new Error((j.error || `HTTP ${res.status}`) + (done ? ` (${updated} baris sebelumnya sudah tertulis)` : ''));
+        for (const x of j.results || []) { const r = rows().find(y => y.pi === x.pi); if (r) { F.results[key(r)] = x; F.sel.delete(key(r)); } }
+        updated += j.updated || 0; done += part.length;
+        if ((j.errors || []).length) hadErr = true;
+        paint();
+      }
       F.sel.clear();
-      say(`${j.updated || 0} dari ${pick.length} baris ditulis ke Ascend.` + ((j.errors || []).length ? ' Ada error, cek kolom hasil.' : ''), j.updated ? 'ok' : 'err');
+      say(`${updated} dari ${pick.length} baris ditulis ke Ascend.` + (hadErr ? ' Ada error, cek kolom hasil.' : ''), updated ? 'ok' : 'err');
     } catch (x) { say('Gagal kirim: ' + (x.message || x), 'err'); }
     F.sending = false; paint();
   }
