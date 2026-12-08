@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pph21.css?v=1">
 <style>
 :root{--plum:#5A305A;--plum2:#73507B;--ink:#3b2340;--muted:#8a6f86;--card:rgba(255,255,255,.84);--line:rgba(90,48,90,.12);--ok:#2f8f5b;--warn:#c98a00;--bad:#c0392b}
 *{box-sizing:border-box}
@@ -542,6 +543,7 @@ tr.hd td{background:#f6eef5;font-weight:600;color:var(--plum)}tr.tot td{font-wei
     <button data-page="dashboard" title="Dashboard">▦</button>
     <button data-page="ppn" title="PPN">%</button>
     <button data-page="pph" title="PPh">⌂</button>
+    <button data-page="pph21" title="PPh 21">21</button>
     <button data-page="report" title="REPORT">▤</button>
     <button data-page="sktd" title="SKTD">▧</button>
     <button data-page="fpr" title="FP Ascend">✓</button>
@@ -550,7 +552,7 @@ tr.hd td{background:#f6eef5;font-weight:600;color:var(--plum)}tr.tot td{font-wei
     <div class="top">
       <div class="brand"><div class="ic">▣</div><div><h1>Tax Invoice Monitoring</h1><p>Tax invoice &amp; payment tracking</p></div></div>
       <nav class="nav" id="nav">
-        <button data-page="dashboard">Dashboard</button><button data-page="ppn">% PPN</button><button data-page="pph">PPh</button><button data-page="report">REPORT</button><button data-page="sktd">SKTD</button><button data-page="fpr">FP Ascend</button>
+        <button data-page="dashboard">Dashboard</button><button data-page="ppn">% PPN</button><button data-page="pph">PPh</button><button data-page="pph21">PPh 21</button><button data-page="report">REPORT</button><button data-page="sktd">SKTD</button><button data-page="fpr">FP Ascend</button>
       </nav>
       <div class="hello"><b id="greet">Welcome</b><span id="today"></span></div>
     </div>
@@ -902,8 +904,8 @@ function renderChrome() {
     '';
   const isPph = S.page === 'pph';
   // bar info sumber data disembunyikan; hanya muncul bila data gagal dimuat / cache lama / sebagian tab gagal
-  if (S.page === 'fpr') $('#warns').innerHTML = '';
-  $('#syncBar').hidden = isPph || S.page === 'fpr' || !(S.err || (S.meta && (S.meta.stale || (S.meta.errors || []).length)));
+  if (S.page === 'fpr' || S.page === 'pph21') $('#warns').innerHTML = '';
+  $('#syncBar').hidden = isPph || S.page === 'fpr' || S.page === 'pph21' || !(S.err || (S.meta && (S.meta.stale || (S.meta.errors || []).length)));
   if (isPph) { $('#syncInfo').innerHTML = 'Workflow PPh 3-tier (Pemohon → Team Tax → Head Tax) tersimpan di <b>Report Request PPH</b> (sheet Request PPH); dokumen &amp; Bupot diunggah ke folder Google Drive <b>Request PPH</b>. Data dibaca langsung dari sheet.'; $('#warns').innerHTML = ''; }
   const h = +new Date().toLocaleString('en-US',{timeZone:'Asia/Bangkok',hour:'numeric',hour12:false});
   $('#greet').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
@@ -1719,6 +1721,7 @@ function render() {
   renderChrome();
   const v = $('#view');
   if (S.page === 'fpr') { const nd = fprRoot(); if (v.firstChild !== nd || v.childNodes.length !== 1) { v.innerHTML = ''; v.appendChild(nd); } fprShow(); }
+  else if (S.page === 'pph21') { const nd = pph21Root(); if (v.firstChild !== nd || v.childNodes.length !== 1) { v.innerHTML = ''; v.appendChild(nd); } pph21Show(); }
   else if (S.page === 'pph') { const nd = pph3Root(); if (v.firstChild !== nd || v.childNodes.length !== 1) { v.innerHTML = ''; v.appendChild(nd); } pph3Render(); pphShow(); }
   else v.innerHTML = S.page === 'dashboard' ? renderDashboard() : S.page === 'ppn' ? renderPPN() : S.page === 'report' ? renderReport()
     : `<div class="card"><div class="head2"><h3>SKTD</h3></div></div>` + embedPanel('SKTD', CONFIG.SKTD_URL, 'Purchasing Team (Savina — Oli &amp; Cat)');
@@ -1789,5 +1792,6 @@ load(false).then(() => { setInterval(() => { if (!document.hidden) load(false); 
 <!-- Modul PPh (alur TaxDepartment): menggantikan tampilan PPh lama -->
 <script src="pph.js?v=3"></script>
 <script src="fpr.js?v=8"></script>
+<script src="pph21.js?v=1"></script>
 </body>
 </html>
