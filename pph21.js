@@ -18,7 +18,7 @@ const DEF = {
   merge: MERGE_DEFAULT,
   ptkp: { 'TK/0': 54000000, 'TK/1': 58500000, 'TK/2': 63000000, 'TK/3': 67500000, 'K/0': 58500000, 'K/1': 63000000, 'K/2': 67500000, 'K/3': 72000000 },
   brackets: [[60000000, 5], [250000000, 15], [500000000, 25], [5000000000, 30], [0, 35]], // batas atas 0 = tak terbatas
-  bjRate: 5, bjMaxMonth: 500000
+  bjRate: 5, bjMaxMonth: 500000, src: 'AUTO'
 };
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let CFG = Object.assign(JSON.parse(JSON.stringify(DEF)), ls.get(LSK.cfg, {}));
@@ -76,17 +76,31 @@ const nh = v => String(v ?? '').toLowerCase().replace(/[^a-z0-9/+ ]+/g, ' ').rep
 const KEYS = [['tj_jabatan', /tunjangan jabatan|^tj jabatan/], ['tj_seniority', /seniorit/], ['lembur_additional', /lembur|additional|overtime|premi/], ['pph21_excel', /pph ?21|potongan pph/],
   ['pinjaman', /pinjaman|kasbon|cicilan/], ['payroll', /gaji payroll|take home|\bthp\b|gaji bersih/], ['bank_no', /rekening/], ['bank_jenis', /jenis bank|bank jenis|^bank$/], ['bank_nama', /^bank nama$|atas nama|nama pemilik/],
   ['total', /^total|bruto/], ['tgl_keluar', /keluar|resign/], ['tgl_naik', /naik/], ['tgl_turun', /turun/], ['nik', /^nik\b|ktp/], ['npwp', /npwp/], ['pt', /^pt$|^perusahaan|^entitas/],
-  ['masa', /^masa|^periode/], ['nama', /^nama( karyawan| pegawai| lengkap)?$/], ['agama', /agama/], ['tmk', /^tmk|tanggal masuk|tgl masuk|mulai kerja/], ['jabatan', /^jabatan|^posisi/],
+  ['masa', /^masa|^periode/], ['kategori', /^kategori|^kelompok|^golongan/], ['nama', /^nama( karyawan| pegawai| lengkap)?$/], ['agama', /agama/], ['tmk', /^tmk|tanggal masuk|tgl masuk|mulai kerja/], ['jabatan', /^jabatan|^posisi/],
   ['kapal', /^kapal|vessel/], ['lokasi', /lokasi|penempatan/], ['ptkp', /^status|ptkp/], ['gaji', /^gaji( pokok)?$|^salary|^upah/], ['no', /^no$|^no urut$/]];
 const numV = v => { if (typeof v === 'number') return v; let s = String(v ?? '').replace(/rp/ig, '').replace(/\s/g, ''); if (!s || s === '-') return null; if (/^\(.*\)$/.test(s)) s = '-' + s.slice(1, -1); if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else if (/^-?\d+,\d+$/.test(s)) s = s.replace(',', '.'); else s = s.replace(/,/g, ''); const n = Number(s); return isFinite(n) ? n : null; };
 const dateV = v => { if (v instanceof Date && !isNaN(v)) return ymd(new Date(v.getTime() + 12 * 3600e3)); if (typeof v === 'number' && v > 20000 && v < 80000) return ymd(new Date(Math.round((v - 25569) * 864e5) + 12 * 3600e3)); const s = String(v ?? '').trim(); let m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(s); if (m) return m[3] + '-' + pad2(m[2]) + '-' + pad2(m[1]); m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); if (m) return m[1] + '-' + m[2] + '-' + m[3]; return s ? null : ''; };
 const strV = v => v instanceof Date ? ymd(v) : typeof v === 'number' ? String(Math.round(v)) : String(v ?? '').trim();
-const masaV = v => { if (v instanceof Date) return ymd(v).slice(0, 7); const s = String(v ?? '').trim(); let m = /^(\d{4})[-\/](\d{1,2})/.exec(s); if (m) return m[1] + '-' + pad2(m[2]); m = /^(\d{1,2})[-\/](\d{4})$/.exec(s); if (m) return m[2] + '-' + pad2(m[1]); return s; };
+const MKEY = { januari: 1, jan: 1, februari: 2, feb: 2, pebruari: 2, maret: 3, mar: 3, april: 4, apr: 4, mei: 5, juni: 6, jun: 6, juli: 7, jul: 7, agustus: 8, agu: 8, agt: 8, september: 9, sep: 9, oktober: 10, okt: 10, november: 11, nov: 11, desember: 12, des: 12 };
+const masaV = v => { if (v instanceof Date) return ymd(v).slice(0, 7); const s = String(v ?? '').trim(); let m = /^(\d{4})[-\/](\d{1,2})/.exec(s); if (m) return m[1] + '-' + pad2(m[2]); m = /^(\d{1,2})[-\/](\d{4})$/.exec(s); if (m) return m[2] + '-' + pad2(m[1]); m = /^([a-z]+)\s+(\d{4})$/i.exec(s); if (m && MKEY[m[1].toLowerCase()]) return m[2] + '-' + pad2(MKEY[m[1].toLowerCase()]); return s; };
+const katV = v => { const s = String(v ?? '').toLowerCase(); if (!s.trim()) return ''; if (/crew|abk|awak|pelaut|kapal/.test(s)) return 'CREW'; if (/tetap|pegawai|staff|staf|darat|kantor|karyawan/.test(s)) return 'TETAP'; return null; };
+const ptV = v => String(v ?? '').toUpperCase().replace(/^PT\.?\s*/, '').trim();
+let wb0 = null;
 function parseWorkbook(X, wb, kat, pt, masa) {
+  wb0 = wb;
   const names = wb.SheetNames.filter(n => !/petunjuk|instruksi|readme/i.test(n));
-  const pick = names.find(n => kat === 'CREW' ? /crew|abk|awak/i.test(n) : /tetap|pegawai|staff|darat|kantor/i.test(n)) || (names.length === 1 ? names[0] : names.find(n => /payroll|data|sheet1/i.test(n)) || names[0]);
-  if (!pick) throw new Error('Sheet data tidak ditemukan');
-  const aoa = X.utils.sheet_to_json(wb.Sheets[pick], { header: 1, raw: true, defval: '' });
+  const out = { sheets: [], lines: [], warns: [], skipped: 0 };
+  for (const n of names) {
+    const aoa0 = X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' });
+    if (!aoa0.slice(0, 30).some(r => (r || []).map(nh).some(x => /^nama\b/.test(x)) && (r || []).map(nh).some(x => /gaji|salary|upah/.test(x)))) continue;
+    const r = parseSheet(aoa0, n, kat, pt, masa, out); out.sheets.push(n); out.lines.push(...r.lines); out.warns.push(...r.warns); out.skipped += r.skipped;
+  }
+  if (!out.sheets.length) throw new Error('Header (kolom Nama & Gaji) tidak ditemukan di file');
+  if (!out.lines.length) throw new Error('Tidak ada baris karyawan yang valid di sheet "' + out.sheets.join(', ') + '"' + (out.warns.length ? ': ' + out.warns[0] : ''));
+  out.sheet = out.sheets.join(', ');
+  return out;
+}
+function parseSheet(aoa, pick, kat, pt, masa) {
   let hr = -1; for (let i = 0; i < Math.min(aoa.length, 30); i++) { const r = (aoa[i] || []).map(nh); if (r.some(x => /^nama\b/.test(x)) && r.some(x => /gaji|salary|upah/.test(x))) { hr = i; break; } }
   if (hr < 0) throw new Error('Header (kolom Nama & Gaji) tidak ditemukan di sheet "' + pick + '"');
   const top = (aoa[hr] || []).map(nh), sub = (aoa[hr + 1] || []).map(nh);
@@ -98,21 +112,28 @@ function parseWorkbook(X, wb, kat, pt, masa) {
     if (k) map[k] = c;
   }
   const g = (row, k) => k in map ? row[map[k]] : '';
+  const sheetKat = katV(pick) || kat; const multi = wb0.SheetNames.filter(n => !/petunjuk|instruksi|readme/i.test(n)).length > 1;
   const warns = [], lines = []; let skipped = 0;
   for (let i = hr + (hasSub ? 2 : 1); i < aoa.length; i++) {
     const row = aoa[i] || []; if (!row.some(v => String(v ?? '').trim() !== '')) continue;
     const ln = i + 1, nama = strV(g(row, 'nama')), noC = strV(g(row, 'no'));
     if (/^(sub ?total|total|jumlah|grand)/i.test(nama) || /^(sub ?total|total|jumlah|grand)/i.test(noC) || (!nama && row.some(v => /total|jumlah/i.test(String(v))))) { skipped++; continue; }
-    if (!nama) { warns.push(`Baris ${ln}: Nama kosong — dilewati`); skipped++; continue; }
-    const rpt = strV(g(row, 'pt')).toUpperCase();
-    if (rpt && rpt !== pt) { warns.push(`Baris ${ln} (${nama}): PT "${rpt}" ≠ ${pt} — dilewati`); skipped++; continue; }
-    const rm = 'masa' in map ? masaV(g(row, 'masa')) : '';
-    if (rm && rm !== masa) { warns.push(`Baris ${ln} (${nama}): masa ${rm} ≠ ${masa} — dilewati`); skipped++; continue; }
+    if (!nama) { warns.push(`Baris ${ln}${multi ? ' [' + pick + ']' : ''}: Nama kosong — dilewati`); skipped++; continue; }
+    const pre = `Baris ${ln} (${nama})${multi ? ' [' + pick + ']' : ''}`;
+    const rpt = ptV(strV(g(row, 'pt'))); const rPt = rpt || pt;
+    if (!rPt) { warns.push(`${pre}: PT kosong dan PT tujuan belum dipilih — dilewati`); skipped++; continue; }
+    if (!PTS21.includes(rPt)) { warns.push(`${pre}: PT "${rpt}" tidak dikenal (AMT/GMI/MJS/TTP/WNS/WSI) — dilewati`); skipped++; continue; }
+    const rm = 'masa' in map ? masaV(g(row, 'masa')) : ''; let rMasa = rm || masa;
+    if (rm && !/^\d{4}-(0[1-9]|1[0-2])$/.test(rm)) { warns.push(`${pre}: Masa "${strV(g(row, 'masa'))}" tidak terbaca — dilewati`); skipped++; continue; }
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(rMasa)) { warns.push(`${pre}: Masa kosong dan masa belum dipilih — dilewati`); skipped++; continue; }
+    const rk = 'kategori' in map ? katV(g(row, 'kategori')) : '';
+    if (rk === null) { warns.push(`${pre}: Kategori "${strV(g(row, 'kategori'))}" tidak dikenal (Pegawai Tetap / Crew) — dilewati`); skipped++; continue; }
+    const rKat = rk || sheetKat;
     const ptkp = normPtkp(g(row, 'ptkp'));
-    if (!ptkp) { warns.push(`Baris ${ln} (${nama}): status PTKP "${strV(g(row, 'ptkp')) || '—'}" tidak valid (wajib TK/0–K/3) — dilewati`); skipped++; continue; }
+    if (!ptkp) { warns.push(`${pre}: status PTKP "${strV(g(row, 'ptkp')) || '—'}" tidak valid (wajib TK/0–K/3) — dilewati`); skipped++; continue; }
     const gaji = numV(g(row, 'gaji'));
-    if (!gaji) { warns.push(`Baris ${ln} (${nama}): Gaji kosong / 0 — dilewati`); skipped++; continue; }
-    const o = { ln, nama, nik: strV(g(row, 'nik')).replace(/\s/g, ''), npwp: strV(g(row, 'npwp')), agama: strV(g(row, 'agama')), jabatan: strV(g(row, 'jabatan')), kapal: strV(g(row, 'kapal')), lokasi: strV(g(row, 'lokasi')), ptkp,
+    if (!gaji) { warns.push(`${pre}: Gaji kosong / 0 — dilewati`); skipped++; continue; }
+    const o = { ln, sheet: pick, r_pt: rPt, r_masa: rMasa, r_kat: rKat, nama, nik: strV(g(row, 'nik')).replace(/\s/g, ''), npwp: strV(g(row, 'npwp')), agama: strV(g(row, 'agama')), jabatan: strV(g(row, 'jabatan')), kapal: strV(g(row, 'kapal')), lokasi: strV(g(row, 'lokasi')), ptkp,
       gaji, tj_jabatan: numV(g(row, 'tj_jabatan')) || 0, tj_seniority: numV(g(row, 'tj_seniority')) || 0, lembur_additional: numV(g(row, 'lembur_additional')) || 0, pinjaman: numV(g(row, 'pinjaman')) || 0,
       pph21_excel: numV(g(row, 'pph21_excel')), bank_no: strV(g(row, 'bank_no')).replace(/\.0+$/, ''), bank_nama: strV(g(row, 'bank_nama')), bank_jenis: strV(g(row, 'bank_jenis')), _w: [] };
     for (const [k, lbl] of [['tmk', 'TMK'], ['tgl_keluar', 'Tanggal keluar'], ['tgl_naik', 'Tgl naik kapal'], ['tgl_turun', 'Tgl turun kapal']]) { const d = dateV(g(row, k)); if (d === null) { o._w.push(`${lbl} "${strV(g(row, k))}" tidak terbaca`); o[k] = ''; } else o[k] = d; }
@@ -120,17 +141,16 @@ function parseWorkbook(X, wb, kat, pt, masa) {
     else if (!/^\d{16}$/.test(o.nik)) o._w.push(o.nik ? 'NIK bukan 16 digit' : 'NIK kosong');
     const tot = numV(g(row, 'total')); const sumT = o.gaji + o.tj_jabatan + o.tj_seniority + o.lembur_additional;
     if (tot != null && Math.abs(tot - sumT) > 1) o._w.push(`Total di Excel ${nf(tot)} ≠ Gaji + Tunjangan${o.lembur_additional ? ' + Lembur' : ''} ${nf(sumT)} — dihitung ulang`);
-    o._w.forEach(w => warns.push(`Baris ${ln} (${nama}): ${w}`));
+    o._w.forEach(w => warns.push(`${pre}: ${w}`));
     lines.push(o);
   }
-  if (!lines.length) throw new Error('Tidak ada baris karyawan yang valid di sheet "' + pick + '"' + (warns.length ? ': ' + warns[0] : ''));
-  return { sheet: pick, lines, warns, skipped, cols: Object.keys(map) };
+  return { lines, warns, skipped };
 }
 function mergeLines(lines) {
   if (CFG.merge !== 'ORANG') return lines.map(x => Object.assign({}, x, { _rows: 1 }));
   const by = new Map();
   for (const x of lines) {
-    const k = /^\d{16}$/.test(x.nik) ? 'NIK:' + x.nik : 'NAMA:' + x.nama.toUpperCase().replace(/\s+/g, ' ');
+    const k = [x.r_pt, x.r_masa, x.r_kat].join('|') + '|' + (/^\d{16}$/.test(x.nik) ? 'NIK:' + x.nik : 'NAMA:' + x.nama.toUpperCase().replace(/\s+/g, ' '));
     const o = by.get(k);
     if (!o) { by.set(k, Object.assign({}, x, { _rows: 1, _kapal: x.kapal ? [x.kapal] : [] })); continue; }
     o._rows++; ['gaji', 'tj_jabatan', 'tj_seniority', 'lembur_additional', 'pinjaman'].forEach(f => { o[f] = N(o[f]) + N(x[f]); });
@@ -143,7 +163,13 @@ function mergeLines(lines) {
   return [...by.values()].map(o => { o.kapal = o._kapal.join(' / '); if (o._rows > 1) o._w.push(`${o._rows} baris digabung (pindah kapal: ${o.kapal || '-'})`); return o; });
 }
 function buildPersons(parsed, masa, mode) {
-  return mergeLines(parsed.lines).map(x => { const c = hitung(x, masa); const p = Object.assign(x, c); p._w = (x._w || []).concat(c._w); return finalize(p, mode); });
+  return mergeLines(parsed.lines).map(x => { const w0 = (x._w || []).slice(); const c = hitung(x, x.r_masa || masa); const p = Object.assign(x, c); p._w = w0.concat(c._w); return finalize(p, mode); });
+}
+function splitBatches(persons, lines) {
+  const m = new Map();
+  for (const p of persons) { const k = [p.r_pt, p.r_masa, p.r_kat].join('|'); if (!m.has(k)) m.set(k, { key: k, pt: p.r_pt, masa: p.r_masa, kat: p.r_kat, persons: [], rows: 0 }); m.get(k).persons.push(p); }
+  for (const l of lines) { const b = m.get([l.r_pt, l.r_masa, l.r_kat].join('|')); if (b) b.rows++; }
+  return [...m.values()].sort((a, b) => (a.pt + a.masa + a.kat).localeCompare(b.pt + b.masa + b.kat));
 }
 
 /* ---------- API ---------- */
@@ -239,6 +265,7 @@ function viewUpload() {
 function viewSet() {
   return `<div class="p21-card"><h3>Pengaturan perhitungan</h3><p class="p21-sub">Disimpan di peramban ini dan dipakai saat import berikutnya (data yang sudah tersimpan tidak dihitung ulang).</p>
     <div class="p21-set"><section><h4>Crew pindah kapal di masa yang sama</h4><label><input type="radio" name="p21-merge" value="ORANG" ${CFG.merge === 'ORANG' ? 'checked' : ''}> Digabung per orang (NIK, cadangan nama)</label><label><input type="radio" name="p21-merge" value="KAPAL" ${CFG.merge !== 'ORANG' ? 'checked' : ''}> Dihitung per kapal (per baris)</label>
+    <h4>Sumber PPh 21 (default saat import)</h4><label><input type="radio" name="p21-src" value="AUTO" ${CFG.src !== 'EXCEL' ? 'checked' : ''}> AUTO · hitung dengan rumus</label><label><input type="radio" name="p21-src" value="EXCEL" ${CFG.src === 'EXCEL' ? 'checked' : ''}> EXCEL · pakai nilai PPh 21 di file (bila kosong: rumus)</label>
     <h4>Biaya jabatan</h4><label class="p21-in">Tarif (%) <input type="number" step="0.01" data-p21-cfg="bjRate" value="${CFG.bjRate}"></label><label class="p21-in">Maks per bulan kerja (Rp) <input type="number" data-p21-cfg="bjMaxMonth" value="${CFG.bjMaxMonth}"></label></section>
     <section><h4>PTKP setahun (Rp)</h4>${Object.keys(DEF.ptkp).map(k => `<label class="p21-in">${k} <input type="number" data-p21-ptkp="${k}" value="${CFG.ptkp[k]}"></label>`).join('')}</section>
     <section><h4>Tarif Pasal 17</h4>${CFG.brackets.map(([lim, r], i) => `<label class="p21-in">Lapisan ${i + 1}: s.d. <input type="number" data-p21-br="${i}" data-p21-brk="0" value="${lim}" title="0 = tak terbatas"> tarif % <input type="number" step="0.01" class="sm" data-p21-br="${i}" data-p21-brk="1" value="${r}"></label>`).join('')}<small>Batas 0 = tak terbatas.</small></section></div>
@@ -246,64 +273,121 @@ function viewSet() {
 }
 
 /* ---------- modal ---------- */
-function open(html, wide) { const b = q('#p21-mbox'); b.className = 'p21-mbox' + (wide ? ' wide' : ''); b.innerHTML = html; q('#p21-modal').classList.add('on'); }
+function open(html, wide) { const b = q('#p21-mbox'); b.className = 'p21-mbox' + (wide ? ' ' + (wide === true ? 'wide' : wide) : ''); b.innerHTML = html; q('#p21-modal').classList.add('on'); }
 function close() { q('#p21-modal').classList.remove('on'); q('#p21-mbox').innerHTML = ''; P.imp = null; P.modal = null; }
 const nameField = id => `<label class="p21-lb" for="${id}">Nama Anda (wajib) <b>*</b></label><input class="p21-inp" id="${id}" maxlength="80" placeholder="Ketik nama Anda" value="${H(myName())}">`;
 const takeName = id => { const v = (q('#' + id) || {}).value || ''; const n = v.trim(); if (!n) { msg('Nama Anda wajib diisi', 'err'); return ''; } ls.set(LSK.name, n); return n; };
 
+function masaChoices() {
+  const c = curMasa(); let y = +c.slice(0, 4), m = +c.slice(5, 7) + 1; if (m > 12) { m = 1; y++; }
+  const out = []; for (let i = 0; i < 26; i++) { out.push(y + '-' + pad2(m)); m--; if (m < 1) { m = 12; y--; } }
+  return out;
+}
+const batchLbl = b => `${b.pt} · ${masaL(b.masa)} · ${KATL[b.kat] || b.kat}`;
+const UP_ICON = `<svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1 .5 7.96"/><path d="M12 12v8"/><path d="M9 15l3-3 3 3"/></svg>`;
+const FILE_ICON = `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg>`;
 function openImport() {
   const pt = P.pt !== 'ALL' ? P.pt : '', masa = P.masa !== 'all' ? P.masa : curMasa();
-  P.imp = { pt, masa, kat: P.tab === 'CREW' ? 'CREW' : 'TETAP', mode: 'AUTO', file: null, parsed: null, persons: null, err: '' };
+  P.imp = { pt, masa, kat: P.tab === 'CREW' ? 'CREW' : 'TETAP', mode: CFG.src === 'EXCEL' ? 'EXCEL' : 'AUTO', file: null, parsed: null, persons: null, batches: [], err: '', note: '', showNote: false, editName: false, drag: false };
   drawImport();
 }
+function captureImp() {
+  const I = P.imp; if (!I) return;
+  const nt = q('#p21-inote'); if (nt) I.note = nt.value || '';
+  const nm = q('#p21-uname'); if (nm && nm.value.trim()) ls.set(LSK.name, nm.value.trim());
+}
 function drawImport() {
-  const I = P.imp; const ps = I.persons;
+  const I = P.imp; if (!I) return;
+  const st = q('#p21-mbox .p21-mb'); const scroll = st ? st.scrollTop : 0;
+  const ps = I.persons, bs = I.batches || [];
+  const allWarns = ps ? I.parsed.warns.concat(ps.flatMap(p => (p._w || []).filter(w => !I.parsed.warns.some(x => x.endsWith(': ' + w))).map(w => `${p.nama}: ${w}`))) : []; const warnCount = allWarns.length;
   const t = ps ? tot(ps.map(p => ({ bruto_bulan: p.bruto_bulan, pph21_final: p.pph21_final, gaji_payroll: p.gaji_payroll }))) : null;
-  const warns = ps ? I.parsed.warns.length + ps.filter(p => p._w.some(w => /digabung|PTKP berbeda|bulan kerja|TMK setelah|keluar sebelum/.test(w))).length : 0;
-  const prev = ps ? `<div class="p21-pv"><div class="p21-pvh"><b>${ps.length} orang</b> dari ${I.parsed.lines.length} baris (sheet "${H(I.parsed.sheet)}")${I.parsed.skipped ? ` · ${I.parsed.skipped} baris dilewati` : ''} · bruto ${rp(t.bruto)} · PPh 21 ${rp(t.pph)}</div>
-    ${I.parsed.warns.length ? `<details class="p21-warn" open><summary>${I.parsed.warns.length} peringatan</summary><ul>${I.parsed.warns.slice(0, 200).map(w => `<li>${H(w)}</li>`).join('')}</ul></details>` : '<div class="p21-ok">Tidak ada peringatan.</div>'}
-    <div class="p21-tw sm"><table class="p21-t"><thead><tr><th>Nama</th><th>NIK</th><th>${I.kat === 'CREW' ? 'Kapal' : 'Jabatan'}</th><th>PTKP</th><th class="r">Bln kerja</th><th class="r">Bruto</th><th class="r">PPh rumus</th><th class="r">PPh Excel</th><th class="r">Selisih</th><th class="r">PPh final</th></tr></thead><tbody>
-    ${ps.slice(0, 100).map(p => { const ex = p.pph21_excel == null ? null : N(p.pph21_excel); return `<tr title="${H(p._w.join('; '))}"><td>${H(p.nama)}${p._w.length ? ' <span class="p21-wi">!</span>' : ''}</td><td>${H(p.nik)}</td><td>${H(I.kat === 'CREW' ? p.kapal : p.jabatan)}</td><td>${H(p.ptkp)}</td><td class="r">${p.bulan_kerja}</td><td class="r">${nf(p.bruto_bulan)}</td><td class="r">${nf(p.pph21_hitung)}</td><td class="r">${ex == null ? '-' : nf(ex)}</td><td class="r ${ex != null && ex !== p.pph21_hitung ? 'p21-diff' : ''}">${ex == null ? '-' : nf(p.pph21_hitung - ex)}</td><td class="r"><b>${nf(p.pph21_final)}</b> ${modeB(p.mode)}</td></tr>`; }).join('')}</tbody></table></div>${ps.length > 100 ? `<small>Menampilkan 100 dari ${ps.length} orang.</small>` : ''}</div>` : '';
-  open(`<div class="p21-mh"><h3>Import Excel payroll · ${KATL[I.kat]}</h3><button class="p21-x" data-p21="close" aria-label="Tutup">×</button></div>
-    <div class="p21-grid"><div><label class="p21-lb" for="p21-ipt">PT <b>*</b></label><select class="p21-inp" id="p21-ipt"><option value="">Pilih PT</option>${PTS21.map(p => `<option ${p === I.pt ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
-    <div><label class="p21-lb" for="p21-imasa">Masa <b>*</b></label><input class="p21-inp" type="month" id="p21-imasa" value="${H(I.masa)}"></div>
-    <div><label class="p21-lb" for="p21-ikat">Kategori</label><select class="p21-inp" id="p21-ikat"><option value="TETAP" ${I.kat === 'TETAP' ? 'selected' : ''}>Pegawai Tetap</option><option value="CREW" ${I.kat === 'CREW' ? 'selected' : ''}>Crew</option></select></div>
-    <div><label class="p21-lb" for="p21-imode">Sumber PPh 21</label><select class="p21-inp" id="p21-imode"><option value="AUTO" ${I.mode === 'AUTO' ? 'selected' : ''}>AUTO · hitung rumus</option><option value="EXCEL" ${I.mode === 'EXCEL' ? 'selected' : ''}>EXCEL · pakai nilai di file</option></select></div>
-    <div>${nameField('p21-iname')}</div>
-    <div><label class="p21-lb" for="p21-ifile">File Excel / CSV <b>*</b></label><input class="p21-inp" type="file" id="p21-ifile" accept=".xlsx,.xls,.csv">${I.file ? `<small>${H(I.file.name)}</small>` : ''}</div></div>
-    <label class="p21-lb" for="p21-inote">Catatan (opsional)</label><input class="p21-inp" id="p21-inote" maxlength="300" value="${H(I.note || '')}">
-    ${I.err ? `<div class="p21-err">${H(I.err)}</div>` : ''}${prev}
-    <div class="p21-foot"><a class="btn" href="assets/template-pph21.xlsx?v=1" download="Template Import PPh 21.xlsx">⬇ Template</a><span class="grow"></span><button class="btn" data-p21="close">Batal</button><button class="btn dark" data-p21="impsave" ${ps && !P.busy ? '' : 'disabled'}>${P.busy ? 'Menyimpan…' : 'Simpan ke Sheet'}</button></div>`, true);
+  const masas = masaChoices(); if (I.masa && !masas.includes(I.masa)) masas.unshift(I.masa);
+  const name = myName();
+  const zone = !I.file ? `<div class="p21-dz ${I.drag ? 'over' : ''}" id="p21-dz" tabindex="0" role="button" aria-label="Pilih file Excel"><div class="p21-dzic">${UP_ICON}</div><b>Tarik &amp; lepas file Excel di sini</b><span>atau klik untuk memilih file (.xlsx, .xls, .csv)</span></div>`
+    : `<div class="p21-dz has ${I.drag ? 'over' : ''}" id="p21-dz"><div class="p21-dzfile"><div class="p21-dzic">${FILE_ICON}</div><div class="p21-dzinfo"><b title="${H(I.file.name)}">${H(I.file.name)}</b><small>${(I.file.size / 1024).toFixed(1)} KB · <a href="#" data-p21="changefile">ganti file</a></small></div>
+      ${ps ? `<div class="p21-dzsum"><div><span>Jumlah orang</span><b>${nf(ps.length)}</b></div><div><span>Total bruto</span><b>${rp(t.bruto)}</b></div><div><span>Total PPh 21</span><b>${rp(t.pph)}</b></div><div><span>Peringatan</span><b class="${warnCount ? 'p21-diff' : ''}">${nf(warnCount)}</b></div></div>` : I.err ? '' : '<small>Membaca file…</small>'}</div></div>`;
+  const batchBox = bs.length ? `<div class="p21-batches"><div class="p21-bh">${bs.length} kelompok disimpan (PT · masa · kategori)</div>${bs.map(b => { const tb = tot(b.persons); return `<div class="p21-batch"><b>${H(batchLbl(b))}:</b> ${b.persons.length} orang <small>· bruto ${rp(tb.bruto)} · PPh 21 ${rp(tb.pph)}</small>${b.state ? `<em class="${b.state}">${H(b.stateText || '')}</em>` : ''}</div>`; }).join('')}</div>` : '';
+  const all = bs.flatMap(b => b.persons.map(p => [b, p]));
+  const prev = ps ? `<div class="p21-pv">${batchBox}
+    <div class="p21-pvh"><b>${ps.length} orang</b> dari ${I.parsed.lines.length} baris (sheet "${H(I.parsed.sheet)}")${I.parsed.skipped ? ` · ${I.parsed.skipped} baris dilewati` : ''} · sumber PPh 21: <b>${I.mode}</b></div>
+    ${warnCount ? `<details class="p21-warn"><summary>${warnCount} peringatan</summary><ul>${allWarns.slice(0, 200).map(w => `<li>${H(w)}</li>`).join('')}</ul></details>` : '<div class="p21-ok">Tidak ada peringatan.</div>'}
+    <div class="p21-tw sm"><table class="p21-t"><thead><tr><th>PT · Masa · Kategori</th><th>Nama</th><th>NIK</th><th>Jabatan / Kapal</th><th>PTKP</th><th class="r">Bln kerja</th><th class="r">Bruto</th><th class="r">PPh rumus</th><th class="r">PPh Excel</th><th class="r">Selisih</th><th class="r">PPh final</th></tr></thead><tbody>
+    ${all.slice(0, 200).map(([b, p]) => { const ex = p.pph21_excel == null ? null : N(p.pph21_excel); return `<tr title="${H(p._w.join('; '))}"><td class="p21-bk">${H(batchLbl(b))}</td><td>${H(p.nama)}${p._w.length ? ' <span class="p21-wi">!</span>' : ''}</td><td>${H(p.nik)}</td><td>${H(p.r_kat === 'CREW' ? p.kapal : p.jabatan)}</td><td>${H(p.ptkp)}</td><td class="r">${p.bulan_kerja}</td><td class="r">${nf(p.bruto_bulan)}</td><td class="r">${nf(p.pph21_hitung)}</td><td class="r">${ex == null ? '-' : nf(ex)}</td><td class="r ${ex != null && ex !== p.pph21_hitung ? 'p21-diff' : ''}">${ex == null ? '-' : nf(p.pph21_hitung - ex)}</td><td class="r"><b>${nf(p.pph21_final)}</b> ${modeB(p.mode)}</td></tr>`; }).join('')}</tbody></table></div>${all.length > 200 ? `<small>Menampilkan 200 dari ${all.length} orang.</small>` : ''}</div>` : '';
+  const uploader = (!name || I.editName) ? `<span class="p21-upl">Diupload oleh: <input class="p21-inp p21-uname" id="p21-uname" maxlength="80" placeholder="Ketik nama Anda" value="${H(name)}"><button class="btn sm" data-p21="savename">OK</button></span>`
+    : `<span class="p21-upl">Diupload oleh: <b>${H(name)}</b> <a href="#" data-p21="editname">(ganti)</a></span>`;
+  open(`<div class="p21-mh p21-imh"><div class="p21-mic">${UP_ICON}</div><div class="p21-mt"><h3>Import Data Excel</h3><p>Payroll PPh 21 · .xlsx / .xls / .csv — file disimpan ke Drive PPh 21 › Upload</p></div><button class="p21-x" data-p21="close" aria-label="Tutup">×</button></div>
+    <div class="p21-mb"><div class="p21-irow"><div><label class="p21-lb" for="p21-ikat">Kategori</label><select class="p21-inp" id="p21-ikat"><option value="TETAP" ${I.kat === 'TETAP' ? 'selected' : ''}>Pegawai Tetap</option><option value="CREW" ${I.kat === 'CREW' ? 'selected' : ''}>Crew</option></select></div>
+    <div><label class="p21-lb" for="p21-ipt">PT tujuan</label><select class="p21-inp" id="p21-ipt"><option value="">— Pilih PT —</option>${PTS21.map(p => `<option value="${p}" ${p === I.pt ? 'selected' : ''}>${p === 'TEST' ? 'TEST' : 'PT. ' + p}</option>`).join('')}</select></div>
+    <div><label class="p21-lb" for="p21-imasa">Masa</label><select class="p21-inp" id="p21-imasa">${masas.map(m => `<option value="${m}" ${m === I.masa ? 'selected' : ''}>${masaL(m)}</option>`).join('')}</select></div></div>
+    <p class="p21-help">Bila file memiliki kolom PT, Masa dan/atau Kategori (Pegawai Tetap / Crew), nilai di file yang dipakai — bisa banyak sekaligus.</p>
+    ${zone}<input type="file" id="p21-ifile" accept=".xlsx,.xls,.csv" hidden>
+    ${I.showNote ? `<label class="p21-lb" for="p21-inote">Catatan (opsional)</label><input class="p21-inp" id="p21-inote" maxlength="300" value="${H(I.note || '')}">` : `<a href="#" class="p21-addnote" data-p21="addnote">+ Tambah catatan</a>`}
+    ${I.err ? `<div class="p21-err">${H(I.err)}</div>` : ''}${prev}</div>
+    <div class="p21-foot p21-ifoot"><a class="btn" href="assets/template-pph21.xlsx?v=1" download="Template Import PPh 21.xlsx">⬇ Download template</a>${uploader}<span class="grow"></span><button class="btn" data-p21="close">Batal</button><button class="btn dark" data-p21="impsave" ${ps && !P.busy ? '' : 'disabled'}>${P.busy ? 'Mengimpor…' : 'Import'}</button></div>`, 'imp');
   P.modal = 'import';
+  const s2 = q('#p21-mbox .p21-mb'); if (s2) s2.scrollTop = scroll;
+  bindDrop();
+}
+function bindDrop() {
+  const dz = q('#p21-dz'); if (!dz) return;
+  dz.addEventListener('click', e => { if (e.target.closest('[data-p21]')) return; if (P.imp && P.imp.file) return; const f = q('#p21-ifile'); if (f) f.click(); });
+  dz.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && P.imp && !P.imp.file) { e.preventDefault(); q('#p21-ifile').click(); } });
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; dz.classList.add('over'); }));
+  ['dragleave', 'dragend'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('over'); }));
+  dz.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); dz.classList.remove('over'); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) setImpFile(f); });
+}
+function setImpFile(f) {
+  const I = P.imp; if (!I) return;
+  captureImp();
+  if (!/\.(xlsx|xls|csv)$/i.test(f.name)) { I.err = 'Tipe file tidak didukung: ' + f.name + ' (gunakan .xlsx, .xls, .csv)'; I.file = null; I.parsed = null; I.persons = null; I.batches = []; drawImport(); return; }
+  I.file = f; reparse();
 }
 async function reparse() {
-  const I = P.imp; I.err = ''; I.parsed = null; I.persons = null;
+  const I = P.imp; I.err = ''; I.parsed = null; I.persons = null; I.batches = [];
   if (!I.file) return drawImport();
-  if (!I.pt) { I.err = 'Pilih PT dulu.'; return drawImport(); }
-  if (!/^\d{4}-\d{2}$/.test(I.masa)) { I.err = 'Pilih masa dulu.'; return drawImport(); }
-  try { const X = await loadXlsx(); const wb = X.read(await I.file.arrayBuffer(), { type: 'array', cellDates: true }); I.parsed = parseWorkbook(X, wb, I.kat, I.pt, I.masa); I.persons = buildPersons(I.parsed, I.masa, I.mode); }
-  catch (e) { I.err = 'File tidak bisa dibaca: ' + (e.message || e); }
+  try {
+    const X = await loadXlsx(); const wb = X.read(await I.file.arrayBuffer(), { type: 'array', cellDates: true });
+    I.parsed = parseWorkbook(X, wb, I.kat, I.pt, I.masa); I.persons = buildPersons(I.parsed, I.masa, I.mode); I.batches = splitBatches(I.persons, I.parsed.lines);
+  } catch (e) { I.err = 'File tidak bisa dibaca: ' + (e.message || e); }
   drawImport();
 }
 const fileB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).replace(/^data:[^,]*,/, '')); r.onerror = () => rej(r.error); r.readAsDataURL(f); });
-async function saveImport(force) {
-  const I = P.imp; const by = takeName('p21-iname'); if (!by || !I.persons) return;
-  I.note = (q('#p21-inote') || {}).value || '';
-  const rows = I.persons.map(p => ({ nama: p.nama, nik: p.nik, npwp: p.npwp, agama: p.agama, tmk: p.tmk, tgl_keluar: p.tgl_keluar, jabatan: p.jabatan, kapal: p.kapal, lokasi: p.lokasi, ptkp: p.ptkp, gaji: p.gaji, tj_jabatan: p.tj_jabatan, tj_seniority: p.tj_seniority, lembur_additional: p.lembur_additional,
-    bruto_bulan: p.bruto_bulan, bulan_kerja: p.bulan_kerja, biaya_jabatan: p.biaya_jabatan, neto_setahun: p.neto_setahun, ptkp_nilai: p.ptkp_nilai, pkp: p.pkp, pph_setahun: p.pph_setahun, pph21_hitung: p.pph21_hitung, pph21_excel: p.pph21_excel == null ? '' : p.pph21_excel, pph21_final: p.pph21_final, mode: p.mode,
-    pinjaman: p.pinjaman, gaji_payroll: p.gaji_payroll, bank_no: p.bank_no, bank_nama: p.bank_nama, bank_jenis: p.bank_jenis }));
-  P.busy = true; drawImport();
-  try {
-    const j = await apiPost({ action: 'upload', by, pt: I.pt, masa: I.masa, kategori: I.kat, rows, force: !!force, jumlah_warning: I.parsed.warns.length, catatan: (I.note ? I.note + ' · ' : '') + 'Sheet ' + I.parsed.sheet + ', ' + I.parsed.lines.length + ' baris, rumus ' + (CFG.merge === 'ORANG' ? 'gabung per orang' : 'per kapal'),
-      file: { name: I.file.name, type: I.file.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', b64: await fileB64(I.file) } });
-    P.busy = false;
-    if (!j.ok && j.need_force) { if (confirm(j.error + '\n\nTetap ganti data lama?')) return saveImport(true); drawImport(); return; }
-    if (!j.ok) { I.err = j.error || 'Gagal menyimpan'; drawImport(); msg('Upload gagal', 'err'); return; }
-    msg(`Tersimpan: ${j.saved} orang${j.replaced ? ` (mengganti ${j.replaced} baris lama)` : ''}`, 'ok');
-    P.pt = I.pt; P.masa = I.masa; P.tab = I.kat; P.sel.clear(); close(); await apiGet();
-  } catch (e) { P.busy = false; I.err = 'Gagal mengirim: ' + (e.message || e); drawImport(); }
+const rowOut = p => ({ nama: p.nama, nik: p.nik, npwp: p.npwp, agama: p.agama, tmk: p.tmk, tgl_keluar: p.tgl_keluar, jabatan: p.jabatan, kapal: p.kapal, lokasi: p.lokasi, ptkp: p.ptkp, gaji: p.gaji, tj_jabatan: p.tj_jabatan, tj_seniority: p.tj_seniority, lembur_additional: p.lembur_additional,
+  bruto_bulan: p.bruto_bulan, bulan_kerja: p.bulan_kerja, biaya_jabatan: p.biaya_jabatan, neto_setahun: p.neto_setahun, ptkp_nilai: p.ptkp_nilai, pkp: p.pkp, pph_setahun: p.pph_setahun, pph21_hitung: p.pph21_hitung, pph21_excel: p.pph21_excel == null ? '' : p.pph21_excel, pph21_final: p.pph21_final, mode: p.mode,
+  pinjaman: p.pinjaman, gaji_payroll: p.gaji_payroll, bank_no: p.bank_no, bank_nama: p.bank_nama, bank_jenis: p.bank_jenis });
+async function saveImport() {
+  const I = P.imp; if (!I || !I.persons) return;
+  captureImp();
+  const by = myName();
+  if (!by) { I.editName = true; drawImport(); const n = q('#p21-uname'); if (n) n.focus(); msg('Isi nama Anda dulu (Diupload oleh) di bagian bawah.', 'err'); return; }
+  I.editName = false; P.busy = true; drawImport();
+  let b64 = null, driveId = '', savedTotal = 0, okB = 0; const results = [];
+  try { b64 = await fileB64(I.file); } catch (e) { P.busy = false; I.err = 'Gagal membaca file: ' + (e.message || e); drawImport(); return; }
+  for (const b of I.batches) {
+    if (b.state === 'ok') continue;
+    b.state = 'run'; b.stateText = 'menyimpan…'; drawImport();
+    let force = !!b.force;
+    for (;;) {
+      const body = { action: 'upload', by, pt: b.pt, masa: b.masa, kategori: b.kat, rows: b.persons.map(rowOut), force, jumlah_warning: I.parsed.warns.length + I.persons.filter(p => (p._w || []).length).length,
+        catatan: (I.note ? I.note + ' · ' : '') + 'Sheet ' + I.parsed.sheet + ', ' + b.rows + ' baris, rumus ' + (CFG.merge === 'ORANG' ? 'gabung per orang' : 'per kapal') + (I.batches.length > 1 ? ` · bagian ${I.batches.indexOf(b) + 1}/${I.batches.length} dari file gabungan` : '') };
+      body.file = { name: I.file.name, type: I.file.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', b64: driveId ? '' : b64 };
+      if (driveId) body.drive_file_id = driveId;
+      const j = await apiPost(body).catch(e => ({ ok: false, error: 'Gagal mengirim: ' + (e.message || e) }));
+      if (!j.ok && j.need_force && !force) { if (confirm(batchLbl(b) + '\n' + j.error + '\n\nTetap ganti data lama untuk kelompok ini?')) { force = true; b.force = true; continue; } b.state = 'skip'; b.stateText = 'dilewati (tidak diganti)'; break; }
+      if (!j.ok) { b.state = 'err'; b.stateText = 'gagal: ' + (j.error || ''); break; }
+      if (j.drive_file_id) driveId = j.drive_file_id;
+      b.state = 'ok'; b.stateText = `tersimpan ${j.saved} orang${j.replaced ? ` (ganti ${j.replaced} baris lama)` : ''}`; savedTotal += j.saved; okB++; break;
+    }
+    results.push(b);
+  }
+  P.busy = false;
+  const bad = I.batches.filter(b => b.state !== 'ok');
+  if (bad.length) { I.err = `${okB} kelompok tersimpan, ${bad.length} belum: ` + bad.map(b => batchLbl(b) + ' — ' + b.stateText).join('; '); msg('Import belum selesai untuk semua kelompok', 'err'); drawImport(); if (okB) apiGet(); return; }
+  msg(`Import berhasil: ${savedTotal} orang dalam ${I.batches.length} kelompok`, 'ok');
+  if (I.batches.length === 1) { P.pt = I.batches[0].pt; P.masa = I.batches[0].masa; P.tab = I.batches[0].kat; } else { P.pt = 'ALL'; P.masa = 'all'; if (P.tab === 'CREW' || P.tab === 'TETAP') { if (I.batches.every(b => b.kat === 'CREW')) P.tab = 'CREW'; else if (I.batches.every(b => b.kat === 'TETAP')) P.tab = 'TETAP'; } }
+  P.sel.clear(); close(); await apiGet();
 }
-
 function openDetail(id) {
   const r = P.rows.find(x => x.id === id); if (!r) return; P.detail = id; const vo = viewOnly();
   const row = (l, v, cls) => `<div class="p21-r ${cls || ''}"><span>${l}</span><b>${v}</b></div>`;
@@ -388,7 +472,11 @@ async function onClick(e) {
   if (k === 'reload') apiGet();
   else if (k === 'close') close();
   else if (k === 'import') openImport();
-  else if (k === 'impsave') saveImport(false);
+  else if (k === 'impsave') saveImport();
+  else if (k === 'changefile') { e.preventDefault(); const f = q('#p21-ifile'); if (f) f.click(); }
+  else if (k === 'addnote') { e.preventDefault(); captureImp(); P.imp.showNote = true; drawImport(); const n = q('#p21-inote'); if (n) n.focus(); }
+  else if (k === 'editname') { e.preventDefault(); captureImp(); P.imp.editName = true; drawImport(); const n = q('#p21-uname'); if (n) { n.focus(); n.select(); } }
+  else if (k === 'savename') { captureImp(); if (!myName()) { msg('Nama Anda wajib diisi', 'err'); return; } P.imp.editName = false; drawImport(); }
   else if (k === 'export') exportXlsx().catch(err => msg(err.message, 'err'));
   else if (k === 'coretax') exportCoretax().catch(err => msg(err.message, 'err'));
   else if (k === 'more') { P.limit += 300; draw(); }
@@ -408,6 +496,7 @@ async function onClick(e) {
 }
 function readCfg() {
   const n = P.node; const m = n.querySelector('input[name="p21-merge"]:checked'); if (m) CFG.merge = m.value;
+  const sc = n.querySelector('input[name="p21-src"]:checked'); if (sc) CFG.src = sc.value;
   n.querySelectorAll('[data-p21-cfg]').forEach(i => { CFG[i.dataset.p21Cfg] = N(i.value); });
   n.querySelectorAll('[data-p21-ptkp]').forEach(i => { CFG.ptkp[i.dataset.p21Ptkp] = N(i.value); });
   n.querySelectorAll('[data-p21-br]').forEach(i => { CFG.brackets[+i.dataset.p21Br][+i.dataset.p21Brk] = N(i.value); });
@@ -417,13 +506,12 @@ function onChange(e) {
   if (t.id === 'p21-masa') { P.masa = t.value; P.sel.clear(); draw(); return; }
   if (t.dataset.p21F !== undefined) { P.f[t.dataset.p21F] = t.value; P.limit = 300; draw(); return; }
   if (t.dataset.p21Sel !== undefined) { t.checked ? P.sel.add(t.dataset.p21Sel) : P.sel.delete(t.dataset.p21Sel); draw(); return; }
-  if (P.imp && ['p21-ipt', 'p21-imasa', 'p21-ikat', 'p21-imode', 'p21-ifile'].includes(t.id)) {
-    const I = P.imp; I.note = (q('#p21-inote') || {}).value || '';
-    const nm = (q('#p21-iname') || {}).value; if (nm != null && nm.trim()) ls.set(LSK.name, nm.trim());
-    if (t.id === 'p21-ipt') I.pt = t.value; if (t.id === 'p21-imasa') I.masa = t.value; if (t.id === 'p21-ikat') I.kat = t.value; if (t.id === 'p21-imode') I.mode = t.value;
-    if (t.id === 'p21-ifile') I.file = t.files && t.files[0] || null;
-    reparse();
+  if (P.imp && ['p21-ipt', 'p21-imasa', 'p21-ikat'].includes(t.id)) {
+    const I = P.imp; captureImp();
+    if (t.id === 'p21-ipt') I.pt = t.value; if (t.id === 'p21-imasa') I.masa = t.value; if (t.id === 'p21-ikat') I.kat = t.value;
+    if (I.file) reparse(); else drawImport();
   }
+  if (P.imp && t.id === 'p21-ifile') { const f = t.files && t.files[0]; t.value = ''; if (f) setImpFile(f); }
 }
 let qT = null;
 function onInput(e) {
