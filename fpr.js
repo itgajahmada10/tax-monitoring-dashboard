@@ -31,7 +31,8 @@
   const FILTERS = [
     ['SIAP', 'Siap tulis', r => r.db_status === 'KOSONG' && fpOf(r)],
     ['CEK', 'Perlu cek (HTML)', r => r.html_status === 'PERLU_CEK'],
-    ['SAMA', 'Sudah sama', r => r.db_status === 'SUDAH_SAMA'],
+    ['UPD', 'Sudah ditulis ke Ascend', r => isUpd(r)],
+    ['SAMA', 'Sudah sama (dari awal)', r => r.db_status === 'SUDAH_SAMA' && !isUpd(r)],
     ['BEDA', 'FP / PO beda', r => ['FP_TERISI_BEDA', 'PO_TIDAK_COCOK', 'PI_DOBEL', 'NOT_FOUND'].includes(r.db_status)],
     ['NOFP', 'Tanpa FP', r => r.html_status === 'NO_FP'],
     ['IZIN', 'DB belum diizinkan', r => r.db_status === 'DB_BELUM_DIIZINKAN'],
@@ -41,6 +42,8 @@
   const key = r => r.pt + '|' + r.pi;
   function fpOf(r) { return F.pick[key(r)] || r.fp || ''; }
   function dateOf(r) { const f = fpOf(r); return f === r.fp ? (r.fp_date || '') : ((F.data && F.data.cand_dates || {})[f] || ''); }
+  // Ditulis lewat halaman ini: tercatat di CO_ChangesLog (UPDATE_FP), atau barusan berhasil dikirim.
+  function isUpd(r) { const x = F.results[key(r)]; return !!(r.db_upd_at || (x && x.status === 'UPDATED')); }
   function canSend(r) { return r.pi && r.db_status === 'KOSONG' && /^\d{17}$/.test(fpOf(r)) && !!dateOf(r) && !F.results[key(r)]; }
   function rows() { return (F.data && F.data.rows) || []; }
   function view() {
@@ -188,7 +191,7 @@
       <td>${badge(HTML_ST, r.html_status, r.note)}</td><td>${badge(DB_ST, r.db_status)}</td>
       <td class="wrapc small">${e(r.note || '')}</td>
       <td>${fileLinks(r)}</td>
-      <td>${res ? `<span class="fr-b ${res.status === 'UPDATED' ? 'ok' : 'bad'}" title="${e(res.reason || '')}">${e(res.status)}</span>` : ''}</td>
+      <td>${res ? `<span class="fr-b ${res.status === 'UPDATED' ? 'ok' : 'bad'}" title="${e(res.reason || '')}">${e(res.status)}</span>` : (r.db_upd_at ? `<span class="fr-b ok" title="Ditulis ke Ascend lewat halaman ini (CO_ChangesLog)">UPDATED</span><br><small>${e(r.db_upd_at)}</small>` : '')}</td>
     </tr>`;
   }).join('') : `<tr><td colspan="13" class="empty">${F.loading ? 'Memuat…' : 'Tidak ada baris untuk filter ini.'}</td></tr>`}
   </tbody></table>${V.length > 600 ? `<p class="small">Menampilkan 600 dari ${V.length} baris. Pakai filter / cari.</p>` : ''}</div>
@@ -196,8 +199,8 @@
   }
 
   function csv() {
-    const H = ['PT', 'No PO (HTML)', 'No PO (DB live)', 'No PI', 'No FP (HTML)', 'Tgl FP', 'FP di DB live', 'Status HTML', 'Status DB', 'Catatan', 'Kandidat FP', 'File'];
-    const L = [H].concat(rows().map(r => [r.pt, (r.po_all || []).join(' | '), r.db_po || '', r.pi, fpOf(r), dateOf(r), r.db_fp || '', r.html_status, r.db_status, r.note || '', (r.candidates || []).join(' | '), (r.files || []).join(' | ')]));
+    const H = ['PT', 'No PO (HTML)', 'No PO (DB live)', 'No PI', 'No FP (HTML)', 'Tgl FP', 'FP di DB live', 'Status HTML', 'Status DB', 'Catatan', 'Kandidat FP', 'File', 'Ditulis ke Ascend'];
+    const L = [H].concat(rows().map(r => [r.pt, (r.po_all || []).join(' | '), r.db_po || '', r.pi, fpOf(r), dateOf(r), r.db_fp || '', r.html_status, r.db_status, r.note || '', (r.candidates || []).join(' | '), (r.files || []).join(' | '), r.db_upd_at || (isUpd(r) ? 'ya' : '')]));
     const txt = L.map(l => l.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], { type: 'text/csv' }));
     a.download = `fp-ascend-${F.m1}_${F.m2}.csv`; a.click();
