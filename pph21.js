@@ -388,6 +388,30 @@ async function saveImport() {
   if (I.batches.length === 1) { P.pt = I.batches[0].pt; P.masa = I.batches[0].masa; P.tab = I.batches[0].kat; } else { P.pt = 'ALL'; P.masa = 'all'; if (P.tab === 'CREW' || P.tab === 'TETAP') { if (I.batches.every(b => b.kat === 'CREW')) P.tab = 'CREW'; else if (I.batches.every(b => b.kat === 'TETAP')) P.tab = 'TETAP'; } }
   P.sel.clear(); close(); await apiGet();
 }
+
+function progLayers(pkp) {
+  pkp = Math.max(0, N(pkp)); let prev = 0; const out = [];
+  CFG.brackets.forEach(([lim, rate], i) => {
+    const top = N(lim) > 0 ? N(lim) : Infinity;
+    const part = Math.max(0, Math.min(pkp, top) - prev);
+    if (part > 0) out.push({ i, amount: part, rate: N(rate), tax: part * N(rate) / 100, first: i === 0 });
+    prev = top;
+  });
+  return out;
+}
+function progTable(r, o = {}) {
+  const L = progLayers(r.pkp); const total = Math.round(L.reduce((a, x) => a + x.tax, 0));
+  const bk = N(r.bulan_kerja) || 1; const perMonth = Math.round(total / bk);
+  const diffFinal = N(r.pph21_final) !== N(r.pph21_hitung);
+  const rows = L.length ? L.map(x => `<tr><td>Rp${nf(x.amount)} ${x.first ? 'pertama' : 'berikutnya'}</td><td class="c">${String(x.rate).replace('.', ',')}%</td><td class="r">${nf(Math.round(x.tax))}</td></tr>`).join('')
+    : `<tr><td colspan="3" class="p21-empty">PKP 0 — tidak ada PPh 21</td></tr>`;
+  return `<div class="p21-progbody"><table class="p21-prog"><thead><tr><th>Lapisan PKP</th><th class="c">Tarif</th><th class="r">PPh 21</th></tr></thead><tbody>${rows}
+    <tr class="tot"><td colspan="2">Total pajak setahun</td><td class="r">${nf(total)}</td></tr></tbody></table>
+    <div class="p21-hasil"><div class="p21-hh">Hasil akhir</div>
+      <div class="p21-hr hl"><span>Total PPh 21 setahun</span><b>Rp ${nf(total)}</b></div>
+      <div class="p21-hr"><span>PPh 21 per bulan (÷ ${bk} bulan kerja)</span><b>Rp ${nf(perMonth)}</b></div>
+      ${diffFinal ? `<div class="p21-hr note"><span>PPh 21 final dipakai (${H(r.mode)}) — berbeda dari rumus</span><b>Rp ${nf(r.pph21_final)}</b></div>` : ''}</div></div>`;
+}
 function openDetail(id) {
   const r = P.rows.find(x => x.id === id); if (!r) return; P.detail = id; const vo = viewOnly();
   const row = (l, v, cls) => `<div class="p21-r ${cls || ''}"><span>${l}</span><b>${v}</b></div>`;
@@ -396,7 +420,8 @@ function openDetail(id) {
     <p class="p21-sub">${H(r.pt)} · ${masaL(r.masa)} · ${KATL[r.kategori] || ''} · NIK ${H(r.nik || '-')}${r.npwp ? ' · NPWP ' + H(r.npwp) : ''}${r.no_bukti_potong ? ' · Bukti potong <b>' + H(r.no_bukti_potong) + '</b>' : ''}</p>
     <div class="p21-dg"><section><h4>Data karyawan</h4>${row('Jabatan', H(r.jabatan || '-'))}${row('Kapal', H(r.kapal || '-'))}${row('Lokasi', H(r.lokasi || '-'))}${row('Agama', H(r.agama || '-'))}${row('TMK', H(dmy(r.tmk) || '-'))}${row('Tanggal keluar', H(dmy(r.tgl_keluar) || '-'))}${row('Status PTKP', H(r.ptkp))}${row('Bank', H([r.bank_jenis, r.bank_no, r.bank_nama].filter(Boolean).join(' · ') || '-'))}</section>
     <section><h4>Penghasilan sebulan</h4>${row('Gaji', nf(r.gaji))}${row('Tunjangan jabatan', nf(r.tj_jabatan))}${row('Tunjangan seniority', nf(r.tj_seniority))}${row('Lembur / additional', nf(r.lembur_additional))}${row('Bruto sebulan', nf(r.bruto_bulan), 'tt')}${row('Potongan pinjaman', nf(r.pinjaman))}${row('PPh 21', nf(r.pph21_final))}${row('Take home pay', nf(r.gaji_payroll), 'tt')}</section>
-    <section><h4>Perhitungan PPh 21 (rumus lama, gross)</h4>${row('Bruto × ' + N(r.bulan_kerja) + ' bulan kerja', nf(N(r.bruto_bulan) * N(r.bulan_kerja)))}${row('Biaya jabatan', '− ' + nf(r.biaya_jabatan))}${row('Neto setahun', nf(r.neto_setahun), 'tt')}${row('PTKP ' + H(r.ptkp), '− ' + nf(r.ptkp_nilai))}${row('PKP (dibulatkan ribuan)', nf(r.pkp), 'tt')}${row('PPh 21 setahun (Pasal 17)', nf(r.pph_setahun))}${row('PPh 21 sebulan (÷ ' + N(r.bulan_kerja) + ')', nf(r.pph21_hitung), 'tt')}${row('PPh 21 di Excel', ex == null ? '-' : nf(ex) + (ex !== N(r.pph21_hitung) ? ` <small class="p21-diff">selisih ${nf(N(r.pph21_hitung) - ex)}</small>` : ''))}${row('PPh 21 final', nf(r.pph21_final) + ' ' + modeB(r.mode), 'tt')}</section></div>
+    <section><h4>Perhitungan PPh 21 (rumus lama, gross)</h4>${row('Bruto sebulan × ' + N(r.bulan_kerja) + ' bulan kerja', nf(N(r.bruto_bulan) * N(r.bulan_kerja)))}${row('Biaya jabatan', '− ' + nf(r.biaya_jabatan))}${row('Neto setahun', nf(r.neto_setahun), 'tt')}${row('PTKP ' + H(r.ptkp), '− ' + nf(r.ptkp_nilai))}${row('PKP (dibulatkan ribuan)', nf(r.pkp), 'tt')}${row('PPh 21 setahun (Pasal 17)', nf(r.pph_setahun))}${row('PPh 21 sebulan (÷ ' + N(r.bulan_kerja) + ')', nf(r.pph21_hitung), 'tt')}${row('PPh 21 di Excel', ex == null ? '-' : nf(ex) + (ex !== N(r.pph21_hitung) ? ` <small class="p21-diff">selisih ${nf(N(r.pph21_hitung) - ex)}</small>` : ''))}${row('PPh 21 final', nf(r.pph21_final) + ' ' + modeB(r.mode), 'tt')}</section></div>
+    <section class="p21-progcard"><h4>2. Perhitungan PPh 21 progresif</h4>${progTable(r)}</section>
     ${!vo && r.status === 'DRAFT' ? `<div class="p21-ov"><h4>Ubah sumber PPh 21</h4><select class="p21-inp" id="p21-omode"><option value="AUTO">AUTO · rumus (${nf(r.pph21_hitung)})</option>${ex == null ? '' : `<option value="EXCEL">EXCEL · nilai file (${nf(ex)})</option>`}<option value="MANUAL" ${r.mode === 'MANUAL' ? 'selected' : ''}>MANUAL · isi sendiri</option></select><input class="p21-inp" id="p21-oval" type="number" min="0" placeholder="Nilai MANUAL" value="${r.mode === 'MANUAL' ? N(r.pph21_final) : ''}"><input class="p21-inp" id="p21-onote" placeholder="Alasan (opsional)"><button class="btn" data-p21="override">Simpan</button></div>` : ''}
     ${vo ? '' : `<div class="p21-dn">${nameField('p21-dname')}</div>`}
     <div class="p21-foot">${r.status === 'TERKIRIM' ? `<button class="btn" data-p21="print">🖨 Cetak Bukti Potong</button>` : ''}<span class="grow"></span>${vo ? '' : (r.status === 'DRAFT' ? '<button class="btn bad" data-p21="dtolak">Tolak…</button><button class="btn ok" data-p21-dst="SIAP_DIKIRIM">Siap Dikirim</button>' : r.status === 'SIAP_DIKIRIM' ? '<button class="btn bad" data-p21="dtolak">Tolak…</button><button class="btn" data-p21-dst="DRAFT">Kembalikan ke Draft</button><button class="btn dark" data-p21="dkirim">Tandai Terkirim…</button>' : r.status === 'DITOLAK' ? '<button class="btn" data-p21-dst="DRAFT">Kembalikan ke Draft</button>' : '')}</div>`, true);
@@ -449,10 +474,11 @@ function printBupot(r) {
   const w = window.open('', '_blank'); if (!w) { msg('Pop-up diblokir peramban', 'err'); return; }
   const row = (l, v) => `<tr><td>${l}</td><td class="r">${v}</td></tr>`;
   w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Bukti Potong PPh 21 ${H(r.nama)} ${H(r.masa)}</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>body{font-family:Poppins,sans-serif;color:#3b2340;margin:28px;font-size:12px}h1{color:#5A305A;font-size:18px;margin:0}h2{font-size:13px;color:#73507B;margin:18px 0 6px;border-bottom:2px solid #5A305A;padding-bottom:3px}table{width:100%;border-collapse:collapse}td{padding:4px 6px;border-bottom:1px solid #eadcea}.r{text-align:right}.hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #5A305A;padding-bottom:10px}.tt td{font-weight:700;background:#f6eef6}.sig{margin-top:40px;display:flex;justify-content:flex-end}.sig div{width:220px;text-align:center}.note{color:#8a6f86;font-size:10px;margin-top:24px}@media print{button{display:none}}</style></head><body>
+    <style>body{font-family:Poppins,sans-serif;color:#3b2340;margin:28px;font-size:12px}h1{color:#5A305A;font-size:18px;margin:0}h2{font-size:13px;color:#73507B;margin:18px 0 6px;border-bottom:2px solid #5A305A;padding-bottom:3px}table{width:100%;border-collapse:collapse}td{padding:4px 6px;border-bottom:1px solid #eadcea}.r{text-align:right}.hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #5A305A;padding-bottom:10px}.tt td{font-weight:700;background:#f6eef6}.sig{margin-top:40px;display:flex;justify-content:flex-end}.sig div{width:220px;text-align:center}.note{color:#8a6f86;font-size:10px;margin-top:24px}@media print{button{display:none}}.p21-progbody{display:block}.p21-prog{width:60%;display:inline-table;vertical-align:top}.p21-prog th{background:#f6eef6;color:#5A305A;text-align:left;padding:5px 6px;border-bottom:1px solid #eadcea}.p21-prog td{padding:5px 6px}.p21-prog .c{text-align:center}.p21-prog tr.tot td{font-weight:700;background:#f6eef6;color:#5A305A}.p21-hasil{display:inline-block;width:36%;vertical-align:top;margin-left:2%;border:1px solid #eadcea}.p21-hh{background:#73507B;color:#fff;font-size:11px;font-weight:600;padding:6px 10px}.p21-hr{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-top:1px solid #eadcea}.p21-hr.hl{background:#5A305A;color:#fff}.p21-hr.note{background:#fff8e1;color:#7a5a00}</style></head><body>
     <div class="hd"><div><h1>BUKTI PEMOTONGAN PPh PASAL 21</h1><div>Pegawai tetap · bulanan · masa ${masaL(r.masa)}</div></div><div style="text-align:right">Nomor: <b>${H(r.no_bukti_potong || '-')}</b><br>PT ${H(r.pt)}</div></div>
     <h2>A. Identitas penerima penghasilan</h2><table>${row('Nama', H(r.nama))}${row('NIK', H(r.nik || '-'))}${row('NPWP', H(r.npwp || '-'))}${row('Status PTKP', H(r.ptkp))}${row('Jabatan', H(r.jabatan || '-'))}${row('Kapal / Lokasi', H([r.kapal, r.lokasi].filter(Boolean).join(' · ') || '-'))}</table>
     <h2>B. Penghasilan &amp; PPh 21 dipotong</h2><table>${row('Gaji', nf(r.gaji))}${row('Tunjangan jabatan', nf(r.tj_jabatan))}${row('Tunjangan seniority', nf(r.tj_seniority))}${row('Lembur / additional', nf(r.lembur_additional))}<tr class="tt"><td>Penghasilan bruto sebulan</td><td class="r">${nf(r.bruto_bulan)}</td></tr>${row('Bulan kerja di tahun pajak', N(r.bulan_kerja))}${row('Biaya jabatan (setahun)', nf(r.biaya_jabatan))}${row('Neto setahun', nf(r.neto_setahun))}${row('PTKP', nf(r.ptkp_nilai))}${row('PKP', nf(r.pkp))}${row('PPh 21 setahun', nf(r.pph_setahun))}<tr class="tt"><td>PPh 21 dipotong masa ini</td><td class="r">Rp ${nf(r.pph21_final)}</td></tr></table>
+    <h2>C. Perhitungan PPh 21 progresif</h2>${progTable(r)}
     <div class="sig"><div>Pemotong,<br><br><br><br>______________________<br>PT ${H(r.pt)}</div></div>
     <div class="note">Dicetak dari dashboard PPh 21 · ${H(new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }))} WIB · Dokumen internal; bukti potong resmi diterbitkan melalui Coretax.</div>
     <button onclick="print()" style="margin-top:16px;padding:8px 16px;background:#5A305A;color:#fff;border:0;border-radius:8px;font-family:inherit">Cetak</button></body></html>`);

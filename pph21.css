@@ -113,3 +113,22 @@
 .p21-upl{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-left:8px}
 .p21-uname{width:180px!important;padding:5px 8px!important}
 @media (max-width:760px){.p21-irow{grid-template-columns:1fr}.p21-dzsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Detail: perhitungan PPh 21 progresif */
+.p21-progcard{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.p21-progcard h4{margin:0;background:var(--plum);color:#fff;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:7px 12px}
+.p21-progbody{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;padding:12px}
+.p21-prog{width:100%;border-collapse:collapse;font-size:12px}
+.p21-prog th{background:#f6eef6;color:var(--plum);text-align:left;font-weight:600;padding:7px 10px;white-space:nowrap}
+.p21-prog td{padding:7px 10px;border-top:1px solid var(--line)}
+.p21-prog .r{text-align:right;white-space:nowrap}.p21-prog .c{text-align:center}
+.p21-prog tr.tot td{font-weight:700;background:#f6eef6;color:var(--plum)}
+.p21-hasil{border:1px solid var(--line);border-radius:10px;overflow:hidden;align-self:start}
+.p21-hh{background:var(--plum2);color:#fff;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:7px 12px}
+.p21-hr{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-size:12px;border-top:1px solid var(--line)}
+.p21-hr span{color:var(--muted)}.p21-hr b{white-space:nowrap;color:var(--plum)}
+.p21-hr.hl{background:var(--plum)}.p21-hr.hl span{color:#e7d3e7}.p21-hr.hl b{color:#fff;font-size:14px}
+.p21-hr.note{background:#fff8e1}.p21-hr.note span,.p21-hr.note b{color:#7a5a00}
+@media (max-width:760px){.p21-progbody{grid-template-columns:1fr}}
+@media (max-width:760px){.p21-progcard,.p21-progbody,.p21-hasil{min-width:0;max-width:100%}.p21-prog{table-layout:auto;font-size:11px}.p21-prog th,.p21-prog td{padding:6px 6px}.p21-hr{flex-wrap:wrap}.p21-mbox.wide{width:100%}}
+@media (max-width:760px){.p21-dg{grid-template-columns:minmax(0,1fr)}.p21-progcard{overflow-x:auto}}
