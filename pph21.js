@@ -215,7 +215,7 @@ function draw() {
   const vo = viewOnly(); if (vo) P.tab = 'RINGKASAN'; else if (P.tab === 'RINGKASAN') P.tab = 'TETAP';
   const tabs = vo ? [['RINGKASAN', 'Ringkasan']] : [['TETAP', 'Pegawai Tetap'], ['CREW', 'Crew'], ['UPLOAD', 'Riwayat Upload'], ['SET', 'Pengaturan']];
   const masas = [...new Set(P.masas.concat(P.masa !== 'all' ? [P.masa] : []))].sort().reverse();
-  const head = `<div class="p21-head"><div><h2>PPh 21 · Gaji Pegawai &amp; Crew</h2><p>Rumus lama (non-TER), metode gross, disetahunkan × masa kerja · data di Sheet <b>Report PPh 21</b>${P.at ? ' · dimuat ' + H(P.at) + ' WIB' : ''}</p></div>
+  const head = `<div class="p21-head"><div><h2>PPh 21 · Gaji Pegawai &amp; Crew</h2></div>
     <div class="p21-hact"><button class="btn" data-p21="reload">↻ Muat ulang</button>${vo ? '' : '<a class="btn" href="assets/template-pph21.xlsx?v=1" download="Template Import PPh 21.xlsx">⬇ Template Excel</a>'}</div></div>
     <nav class="p21-tabs">${tabs.map(([k, l]) => `<button class="${P.tab === k ? 'on' : ''}" data-p21-tab="${k}">${l}${k === 'TETAP' || k === 'CREW' ? ` <em>${scoped().filter(r => r.kategori === k).length}</em>` : ''}</button>`).join('')}</nav>
     <div class="p21-bar"><div class="p21-pts">${[['ALL', 'Semua PT']].concat(PTS21.map(p => [p, p])).map(([k, l]) => `<button class="${P.pt === k ? 'on' : ''}" data-p21-pt="${k}">${l}</button>`).join('')}</div>
