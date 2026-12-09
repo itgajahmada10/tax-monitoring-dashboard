@@ -14,7 +14,7 @@
   // Periode terakhir yang dimuat disimpan di browser, supaya saat tab dibuka lagi langsung memuat periode itu.
   const SAVE_KEY = 'fpr.period';
   const saved = (() => { try { const v = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return v && /^\d{4}-\d{2}$/.test(v.m1) && /^\d{4}-\d{2}$/.test(v.m2) ? v : null; } catch (x) { return null; } })();
-  const F = { m1: saved ? saved.m1 : wibMonth(), m2: saved ? saved.m2 : wibMonth(), data: null, loading: false, err: '', sel: new Set(), pick: {}, filt: 'SIAP', pt: 'ALL', q: '', results: {}, sending: false, tries: 0, lastPending: -1, timeouts: 0, wait: '', root: null };
+  const F = { m1: saved ? saved.m1 : wibMonth(), m2: saved ? saved.m2 : wibMonth(), data: null, loading: false, err: '', sel: new Set(), pick: {}, filt: 'SIAP', pt: 'ALL', q: '', cf: {}, sortBy: '', sortDir: 1, results: {}, sending: false, tries: 0, lastPending: -1, timeouts: 0, wait: '', root: null };
 
   const DB_ST = {
     KOSONG: ['Siap tulis', 'ok', 'FP di Ascend masih kosong, PO cocok'],
@@ -46,12 +46,42 @@
   function isUpd(r) { const x = F.results[key(r)]; return !!(r.db_upd_at || (x && x.status === 'UPDATED')); }
   function canSend(r) { return r.pi && r.db_status === 'KOSONG' && /^\d{17}$/.test(fpOf(r)) && !!dateOf(r) && !F.results[key(r)]; }
   function rows() { return (F.data && F.data.rows) || []; }
+  // Kolom tabel: [id, judul, nilai untuk filter/sort, jenis filter ('sel' = pilihan, selain itu teks)]
+  function hasilOf(r) { const x = F.results[key(r)]; return x ? x.status : (r.db_upd_at ? 'UPDATED' : ''); }
+  const COLS = [
+    ['pt', 'PT', r => r.pt || '', 'sel'],
+    ['po', 'No PO (HTML)', r => (r.po_all || []).join(', ')],
+    ['dbpo', 'No PO (DB live)', r => r.db_po || ''],
+    ['pi', 'No PI', r => r.pi || ''],
+    ['fp', 'No FP (HTML)', r => fpOf(r)],
+    ['tgl', 'Tgl FP', r => dateOf(r)],
+    ['dbfp', 'FP di DB live', r => (r.db_fp || '') + (r.db_fp_date ? ' ' + r.db_fp_date : '')],
+    ['html', 'HTML', r => (HTML_ST[r.html_status] || [r.html_status || ''])[0], 'sel'],
+    ['db', 'DB live', r => (DB_ST[r.db_status] || [r.db_status || ''])[0], 'sel'],
+    ['note', 'Catatan', r => r.note || ''],
+    ['file', 'File', r => (r.files || []).join(' ')],
+    ['hasil', 'Hasil', r => { const h = hasilOf(r); return h ? h + (r.db_upd_at && !F.results[key(r)] ? ' ' + r.db_upd_at : '') : ''; }, 'sel']
+  ];
+  const colVal = (c, r) => String(c[2](r) || '');
+  function colMatch(c, r) {
+    const want = F.cf[c[0]]; if (!want) return true;
+    if (c[3] === 'sel') return want === '(kosong)' ? !colVal(c, r) : (c[0] === 'hasil' ? hasilOf(r) : colVal(c, r)) === want;
+    return colVal(c, r).toUpperCase().includes(want.trim().toUpperCase());
+  }
   function view() {
     const f = (FILTERS.find(x => x[0] === F.filt) || FILTERS[FILTERS.length - 1])[2];
     const q = F.q.trim().toUpperCase();
     return rows().filter(r => (F.pt === 'ALL' || r.pt === F.pt) && f(r) &&
-      (!q || [r.pi, r.po, r.db_po, r.fp, fpOf(r), (r.files || []).join(' ')].join(' ').toUpperCase().includes(q)))
-      .sort((a, b) => (a.pt + a.po + a.pi).localeCompare(b.pt + b.po + b.pi));
+      (!q || [r.pi, r.po, r.db_po, r.fp, fpOf(r), (r.files || []).join(' ')].join(' ').toUpperCase().includes(q)) &&
+      COLS.every(c => colMatch(c, r)))
+      .sort((a, b) => {
+        const c = F.sortBy && COLS.find(x => x[0] === F.sortBy);
+        if (c) {
+          const x = colVal(c, a), y = colVal(c, b);
+          if (x !== y) { if (!x) return 1; if (!y) return -1; return F.sortDir * x.localeCompare(y, 'id', { numeric: true }); }
+        }
+        return (a.pt + a.po + a.pi).localeCompare(b.pt + b.po + b.pi);
+      });
   }
   function range() {
     const [y, m] = F.m2.split('-').map(Number);
@@ -179,7 +209,16 @@
   <div class="tablewrap" style="padding:0 14px 14px">
   <table class="fr-t"><thead><tr>
     <th><input type="checkbox" id="fr-all" ${allOn ? 'checked' : ''} ${sendable.length ? '' : 'disabled'} title="Centang semua yang siap tulis di tampilan ini"></th>
-    <th>PT</th><th>No PO (HTML)</th><th>No PO (DB live)</th><th>No PI</th><th>No FP (HTML)</th><th>Tgl FP</th><th>FP di DB live</th><th>HTML</th><th>DB live</th><th>Catatan</th><th>File</th><th>Hasil</th>
+    ${COLS.map(c => `<th class="fr-sort" data-frs="${c[0]}" title="Klik untuk urutkan">${c[1]}<span class="fr-arr">${F.sortBy === c[0] ? (F.sortDir > 0 ? ' ▲' : ' ▼') : ' ↕'}</span></th>`).join('')}
+  </tr><tr class="fr-frow"><th>${Object.values(F.cf).some(Boolean) ? '<button class="btn sm" data-fr="cfclr" title="Hapus semua filter kolom">✕</button>' : ''}</th>
+    ${COLS.map(c => {
+      const v = F.cf[c[0]] || '';
+      if (c[3] === 'sel') {
+        const opts = [...new Set(rows().map(r => c[0] === 'hasil' ? hasilOf(r) : colVal(c, r)))].map(x => x || '(kosong)').sort();
+        return `<th><select data-fcol="${c[0]}"><option value="">Semua</option>${opts.map(o => `<option ${o === v ? 'selected' : ''}>${e(o)}</option>`).join('')}</select></th>`;
+      }
+      return `<th><input type="search" data-fcol="${c[0]}" value="${e(v)}" placeholder="Filter…"></th>`;
+    }).join('')}
   </tr></thead><tbody>
   ${V.length ? V.slice(0, 600).map(r => {
     const k = key(r), ok = canSend(r), res = F.results[k];
@@ -208,7 +247,10 @@
   function onClick(ev) {
     const t = ev.target;
     const b = t.closest('[data-fr]');
-    if (b) { const a = b.dataset.fr; if (a === 'reload' || a === 'more') load(true); else if (a === 'csv') csv(); else if (a === 'send') send(); else if (a === 'clr') { F.sel.clear(); paint(); } return; }
+    if (b) { const a = b.dataset.fr; if (a === 'reload' || a === 'more') load(true); else if (a === 'csv') csv(); else if (a === 'send') send(); else if (a === 'clr') { F.sel.clear(); paint(); } else if (a === 'cfclr') { F.cf = {}; paint(); } return; }
+    // Klik judul kolom: urut naik -> turun -> kembali ke urutan awal
+    const s = t.closest('[data-frs]');
+    if (s) { const k = s.dataset.frs; if (F.sortBy !== k) { F.sortBy = k; F.sortDir = 1; } else if (F.sortDir > 0) F.sortDir = -1; else F.sortBy = ''; paint(); return; }
     const f = t.closest('[data-frf]'); if (f) { F.filt = f.dataset.frf; paint(); }
   }
   function onChange(ev) {
@@ -221,14 +263,19 @@
       return;
     }
     if (t.id === 'fr-pt') { F.pt = t.value; paint(); return; }
+    if (t.tagName === 'SELECT' && t.dataset.fcol) { F.cf[t.dataset.fcol] = t.value; paint(); return; }
     if (t.id === 'fr-all') { view().filter(canSend).forEach(r => t.checked ? F.sel.add(key(r)) : F.sel.delete(key(r))); paint(); return; }
     if (t.dataset.frk) { t.checked ? F.sel.add(t.dataset.frk) : F.sel.delete(t.dataset.frk); paint(); return; }
     if (t.dataset.fk) { if (t.value) F.pick[t.dataset.fk] = t.value; else { delete F.pick[t.dataset.fk]; F.sel.delete(t.dataset.fk); } paint(); }
   }
   function onInput(ev) {
-    if (ev.target.id !== 'fr-q') return;
-    F.q = ev.target.value; const pos = ev.target.selectionStart; paint();
-    const n = F.root.querySelector('#fr-q'); n.focus(); n.setSelectionRange(pos, pos);
+    const t = ev.target;
+    let sel;
+    if (t.id === 'fr-q') { F.q = t.value; sel = '#fr-q'; }
+    else if (t.tagName === 'INPUT' && t.dataset.fcol) { F.cf[t.dataset.fcol] = t.value; sel = `input[data-fcol="${t.dataset.fcol}"]`; }
+    else return;
+    const pos = t.selectionStart; paint();
+    const n = F.root.querySelector(sel); if (n) { n.focus(); n.setSelectionRange(pos, pos); }
   }
 
   const CSS = `.fr-card .small{font-size:10.5px;color:var(--muted)}
@@ -238,6 +285,8 @@
 .fr-b{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;white-space:nowrap}
 .fr-b.ok{background:#dff3e7;color:var(--ok)}.fr-b.warn{background:#fff3d1;color:var(--warn)}.fr-b.bad{background:#fde3df;color:var(--bad)}.fr-b.mute{background:#eee8ee;color:var(--muted)}
 .fr-red{color:var(--bad);font-weight:600}.fr-warn{color:var(--warn)}.fr-pick{max-width:190px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.fr-t th.fr-sort{cursor:pointer;user-select:none;white-space:nowrap}.fr-t th.fr-sort:hover{color:var(--plum)}.fr-arr{opacity:.55;font-size:10px}
+.fr-frow th{padding-top:0;font-weight:400}.fr-frow input,.fr-frow select{width:100%;min-width:70px;font:inherit;font-size:10.5px;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--plum)}
 input[type=month]{font:inherit;font-size:11.5px;color:var(--plum);border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 8px}`;
 
   window.fprRoot = function () {
