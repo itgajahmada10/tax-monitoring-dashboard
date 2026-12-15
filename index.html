@@ -657,6 +657,11 @@ function parseCsv(text) {
   return out;
 }
 
+/* ===== WAKTU MASUK SISTEM (kolom Processed Time, WIB) ===== */
+function parseTs(v) { const m = String(v || '').trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})/); return m ? { y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5] } : null; }
+const tsKey = t => ((t.y * 100 + t.mo) * 100 + t.d) * 10000 + t.h * 100 + t.mi;
+function earliestTs(...vals) { let best = null; for (const v of vals) { const t = parseTs(v); if (t && (!best || tsKey(t) < tsKey(best.t))) best = { t, v }; } return best ? best.v : ''; }
+function fmtMasuk(v) { const t = parseTs(v); return t ? String(t.d).padStart(2,'0') + ' ' + BLN3[t.mo-1] + ' ' + t.y + ' ' + String(t.h).padStart(2,'0') + ':' + String(t.mi).padStart(2,'0') + ' WIB' : ''; }
 /* ===== DATA FAKTUR (CSV) ===== */
 function normalize(data) {
   const pec = (data.pecahan || []).filter(p => String(p.Status||'').toUpperCase() === 'OK' && p['Drive Link']);
@@ -674,13 +679,13 @@ function normalize(data) {
       const serial = digits(r['No. FP.']); const serial13 = serial ? serial.padStart(13,'0') : '';
       const full = kode4 && serial13 ? kode4 + serial13 : '';
       const key = full ? `${pt}|${kode4}|${serial13}` : '';
-      if (key && seen.has(key)) { seen.get(key).scanX++; continue; }
+      if (key && seen.has(key)) { const o = seen.get(key); o.scanX++; o.masuk = earliestTs(o.masuk, r['Processed Time (Asia/Bangkok)']); continue; }
       const p = (full && byFull.get(full)) || (serial13 && bySerialFile.get(serial13 + '|' + (r['File ID']||''))) || null;
       const d = parseDate(r['Tanggal']); const pesan = String(r['Pesan Error'] || '').trim();
       const row = { key, pt, tanggal: r['Tanggal'] ?? '', d, masa: masaKey(d), kode: kode4, fp: serial13, full, last8: serial13 ? serial13.slice(-8) : '',
         supplier: r['Supplier'] ?? '', harga: num(r['HARGA JUAL']), dpp: num(r['DPP']), ppn: num(r['PPN']), dpp1112: num(r['DPP(11/12)']),
         selDpp: num(r['SELISIH DPP']), ppn11: num(r['PPN(11%)']), selPpn: num(r['SELISIH PPN']), pembeli: r['Nama Pembeli'] ?? '', pesan, error: !serial13 || !!pesan,
-        pdf: p ? p['Drive Link'] : '', pdfName: p ? p['Split File Name'] : '', processed: r['Processed Time (Asia/Bangkok)'] || '', scanX: 1 };
+        pdf: p ? p['Drive Link'] : '', pdfName: p ? p['Split File Name'] : '', processed: r['Processed Time (Asia/Bangkok)'] || '', masuk: earliestTs(r['Processed Time (Asia/Bangkok)'], p && p['Processed Time (Asia/Bangkok)']), scanX: 1 };
       if (key) seen.set(key, row);
       rows.push(row);
     }
@@ -1045,7 +1050,7 @@ function card(r, groups, opts, mode) {
   return `<div class="${cls}">
     <label class="ck">${r.key ? `<input type="checkbox" data-sel="${esc(r.key)}" aria-label="Pilih faktur" ${S.sel.has(r.key) ? 'checked' : ''}>` : ''}</label>
     <div class="fc1"><div class="l1"><span class="ptb">${esc(r.pt)}</span>${catChip}</div>
-      <div class="nsfp ${excl ? 'strike' : ''}">${nsfp(r)}</div><div class="small">FP: ${fmtD(r.d)}</div></div>
+      <div class="nsfp ${excl ? 'strike' : ''}">${nsfp(r)}</div><div class="small">FP: ${fmtD(r.d)}</div><div class="small masuk" title="Waktu dokumen masuk/diproses sistem (WIB)">Masuk: ${esc(fmtMasuk(r.masuk) || '-')}</div></div>
     <div class="fc2"><div class="sup" title="${esc(r.supplier)}">${esc(r.supplier || '–')}</div>
       <div class="org">Pembeli: ${esc(r.pembeli || '–')}</div>
       <div class="l3"><span class="ref">DPP Rp ${rp(r.dpp)}</span>${masaChip}${sugBtn}${expired}${extra.join('')}</div>${meta}${edited}</div>
