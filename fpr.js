@@ -126,23 +126,52 @@
     F.sending = true; paint();
     try {
       // Kirim per 50 baris (batas n8n MAX_APPLY dan batas ukuran request di proxy). Tiap kiriman satu transaksi sendiri.
-      const N = 50, user = (window.S && S.user) || 'Tim Tax';
-      let updated = 0, done = 0, hadErr = false;
-      for (let i = 0; i < pick.length; i += N) {
-        const part = pick.slice(i, i + N);
-        say(`Mengirim ${Math.min(i + N, pick.length)} dari ${pick.length} baris…`, 'ok');
-        const body = { action: 'apply', user, items: part.map(r => ({ pi: r.pi, fp: fpOf(r) })) };
+      const user = (window.S && S.user) || 'Tim Tax';
+      const post = async body => {
         const res = await fetch(API(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const txt = await res.text();
-        let j; try { j = JSON.parse(txt); } catch (x) { throw new Error(`HTTP ${res.status}: ${txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)}` + (done ? ` (${updated} baris sebelumnya sudah tertulis)` : '')); }
-        if (!res.ok || j.ok === false && !j.results) throw new Error((j.error || `HTTP ${res.status}`) + (done ? ` (${updated} baris sebelumnya sudah tertulis)` : ''));
-        for (const x of j.results || []) { const r = rows().find(y => y.pi === x.pi); if (r) { F.results[key(r)] = x; F.sel.delete(key(r)); } }
-        updated += j.updated || 0; done += part.length;
-        if ((j.errors || []).length) hadErr = true;
-        paint();
+        let j; try { j = JSON.parse(txt); } catch (x) { throw new Error(`HTTP ${res.status}: ${txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)}`); }
+        return { res, j };
+      };
+      const asItems = list => list.map(r => ({ pi: r.pi, fp: fpOf(r) }));
+      // Lebih dari 50 baris: kirim ke server sekaligus (per 500). n8n langsung menjawab "diterima" lalu menulis
+      // sendiri di server, jadi halaman / HP boleh ditutup. Kalau n8n belum mendukung, pakai cara lama per 50.
+      let bgOk = false;
+      if (pick.length > 50) {
+        const B = 500; let queued = 0;
+        try {
+          for (let i = 0; i < pick.length; i += B) {
+            const part = pick.slice(i, i + B);
+            say(`Mengirim ${Math.min(i + B, pick.length)} dari ${pick.length} baris ke server…`, 'ok');
+            const { res, j } = await post({ action: 'apply', bg: true, user, items: asItems(part) });
+            if (!res.ok || !j.background) { if (i === 0) break; throw new Error((j && j.error) || `HTTP ${res.status}`); }
+            for (const r of part) F.results[key(r)] = { pi: r.pi, status: 'DIPROSES', reason: 'Sedang ditulis di server. Klik Muat beberapa menit lagi.' };
+            queued += j.queued || part.length; bgOk = true; paint();
+          }
+        } catch (x) { if (!bgOk) throw x; throw new Error(`${x.message || x} (${queued} baris sebelumnya sudah diterima server)`); }
+        if (bgOk) {
+          F.sel.clear();
+          say(`${queued} baris diterima server dan sedang ditulis ke Ascend. Halaman / HP boleh ditutup. Klik Muat 5-10 menit lagi, lalu cek tab "Sudah ditulis ke Ascend".`, 'ok');
+        }
       }
-      F.sel.clear();
-      say(`${updated} dari ${pick.length} baris ditulis ke Ascend.` + (hadErr ? ' Ada error, cek kolom hasil.' : ''), updated ? 'ok' : 'err');
+      if (!bgOk) {
+        // Kirim per 50 baris (batas n8n MAX_APPLY dan batas ukuran request di proxy). Tiap kiriman satu transaksi sendiri.
+        const N = 50;
+        let updated = 0, done = 0, hadErr = false;
+        for (let i = 0; i < pick.length; i += N) {
+          const part = pick.slice(i, i + N);
+          say(`Mengirim ${Math.min(i + N, pick.length)} dari ${pick.length} baris…`, 'ok');
+          let res, j;
+          try { ({ res, j } = await post({ action: 'apply', user, items: asItems(part) })); } catch (x) { throw new Error((x.message || x) + (done ? ` (${updated} baris sebelumnya sudah tertulis)` : '')); }
+          if (!res.ok || j.ok === false && !j.results) throw new Error((j.error || `HTTP ${res.status}`) + (done ? ` (${updated} baris sebelumnya sudah tertulis)` : ''));
+          for (const x of j.results || []) { const r = rows().find(y => y.pi === x.pi); if (r) { F.results[key(r)] = x; F.sel.delete(key(r)); } }
+          updated += j.updated || 0; done += part.length;
+          if ((j.errors || []).length) hadErr = true;
+          paint();
+        }
+        F.sel.clear();
+        say(`${updated} dari ${pick.length} baris ditulis ke Ascend.` + (hadErr ? ' Ada error, cek kolom hasil.' : ''), updated ? 'ok' : 'err');
+      }
     } catch (x) { say('Gagal kirim: ' + (x.message || x), 'err'); }
     F.sending = false; paint();
   }
@@ -230,7 +259,7 @@
       <td>${badge(HTML_ST, r.html_status, r.note)}</td><td>${badge(DB_ST, r.db_status)}</td>
       <td class="wrapc small">${e(r.note || '')}</td>
       <td>${fileLinks(r)}</td>
-      <td>${res ? `<span class="fr-b ${res.status === 'UPDATED' ? 'ok' : 'bad'}" title="${e(res.reason || '')}">${e(res.status)}</span>` : (r.db_upd_at ? `<span class="fr-b ok" title="Ditulis ke Ascend lewat halaman ini (CO_ChangesLog)">UPDATED</span><br><small>${e(r.db_upd_at)}</small>` : '')}</td>
+      <td>${res ? `<span class="fr-b ${res.status === 'UPDATED' ? 'ok' : res.status === 'DIPROSES' ? 'warn' : 'bad'}" title="${e(res.reason || '')}">${e(res.status)}</span>` : (r.db_upd_at ? `<span class="fr-b ok" title="Ditulis ke Ascend lewat halaman ini (CO_ChangesLog)">UPDATED</span><br><small>${e(r.db_upd_at)}</small>` : '')}</td>
     </tr>`;
   }).join('') : `<tr><td colspan="13" class="empty">${F.loading ? 'Memuat…' : 'Tidak ada baris untuk filter ini.'}</td></tr>`}
   </tbody></table>${V.length > 600 ? `<p class="small">Menampilkan 600 dari ${V.length} baris. Pakai filter / cari.</p>` : ''}</div>
