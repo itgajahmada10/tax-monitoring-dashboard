@@ -535,6 +535,15 @@ tr.hd td{background:#f6eef5;font-weight:600;color:var(--plum)}tr.tot td{font-wei
 @media(max-width:760px){.statusrow{border-radius:20px}.sugall{margin-left:0}}
 @media(max-width:560px){.vtabs{border-radius:16px}.ps{grid-template-columns:minmax(0,1fr)}.psi{display:none}.ps>*:not(.psi){grid-column:1}.ps b{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.seg button{transition:none}.seg button:hover{transform:none}}
+
+/* ===== Kerangka halaman di HP: sidebar disembunyikan (isinya sama dengan menu atas), menu jadi 2 baris ===== */
+@media(max-width:760px){
+.side{display:none}
+.top{gap:10px}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+.nav button{min-height:44px;padding:4px 2px;font-size:12px}
+#toast{left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom))}.t{max-width:none;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -1797,7 +1806,7 @@ load(false).then(() => { setInterval(() => { if (!document.hidden) load(false); 
 </script>
 <!-- Modul PPh (alur TaxDepartment): menggantikan tampilan PPh lama -->
 <script src="pph.js?v=3"></script>
-<script src="fpr.js?v=12"></script>
+<script src="fpr.js?v=13"></script>
 <script src="pph21.js?v=4"></script>
 </body>
 </html>
